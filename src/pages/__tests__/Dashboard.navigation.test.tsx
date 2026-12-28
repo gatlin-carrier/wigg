@@ -64,8 +64,8 @@ vi.mock('@/components/tmdb/TmdbPopularTv', () => ({
   default: () => <div>TmdbPopularTv</div>,
 }));
 
-vi.mock('@/components/anilist/AnilistAnime', () => ({
-  default: () => <div>AnilistAnime</div>,
+vi.mock('@/components/tmdb/TmdbAnime', () => ({
+  default: () => <div>TmdbAnime</div>,
 }));
 
 vi.mock('@/components/anilist/AnilistManga', () => ({

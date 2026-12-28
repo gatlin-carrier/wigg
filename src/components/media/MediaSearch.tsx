@@ -45,6 +45,8 @@ export interface MediaSearchResult {
   duration?: number;
   externalIds?: {
     tmdb_id?: number;
+    /** TMDB numbers movies and shows separately, so an anime film's id needs this to not be read as a show's */
+    tmdb_media_type?: 'movie';
     anilist_id?: number;
     podcast_guid?: string;
     openlibrary_id?: string;
