@@ -29,3 +29,30 @@ Notes
 - TMDB v3 API calls are proxied through `/functions/v1/tmdb/*` endpoints
 - API keys are never exposed to the browser for maximum security
 
+
+Saved copies
+------------
+
+When TMDB answers, the `tmdb` Edge Function also saves the answer in the `tmdb_saved_responses` table. When TMDB is down, too slow, rate-limited or rejects our key, the function returns the saved copy instead of the error.
+
+- **Saved:** the first page of the trending, popular and anime lists, the genre lists, and movie and TV title pages.
+- **Not saved:** searches, later pages, seasons and episodes. Searches would grow without limit and record what people type.
+- **Limits:** copies last 30 days, with at most 1,000 title pages.
+- **Access:** only the Edge Function can read or write the table. Visitors can't.
+- **Not covered:** manga and webtoons. AniList's terms don't allow using its API for backup or data storage.
+
+To check whether an answer is a saved copy, look for the `X-Wigg-Saved-At` header on `tmdb` requests in the browser's network tab.
+
+Set up, in this order. Nothing in this repo deploys to Supabase, so merging does neither step:
+
+1. In the Supabase dashboard, open **SQL Editor**, paste all of `supabase/migrations/20261228000000_add_tmdb_saved_responses.sql` and run it. It adds one table and one function and changes nothing that's already there. It's safe to run twice.
+2. In the dashboard, open **Edge Functions > tmdb** and note whether JWT verification is on. Then deploy from the repo root. Add `--no-verify-jwt` if it was off, because deploying without it can turn verification back on and block the app's requests:
+
+   ```bash
+   npx supabase login
+   npx supabase functions deploy tmdb --project-ref anmadaditlpkedmaeibx
+   ```
+
+If the function is deployed before the table exists, live answers still work and only the saving fails.
+
+The logic is in `supabase/functions/tmdb/savedCopies.ts`, with tests in `src/integrations/tmdb/__tests__/savedCopies.test.ts`.
