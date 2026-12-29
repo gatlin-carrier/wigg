@@ -11,6 +11,8 @@ export interface AffectGridValue {
 export interface AffectGridProps {
   value?: AffectGridValue;
   onChange?: (val: AffectGridValue) => void;
+  /** Called once, when the pointer is let go */
+  onCommit?: (val: AffectGridValue) => void;
   size?: number; // px
   discrete?: boolean; // snap to 2x2 quadrants for quick marking
   showAxes?: boolean;
@@ -22,6 +24,7 @@ function clamp01(n: number) { return Math.max(0, Math.min(1, n)); }
 export function AffectGrid({
   value,
   onChange,
+  onCommit,
   size = 220,
   discrete = false,
   showAxes = true,
@@ -30,8 +33,10 @@ export function AffectGrid({
   const containerRef = useRef<HTMLDivElement>(null);
   const [internal, setInternal] = useState<AffectGridValue>({ quality: 0.5, energy: 0.5, confidence: 'med' });
   const val = value ?? internal;
+  const latest = useRef(val); // A fast drag can end before the last move has rendered
 
   const setVal = (next: AffectGridValue) => {
+    latest.current = next;
     setInternal(next);
     onChange?.(next);
   };
@@ -58,6 +63,7 @@ export function AffectGrid({
   const endDrag = (e: React.PointerEvent) => {
     try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
     (e.target as Element).ownerDocument?.body.classList.remove('select-none');
+    onCommit?.(latest.current);
   };
 
   const dotX = val.quality * size;

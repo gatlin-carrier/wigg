@@ -64,6 +64,7 @@ export const WiggPointCard = ({ point }: WiggPointCardProps) => {
   }, [commentOpen, refreshComments]);
 
   const formatPosition = useCallback((value: number, kind: string) => {
+    if (kind === 'percent') return `${Math.round(value)}%`;
     const unit = kind === 'sec' ? 'second'
       : kind === 'min' ? 'minute'
       : kind === 'hour' ? 'hour'

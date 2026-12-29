@@ -35,18 +35,22 @@ describe('useWiggPersistence', () => {
     await act(async () => {
       saveResult = await result.current.saveWiggRating({
         mediaId: 'media-123',
+        unit: { kind: 'episode', season: 1, number: 3 },
         value: 2,
-        position: 45,
-        positionType: 'sec'
+        percent: 25,
+        tags: [],
+        spoilerLevel: 'none'
       });
     });
 
     expect(mockWiggPersistenceService.saveWiggRating).toHaveBeenCalledWith({
       mediaId: 'media-123',
       userId: 'user-123',
+      unit: { kind: 'episode', season: 1, number: 3 },
       value: 2,
-      position: 45,
-      positionType: 'sec'
+      percent: 25,
+      tags: [],
+      spoilerLevel: 'none'
     });
     expect(saveResult!).toBe(true);
   });

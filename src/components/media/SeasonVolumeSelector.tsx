@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, Play, Book } from "lucide-react";
-import { getTvSeasons, getTvEpisodes } from "@/integrations/tmdb/client";
+import { getTvEpisodes } from "@/integrations/tmdb/client";
 import { useQuery } from "@tanstack/react-query";
+import { useTvSeasons } from "@/hooks/useTvSeasons";
 import { type MediaSearchResult } from "./MediaSearch";
 
 interface SeasonVolumeData {
@@ -34,16 +35,7 @@ export function SeasonVolumeSelector({
   const [selectedEpisode, setSelectedEpisode] = useState<string>("");
 
   // Fetch TV seasons from TMDB
-  const { data: seasons, isLoading: seasonsLoading } = useQuery({
-    queryKey: ['tv-seasons', media.id],
-    queryFn: async () => {
-      if (!media.externalIds?.tmdb_id) return [];
-      const seasonsData = await getTvSeasons(media.externalIds.tmdb_id);
-      return seasonsData.filter((season: any) => season.season_number > 0); // Filter out specials (season 0)
-    },
-    enabled: (media.type === "tv" || media.type === "anime") && !!media.externalIds?.tmdb_id,
-    staleTime: 1000 * 60 * 60 * 24, // 24 hours (season data rarely changes)
-  });
+  const { data: seasons = [] } = useTvSeasons(media);
 
   // Fetch episodes for selected season
   const { data: episodes, isLoading: episodesLoading } = useQuery({
@@ -139,7 +131,7 @@ export function SeasonVolumeSelector({
   }, [selectedSeason, episodes, selectedEpisode, selectedVolume, onSelectionChange]);
 
   // Don't render if not applicable
-  if (!((media.type === "tv" || media.type === "anime") && seasons?.length > 1) && 
+  if (!((media.type === "tv" || media.type === "anime") && seasons.length > 1) && 
       !(media.type === "manga" && volumes.length)) {
     return null;
   }
@@ -147,14 +139,14 @@ export function SeasonVolumeSelector({
   return (
     <div className={className}>
         {/* TV Show/Anime Season Selector */}
-        {(media.type === "tv" || media.type === "anime") && seasons && seasons.length > 1 && (
+        {(media.type === "tv" || media.type === "anime") && seasons.length > 1 && (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <Play className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium">Season (optional):</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {seasons.map((season: any) => {
+              {seasons.map((season) => {
                 const seasonNumber = season.season_number.toString();
                 const isSelected = selectedSeason === seasonNumber;
                 return (

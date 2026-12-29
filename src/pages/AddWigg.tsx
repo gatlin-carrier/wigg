@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useWiggSession } from "@/hooks/useWiggSession";
 import { useWiggPersistence } from "@/hooks/useWiggPersistence";
 import { useMediaUnits } from "@/hooks/useMediaUnits";
+import { useTvSeasons } from "@/hooks/useTvSeasons";
+import { percentThroughTitle, type RatedUnit } from "@/lib/wigg/unitPosition";
 import { RatingButtons } from "@/components/wigg/RatingButtons";
 import { WiggRatingGrid } from "@/components/wigg/WiggRatingGrid";
 import { RatingDial } from "@/components/wigg/RatingDial";
@@ -95,8 +97,10 @@ function AddWiggContent() {
     nextUnit,
   } = useWiggSession();
 
-  const { saveMoment, saveMediaToDatabase } = useWiggPersistence();
+  const { saveMoment, saveWiggRating, saveMediaToDatabase } = useWiggPersistence();
+  const isSavingRating = useRef(false);
   const { units: apiUnits, isLoading: unitsLoading, error: unitsError } = useMediaUnits(selectedMedia);
+  const { data: seasons = [] } = useTvSeasons(selectedMedia);
   const { preferences } = useUserPreferences();
   const isMobile = useIsMobile();
   const { data: progressData } = useTitleProgress(selectedMedia?.id || 'mobile');
@@ -364,7 +368,37 @@ function AddWiggContent() {
     await saveMoment(moment, selectedMedia, episodeId);
   };
 
-  const handleSwipeRating = (value: SwipeValue) => {
+  // The episode picked in the season selector, otherwise the one the page has reached
+  const unitBeingRated = (): RatedUnit | null => {
+    if (selectedSeason) {
+      return selectedEpisode ? { kind: "episode", season: selectedSeason, number: selectedEpisode.number } : null;
+    }
+    const unit = units[currentUnitIndex];
+    return unit ? { kind: unit.subtype, season: 1, number: unit.ordinal } : null;
+  };
+
+  const handleSwipeRating = async (value: SwipeValue) => {
+    const unit = unitBeingRated();
+    // Ignore a second press while the first is saving, or it would rate the same episode twice
+    if (!selectedMedia || !unit || isSavingRating.current) return;
+
+    isSavingRating.current = true;
+    const saved = await saveWiggRating({
+      mediaId: selectedMedia.id,
+      unit,
+      value,
+      percent: percentThroughTitle(unit, seasons, units.length),
+      tags: [...whyTags, ...customTags],
+      spoilerLevel: whySpoiler,
+    });
+    isSavingRating.current = false;
+    if (!saved) return;
+
+    // The context belongs to the episode that was just rated
+    setWhyTags([]);
+    setCustomTags([]);
+    setWhySpoiler("none");
+
     recordSwipe(value);
     setCurrentRatings(prev => [...prev, value]);
     
@@ -757,7 +791,7 @@ function AddWiggContent() {
                             <div className="flex items-center justify-center">
                               <AffectGrid
                                 size={220}
-                                onChange={(val) => {
+                                onCommit={(val) => {
                                   const level = val.quality < 0.25 ? 0 : val.quality < 0.5 ? 1 : val.quality < 0.75 ? 2 : 3;
                                   handleSwipeRating(level as SwipeValue);
                                 }}
