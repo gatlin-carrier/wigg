@@ -275,11 +275,9 @@ export function RealtimeWiggOverlay({
                         )}
                         {/* Display a test data indicator for entries identified as test data */}
                         {isTestData(entry) && (
-                          <TestTube
-                            className="h-3 w-3 text-amber-500"
-                            data-testid="test-indicator"
-                            title="Test data entry"
-                          />
+                          <span data-testid="test-indicator" title="Test data entry">
+                            <TestTube className="h-3 w-3 text-amber-500" />
+                          </span>
                         )}
                       </div>
                       {entry.note && (

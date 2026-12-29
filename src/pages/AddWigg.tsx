@@ -38,6 +38,17 @@ import { useFeatureFlag } from "@/lib/featureFlags";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 
+type ExternalIds = NonNullable<MediaSearchResult["externalIds"]>;
+
+// One entry per external id, so `assign` has to return that id's own type.
+type ExternalIdMapping<K extends keyof ExternalIds = keyof ExternalIds> = {
+  [P in K]: {
+    match: (src: string | undefined) => boolean;
+    key: P;
+    assign: () => ExternalIds[P];
+  };
+}[K];
+
 
 
 function AddWiggContent() {
@@ -192,7 +203,7 @@ function AddWiggContent() {
     };
 
     const sanitizeExternalIds = (rawExternalIds: unknown, source: unknown, idValue: unknown, titleValue: unknown) => {
-      const result: NonNullable<MediaSearchResult['externalIds']> = {};
+      const result: ExternalIds = {};
 
       if (rawExternalIds && typeof rawExternalIds === 'object') {
         for (const [key, value] of Object.entries(rawExternalIds as Record<string, unknown>)) {
@@ -224,11 +235,7 @@ function AddWiggContent() {
       const sourceStr = typeof source === 'string' ? source : undefined;
       const numericId = typeof idValue === 'number' ? idValue : Number(idValue);
       // Configuration object mapping source string/prefix to external ID key and assignment logic
-      const sourceMappings: {
-        match: (src: string | undefined) => boolean,
-        key: keyof NonNullable<MediaSearchResult['externalIds']>,
-        assign: () => unknown
-      }[] = [
+      const sourceMappings: ExternalIdMapping[] = [
         {
           match: src => src?.startsWith('tmdb') ?? false,
           key: 'tmdb_id',
@@ -255,17 +262,15 @@ function AddWiggContent() {
           assign: () => typeof titleValue === 'string' && titleValue.trim() ? titleValue : undefined
         }
       ];
-      for (const mapping of sourceMappings) {
-        if (
-          mapping.match(sourceStr) &&
-          result[mapping.key] === undefined
-        ) {
+      const applyMapping = <K extends keyof ExternalIds>(mapping: ExternalIdMapping<K>) => {
+        if (mapping.match(sourceStr) && result[mapping.key] === undefined) {
           const val = mapping.assign();
           if (val !== undefined) {
             result[mapping.key] = val;
           }
         }
-      }
+      };
+      sourceMappings.forEach((mapping) => applyMapping(mapping));
 
       return Object.keys(result).length ? result : undefined;
     };
@@ -720,10 +725,9 @@ function AddWiggContent() {
                     {/* Rating UI (preference-driven) */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-center">
-                        <Info
-                          className="h-4 w-4 text-muted-foreground cursor-help"
-                          title="Swipe: ← ↑ → ↓ or keys A S D F. Change rating UI in preferences."
-                        />
+                        <span title="Swipe: ← ↑ → ↓ or keys A S D F. Change rating UI in preferences.">
+                          <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                        </span>
                       </div>
                       {(() => {
                         const ui = isMobile ? 'slider' : (preferences?.rating_ui || 'buttons');

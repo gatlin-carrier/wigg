@@ -177,13 +177,13 @@ export function useMediaUnits(media: MediaSearchResult | null): UseMediaUnitsRes
         console.error("Error fetching media units:", error);
         // Fallback to generic units on error
         const isChapterBased = ["book", "manga"].includes(media.type);
-        const isEpisodeBased = ["webtoon"].includes(media.type);
-        
+        const subtype: Unit["subtype"] = isChapterBased ? "chapter" : "episode";
+
         return Array.from({ length: 5 }).map((_, i) => ({
           id: `fallback-${media.id}-${i + 1}`,
           title: isChapterBased ? `Chapter ${i + 1}` : `Episode ${i + 1}`,
           ordinal: i + 1,
-          subtype: (isChapterBased ? "chapter" : "episode") as const,
+          subtype,
           runtimeSec: 30 * 60,
           pages: isChapterBased ? 20 : undefined,
         }));

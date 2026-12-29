@@ -76,7 +76,7 @@ export function MiniGoodnessCurve({
       strokeLinecap: 'round',
       strokeLinejoin: 'round',
       filter: 'none',
-    }),
+    } as const),
     [minimal]
   );
 

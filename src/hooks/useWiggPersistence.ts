@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { wiggPersistenceService } from "@/lib/api/services/wiggPersistence";
 import { useAuth } from "@/hooks/useAuth";
+import type { Enums } from "@/integrations/supabase/types";
 import { toast } from "@/hooks/use-toast";
 import { type Moment } from "@/components/wigg/MomentCapture";
 import { type SwipeValue } from "@/components/wigg/SwipeRating";
@@ -10,7 +11,7 @@ interface WiggRating {
   mediaId: string;
   value: SwipeValue;
   position: number;
-  positionType: "sec" | "page" | "episode";
+  positionType: Enums<"pos_type">;
 }
 
 export function useWiggPersistence() {

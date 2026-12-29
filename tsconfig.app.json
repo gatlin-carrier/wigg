@@ -15,11 +15,8 @@
     "jsx": "react-jsx",
 
     /* Linting */
-    "strict": false,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "noImplicitAny": false,
-    "noFallthroughCasesInSwitch": false,
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
 
     "baseUrl": ".",
     "paths": {
@@ -27,5 +24,6 @@
       "@shared/*": ["./packages/shared/*"]
     }
   },
-  "include": ["src", "packages"]
+  "include": ["src", "packages", "apps/web", ".storybook/preview.tsx"],
+  "exclude": ["**/__tests__/**"]
 }

@@ -10,13 +10,14 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { type SwipeValue } from "./SwipeRating";
 import { type SessionStats } from "./SessionRecap";
+import { type MediaType } from "./MomentCapture";
 
 interface RealTimeVisualizationProps {
   titleId: string;
   sessionStats: SessionStats;
   currentRatings: SwipeValue[];
   variant?: "curve" | "bars" | "pulse" | "barcode"; // If not provided, uses user preference
-  mediaType?: "movie" | "tv" | "anime" | "game" | "book" | "manga";
+  mediaType?: MediaType;
   runtime?: number; // in minutes for movies/tv, hours for games, pages for books/manga
   totalUnits?: number; // total episodes/chapters for episodic media
   currentPosition?: number; // current position as a fraction (0-1) of total runtime/episodes

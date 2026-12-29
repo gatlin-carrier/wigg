@@ -46,7 +46,7 @@ export const wiggPersistenceService = {
     mediaId: string;
     episodeId?: string;
     userId: string;
-    anchorType: 'timestamp' | 'page';
+    anchorType: 'timestamp' | 'page' | 'panel';
     anchorValue: number;
     whyTags: string[];
     notes?: string;

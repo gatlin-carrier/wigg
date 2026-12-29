@@ -2,7 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useTmdbPopular, useTmdbTrending, useTmdbMovieGenres } from '@/integrations/tmdb/hooks';
+import { useTmdbPopular, useTmdbTrending, useTmdbMovieGenresSuspense } from '@/integrations/tmdb/hooks';
 import { getImageUrl } from '@/integrations/tmdb/client';
 import useEmblaCarousel from 'embla-carousel-react';
 import MediaTile from '@/components/media/MediaTile';
@@ -18,11 +18,11 @@ export function TmdbPopular({ kind = 'trending', period = 'day', onAdd }: Props)
   const navigate = useNavigate();
   const { data, isFetching, isError, error } =
     kind === 'trending'
-      ? useTmdbTrending(period, { suspense: true })
-      : useTmdbPopular({ suspense: true });
+      ? useTmdbTrending(period)
+      : useTmdbPopular();
   const items = data?.results ?? [];
   const showSkeleton = isFetching && !items.length;
-  const { data: genreMap = {} } = useTmdbMovieGenres({ suspense: true });
+  const { data: genreMap = {} } = useTmdbMovieGenresSuspense();
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: false, align: 'start', slidesToScroll: 1, dragFree: true });
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);

@@ -152,12 +152,11 @@ export default function MediaDetails() {
   } as any : null);
 
   const segments = progressData?.segments ?? [];
-  const segmentCount = progressData?.segmentCount ?? segments.length;
+  const segmentCount = segments.length;
   const curveValues = React.useMemo(() => {
     if (!segments.length) return [];
-    const bins = segmentCount > 0 ? segmentCount : segments.length || 1;
-    return resampleSegments(segments, bins);
-  }, [segments, segmentCount]);
+    return resampleSegments(segments, segments.length);
+  }, [segments]);
 
   const peakInfo = React.useMemo(() => classifyPeakFromSegments(segments), [segments]);
   const peakLabel = peakInfo.label;
@@ -358,10 +357,8 @@ export default function MediaDetails() {
   const getsGoodPercent = t2gEstimatePct != null ? `${t2gEstimatePct.toFixed(0)}%` : null;
   const t2gDetail = t2gEstimatePct != null ? formatT2G(t2gEstimatePct, runtimeMinutes, mediaSearchType) : null;
   const getsGoodText = t2gDetail ?? getsGoodPercent;
-  const sampleSize = progressData?.sampleSize ?? null;
-  const formattedSampleSize = sampleSize != null ? sampleSize.toLocaleString() : null;
   const communitySummary = totalSegments > 0
-    ? `Based on ${totalSegments} segment${totalSegments === 1 ? '' : 's'}${userWiggCount > 0 ? ` and ${userWiggCount} logged moment${userWiggCount === 1 ? '' : 's'}` : ''}${formattedSampleSize ? ` across ${formattedSampleSize} community entries` : ''}.`
+    ? `Based on ${totalSegments} segment${totalSegments === 1 ? '' : 's'}${userWiggCount > 0 ? ` and ${userWiggCount} logged moment${userWiggCount === 1 ? '' : 's'}` : ''}.`
     : 'No community pacing data yet for this title.';
 
 

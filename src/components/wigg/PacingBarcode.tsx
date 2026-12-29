@@ -36,7 +36,7 @@ export interface PacingBarcodeProps {
   onEnterEdit?: () => void;
   onExitEdit?: () => void;
   onPlaceWigg?: (pct: number, note?: string) => Promise<void>;
-  onPaintSegmentScore?: (pct: number, score: number) => Promise<void>;
+  onPaintSegmentScore?: (pct: number, score: number) => void | Promise<void>;
   showFisheye?: boolean;
   editIdleTimeoutMs?: number;
   suppressGlobalListeners?: boolean;

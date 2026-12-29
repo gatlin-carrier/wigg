@@ -235,7 +235,7 @@ const Profile = () => {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user) {
     // This will never show because useAuthRedirect handles the redirect automatically
     return null;
   }

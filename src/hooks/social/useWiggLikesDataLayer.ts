@@ -2,20 +2,21 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { socialClient } from '../../data/clients/socialClient';
 import { useAuth } from '../useAuth';
 
-export const useWiggLikesDataLayer = (pointId: string) => {
+export const useWiggLikesDataLayer = (pointId: string, options: { enabled?: boolean } = {}) => {
+  const { enabled = true } = options;
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const likeCountQuery = useQuery({
     queryKey: ['likeCount', pointId],
     queryFn: () => socialClient.getLikeCount(pointId),
-    enabled: !!pointId
+    enabled: enabled && !!pointId
   });
 
   const hasUserLikedQuery = useQuery({
     queryKey: ['hasUserLiked', pointId, user?.id],
     queryFn: () => socialClient.hasUserLiked(pointId, user?.id || ''),
-    enabled: !!pointId && !!user
+    enabled: enabled && !!pointId && !!user
   });
 
   const toggleLikeMutation = useMutation({

@@ -12,7 +12,7 @@ export function useMovieScenes(mediaId: string | number, movieTitle?: string) {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mediaId.toString());
       
       const [communityScenes, chapterDbScenes] = await Promise.allSettled([
-        isUuid ? fetchCommunityScenes(mediaId) : Promise.resolve([]),
+        isUuid ? fetchCommunityScenes(mediaId.toString()) : Promise.resolve([]),
         movieTitle ? fetchChapterDbChapters(movieTitle) : Promise.resolve([])
       ]);
 
@@ -27,7 +27,7 @@ export function useMovieScenes(mediaId: string | number, movieTitle?: string) {
   });
 }
 
-async function fetchCommunityScenes(mediaId: string | number): Promise<MovieScene[]> {
+async function fetchCommunityScenes(mediaId: string): Promise<MovieScene[]> {
   const { data, error } = await supabase
     .from('movie_scenes')
     .select(`
@@ -76,7 +76,7 @@ export function useAddMovieScene() {
       const { data, error } = await supabase
         .from('movie_scenes')
         .insert({
-          media_id: mediaId,
+          media_id: mediaId.toString(),
           timestamp_seconds: timestampSeconds,
           scene_name: sceneName,
           description: description || null,

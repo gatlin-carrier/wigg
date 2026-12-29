@@ -106,7 +106,7 @@ export class ErrorRecovery {
     maxRetries = 3,
     baseDelay = 1000
   ): Promise<T> {
-    let lastError: Error;
+    let lastError = new Error('The operation never ran');
     
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
