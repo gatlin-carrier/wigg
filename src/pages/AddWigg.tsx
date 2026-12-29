@@ -465,6 +465,8 @@ function AddWiggContent() {
   };
 
   const currentUnit = units[currentUnitIndex] || null;
+  // Titles carry their length in seconds; the rating tools below take minutes.
+  const movieRuntimeMinutes = selectedMedia?.duration ? Math.round(selectedMedia.duration / 60) : undefined;
   const isComplete = currentUnitIndex >= units.length;
 
   // Update page header when media/unit changes
@@ -563,7 +565,7 @@ function AddWiggContent() {
             mediaType === "game" 
               ? userGameData?.completionTimeHours
               : mediaType === "movie"
-              ? selectedMedia?.duration
+              ? movieRuntimeMinutes
               : mediaType === "book" || mediaType === "manga"
               ? units.reduce((total, unit) => total + (unit.pages || 0), 0)
               : undefined
@@ -708,7 +710,7 @@ function AddWiggContent() {
                     mediaType="movie"
                     mediaTitle={selectedMedia.title}
                     mediaId={selectedMedia.id}
-                    runtime={selectedMedia.duration}
+                    runtime={movieRuntimeMinutes}
                     onRatingSubmit={handleTimeBasedRating}
                     onSceneRatingSubmit={handleSceneRating}
                     onReset={resetSession}
@@ -769,7 +771,7 @@ function AddWiggContent() {
                         if (ui === 'swipe') {
                           return (
                             <div className="flex items-center justify-center">
-                              <SwipeRating unit={currentUnit as any} onSwiped={(v) => handleSwipeRating(v)} />
+                              <SwipeRating unit={currentUnit as any} onSwiped={(_direction, v) => handleSwipeRating(v)} />
                             </div>
                           );
                         }

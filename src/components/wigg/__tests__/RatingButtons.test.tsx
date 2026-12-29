@@ -41,18 +41,27 @@ describe('RatingButtons', () => {
     const rating3Button = screen.getByText('🤩').closest('button')!;
     
     fireEvent.click(rating0Button);
-    expect(mockOnChange).toHaveBeenCalledWith("0");
+    expect(mockOnChange).toHaveBeenCalledWith(0);
     
     fireEvent.click(rating1Button);
-    expect(mockOnChange).toHaveBeenCalledWith("1");
+    expect(mockOnChange).toHaveBeenCalledWith(1);
     
     fireEvent.click(rating2Button);
-    expect(mockOnChange).toHaveBeenCalledWith("2");
+    expect(mockOnChange).toHaveBeenCalledWith(2);
     
     fireEvent.click(rating3Button);
-    expect(mockOnChange).toHaveBeenCalledWith("3");
+    expect(mockOnChange).toHaveBeenCalledWith(3);
     
     expect(mockOnChange).toHaveBeenCalledTimes(4);
+  });
+
+  it('marks only the current rating as chosen', () => {
+    render(<RatingButtons value={2} />);
+
+    const chosen = screen.getAllByRole('radio', { checked: true });
+
+    expect(chosen).toHaveLength(1);
+    expect(chosen[0]).toHaveAccessibleName('Rate 2');
   });
 
   it('should apply correct size classes based on size prop', () => {

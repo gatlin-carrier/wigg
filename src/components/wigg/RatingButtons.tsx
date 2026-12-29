@@ -21,6 +21,9 @@ const FACES: Record<SwipeValue, string> = {
   3: '🤩', // peak
 };
 
+// Object.keys(FACES) would hand back strings, and every rating has to stay a number.
+const RATINGS: SwipeValue[] = [0, 1, 2, 3];
+
 export function RatingButtons({ value = null, onChange, size = 'regular', showHints = false, className = '', flyToSelector = '#barcode-target' }: RatingButtonsProps) {
   const sizes: Record<RatingButtonsSize, string> = {
     compact: 'h-11 w-11 text-base',
@@ -61,8 +64,7 @@ export function RatingButtons({ value = null, onChange, size = 'regular', showHi
 
   return (
     <div role="radiogroup" aria-label="Rate moment" className={`flex items-center gap-3 ${className}`}>
-      {(Object.keys(FACES) as Array<keyof typeof FACES>).map((key) => {
-        const k = key as SwipeValue;
+      {RATINGS.map((k) => {
         const active = value === k;
         return (
           <button
