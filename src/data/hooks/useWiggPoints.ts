@@ -40,7 +40,9 @@ export function useWiggPointsData(mediaId: string): UseWiggPointsDataResult {
   });
 
   const mutation = useMutation({
-    mutationFn: (wiggData: WiggPointFormInput) => {
+    mutationFn: async (wiggData: WiggPointFormInput) => {
+      if (!userId) throw new Error('User not authenticated');
+
       // Inject required context
       const wiggDataWithContext = {
         ...wiggData,

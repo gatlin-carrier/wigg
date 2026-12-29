@@ -16,9 +16,8 @@ vi.mock('@/data/clients/wiggPointsClient', () => ({
         pos_value: 30,
         pos_kind: 'percent',
         reason_short: 'Test reason',
-        spoiler_level: 1,
-        created_at: '2024-01-01T00:00:00Z',
-        updated_at: '2024-01-01T00:00:00Z'
+        spoiler: '1',
+        created_at: '2024-01-01T00:00:00Z'
       }
     ]),
     createWiggPoint: vi.fn()
@@ -109,9 +108,8 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 75,
       pos_kind: 'percent',
       reason_short: 'Test note',
-      spoiler_level: 1,
-      created_at: '2024-01-02T00:00:00Z',
-      updated_at: '2024-01-02T00:00:00Z'
+      spoiler: '1',
+      created_at: '2024-01-02T00:00:00Z'
     });
 
     vi.mocked(wiggPointsClient).createWiggPoint = mockCreateWiggPoint;
@@ -136,7 +134,7 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 75,
       pos_kind: 'percent',
       reason_short: 'Test note',
-      spoiler_level: 0, // Default spoiler level
+      spoiler: '0', // Default spoiler level
       tags: [], // Default empty tags array
     });
   });
@@ -149,9 +147,8 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 60,
       pos_kind: 'percent',
       reason_short: 'Spoiler note',
-      spoiler_level: 2,
-      created_at: '2024-01-02T00:00:00Z',
-      updated_at: '2024-01-02T00:00:00Z'
+      spoiler: '2',
+      created_at: '2024-01-02T00:00:00Z'
     });
 
     vi.mocked(wiggPointsClient).createWiggPoint = mockCreateWiggPoint;
@@ -168,7 +165,7 @@ describe('useUserWiggsDataLayer', () => {
     });
 
     // Should call createWiggPoint with custom spoiler level
-    await result.current.addWigg(60, 'Spoiler note', 4, 2);
+    await result.current.addWigg(60, 'Spoiler note', 4, '2');
 
     expect(mockCreateWiggPoint).toHaveBeenCalledWith({
       media_id: 'media-123',
@@ -176,7 +173,7 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 60,
       pos_kind: 'percent',
       reason_short: 'Spoiler note',
-      spoiler_level: 2, // Custom spoiler level
+      spoiler: '2', // Custom spoiler level
       tags: [], // Default empty tags array
     });
   });
@@ -189,10 +186,9 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 75,
       pos_kind: 'percent',
       reason_short: 'Tagged note',
-      spoiler_level: 1,
+      spoiler: '1',
       tags: ['action', 'reveal', 'rating_4'],
-      created_at: '2024-01-02T00:00:00Z',
-      updated_at: '2024-01-02T00:00:00Z'
+      created_at: '2024-01-02T00:00:00Z'
     });
 
     vi.mocked(wiggPointsClient).createWiggPoint = mockCreateWiggPoint;
@@ -209,7 +205,7 @@ describe('useUserWiggsDataLayer', () => {
     });
 
     // Should call createWiggPoint with tags to match RPC functionality
-    await result.current.addWigg(75, 'Tagged note', 4, 1, ['action', 'reveal', 'rating_4']);
+    await result.current.addWigg(75, 'Tagged note', 4, '1', ['action', 'reveal', 'rating_4']);
 
     expect(mockCreateWiggPoint).toHaveBeenCalledWith({
       media_id: 'media-123',
@@ -217,7 +213,7 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 75,
       pos_kind: 'percent',
       reason_short: 'Tagged note',
-      spoiler_level: 1,
+      spoiler: '1',
       tags: ['action', 'reveal', 'rating_4'], // Tags should be passed through
     });
   });
@@ -230,10 +226,9 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 50,
       pos_kind: 'percent',
       reason_short: 'Cache test',
-      spoiler_level: 0,
+      spoiler: '0',
       tags: [],
-      created_at: '2024-01-02T00:00:00Z',
-      updated_at: '2024-01-02T00:00:00Z'
+      created_at: '2024-01-02T00:00:00Z'
     });
 
     vi.mocked(wiggPointsClient).createWiggPoint = mockCreateWiggPoint;
@@ -269,7 +264,7 @@ describe('useUserWiggsDataLayer', () => {
       pos_value: 50,
       pos_kind: 'percent',
       reason_short: 'Cache test',
-      spoiler_level: 0,
+      spoiler: '0',
       tags: [],
     });
     expect(mockInvalidateQueries).toHaveBeenCalledWith({

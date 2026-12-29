@@ -231,7 +231,8 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }\n      notifications: {
+      }
+      notifications: {
         Row: {
           id: string
           user_id: string
@@ -353,7 +354,8 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }\n      episodes: {
+      }
+      episodes: {
         Row: {
           created_at: string
           duration_sec: number | null
@@ -574,6 +576,99 @@ export type Database = {
         }
         Relationships: []
       }
+      movie_scene_votes: {
+        Row: {
+          created_at: string
+          id: string
+          scene_id: string
+          user_id: string
+          vote_type: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          scene_id: string
+          user_id: string
+          vote_type: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          scene_id?: string
+          user_id?: string
+          vote_type?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movie_scene_votes_scene_id_fkey"
+            columns: ["scene_id"]
+            isOneToOne: false
+            referencedRelation: "movie_scenes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movie_scene_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      movie_scenes: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          media_id: string
+          scene_name: string
+          submitted_by: string
+          timestamp_seconds: number
+          updated_at: string
+          verified: boolean
+          votes: number
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          media_id: string
+          scene_name: string
+          submitted_by: string
+          timestamp_seconds: number
+          updated_at?: string
+          verified?: boolean
+          votes?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          media_id?: string
+          scene_name?: string
+          submitted_by?: string
+          timestamp_seconds?: number
+          updated_at?: string
+          verified?: boolean
+          votes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movie_scenes_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movie_scenes_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -585,6 +680,9 @@ export type Database = {
           username: string | null
           accent_color: string | null
           theme_mode: string | null
+          graph_type: string | null
+          hidden_media_types: Json | null
+          rating_ui: string | null
         }
         Insert: {
           created_at?: string
@@ -596,6 +694,9 @@ export type Database = {
           username?: string | null
           accent_color?: string | null
           theme_mode?: string | null
+          graph_type?: string | null
+          hidden_media_types?: Json | null
+          rating_ui?: string | null
         }
         Update: {
           created_at?: string
@@ -607,8 +708,46 @@ export type Database = {
           username?: string | null
           accent_color?: string | null
           theme_mode?: string | null
+          graph_type?: string | null
+          hidden_media_types?: Json | null
+          rating_ui?: string | null
         }
         Relationships: []
+      }
+      user_game_data: {
+        Row: {
+          completion_time_hours: number
+          created_at: string
+          id: string
+          media_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completion_time_hours: number
+          created_at?: string
+          id?: string
+          media_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completion_time_hours?: number
+          created_at?: string
+          id?: string
+          media_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_game_data_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       votes: {
         Row: {
@@ -793,7 +932,8 @@ export type Database = {
     Functions: {
       add_wigg: {
         Args: {
-          p_episode_id: string
+          // SQL accepts null here; the generator can't express that.
+          p_episode_id: string | null
           p_media_id: string
           p_pos_kind: Database["public"]["Enums"]["pos_type"]
           p_pos_value: number
@@ -805,6 +945,18 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      get_follower_count: {
+        Args: { user_id: string }
+        Returns: number
+      }
+      get_following_count: {
+        Args: { user_id: string }
+        Returns: number
+      }
+      get_wigg_point_like_count: {
+        Args: { point_id: string }
+        Returns: number
       }
       gtrgm_compress: {
         Args: { "": unknown }
@@ -826,6 +978,14 @@ export type Database = {
         Args: { "": unknown }
         Returns: unknown
       }
+      is_following: {
+        Args: { follower_id: string; following_id: string }
+        Returns: boolean
+      }
+      recompute_title_metrics: {
+        Args: { target_title_id: string }
+        Returns: undefined
+      }
       set_limit: {
         Args: { "": number }
         Returns: number
@@ -838,6 +998,10 @@ export type Database = {
         Args: { "": string }
         Returns: string[]
       }
+      user_liked_wigg_point: {
+        Args: { point_id: string; user_id: string }
+        Returns: boolean
+      }
       upsert_media: {
         Args: {
           p_duration_sec?: number
@@ -845,7 +1009,8 @@ export type Database = {
           p_pages?: number
           p_title: string
           p_type: Database["public"]["Enums"]["media_type"]
-          p_year: number
+          // SQL accepts null here; the generator can't express that.
+          p_year: number | null
         }
         Returns: string
       }
@@ -987,9 +1152,3 @@ export const Constants = {
     },
   },
 } as const
-
-
-
-
-
-

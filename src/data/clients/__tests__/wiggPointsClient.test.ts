@@ -17,9 +17,8 @@ vi.mock('@/integrations/supabase/client', () => ({
             pos_value: 30,
             pos_kind: 'percent',
             reason_short: 'Test reason',
-            spoiler_level: 1,
-            created_at: '2024-01-01T00:00:00Z',
-            updated_at: '2024-01-01T00:00:00Z'
+            spoiler: '1',
+            created_at: '2024-01-01T00:00:00Z'
           }
         ],
         error: null
@@ -44,9 +43,8 @@ describe('wiggPointsClient', () => {
         pos_value: 30,
         pos_kind: 'percent',
         reason_short: 'Test reason',
-        spoiler_level: 1,
-        created_at: '2024-01-01T00:00:00Z',
-        updated_at: '2024-01-01T00:00:00Z'
+        spoiler: '1',
+        created_at: '2024-01-01T00:00:00Z'
       }
     ]);
   });
@@ -72,9 +70,8 @@ describe('wiggPointsClient', () => {
             pos_value: 50,
             pos_kind: 'percent',
             reason_short: 'Different reason',
-            spoiler_level: 2,
-            created_at: '2024-02-01T00:00:00Z',
-            updated_at: '2024-02-01T00:00:00Z'
+            spoiler: '2',
+            created_at: '2024-02-01T00:00:00Z'
           }
         ],
         error: null
@@ -95,9 +92,8 @@ describe('wiggPointsClient', () => {
         pos_value: 50,
         pos_kind: 'percent',
         reason_short: 'Different reason',
-        spoiler_level: 2,
-        created_at: '2024-02-01T00:00:00Z',
-        updated_at: '2024-02-01T00:00:00Z'
+        spoiler: '2',
+        created_at: '2024-02-01T00:00:00Z'
       }
     ]);
   });
