@@ -12,7 +12,13 @@ import { Clock, Star, X, Tag } from "lucide-react";
 import { wiggPointService } from "@/lib/api/services/wiggPoints";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { wiggPointFormSchema, type WiggPointForm } from "@/data/schemas/wiggPoints";
+import {
+  toStoredMediaType,
+  toStoredPosition,
+  wiggPointFormSchema,
+  type WiggPointFormInput,
+  type WiggPointFormValues
+} from "@/data/schemas/wiggPoints";
 
 
 interface WiggPointFormProps {
@@ -28,7 +34,7 @@ export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) =>
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [customTags, setCustomTags] = useState<string[]>([]);
 
-  const form = useForm<WiggPointForm>({
+  const form = useForm<WiggPointFormInput, unknown, WiggPointFormValues>({
     resolver: zodResolver(wiggPointFormSchema),
     defaultValues: {
       mediaTitle: initialData?.title || "",
@@ -62,7 +68,7 @@ export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) =>
     }
   };
 
-  const onSubmit = async (data: WiggPointForm) => {
+  const onSubmit = async (data: WiggPointFormValues) => {
     if (!user) {
       toast({
         title: "Authentication required",
@@ -85,17 +91,19 @@ export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) =>
         return;
       }
 
+      const position = toStoredPosition(posValue, data.posKind);
+
       // Use the WIGG Point Service
       const result = await wiggPointService.createWiggPoint({
         mediaTitle: data.mediaTitle,
-        mediaType: data.mediaType.toLowerCase() as 'game' | 'movie' | 'tv show' | 'book' | 'podcast',
-        posKind: data.posKind as 'sec' | 'min' | 'hour' | 'page' | 'chapter' | 'episode',
-        posValue,
+        mediaType: toStoredMediaType(data.mediaType),
+        posKind: position.kind,
+        posValue: position.value,
         tags: [...customTags, ...(data.tags ? [data.tags] : [])]
           .map((tag) => tag.trim())
           .filter(Boolean),
-        reasonShort: data.reasonShort || null,
-        spoilerLevel: parseInt(data.spoilerLevel, 10) as 0 | 1 | 2,
+        reasonShort: data.reasonShort || undefined,
+        spoilerLevel: data.spoilerLevel,
         userId: user.id
       });
 
@@ -120,11 +128,11 @@ export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) =>
       setCustomTags([]);
       onSuccess?.();
 
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error adding WIGG point:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to add WIGG point",
+        description: error instanceof Error && error.message ? error.message : "Failed to add WIGG point",
         variant: "destructive"
       });
     } finally {
@@ -132,19 +140,7 @@ export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) =>
     }
   };
 
-  const getPositionLabel = (kind: string) => {
-    switch (kind) {
-      case "sec": return "seconds";
-      case "min": return "minutes";
-      case "hour": return "hours";
-      case "page": return "pages";
-      case "chapter": return "chapters";
-      case "episode": return "episodes";
-      default: return kind;
-    }
-  };
-
-  const getSpoilerDescription = (level: string) => {
+  const getSpoilerDescription = (level?: string) => {
     switch (level) {
       case "0": return "No spoilers";
       case "1": return "Minor spoilers";
@@ -256,8 +252,6 @@ export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) =>
                         <SelectItem value="hour">Hours</SelectItem>
                         <SelectItem value="sec">Seconds</SelectItem>
                         <SelectItem value="page">Pages</SelectItem>
-                        <SelectItem value="chapter">Chapters</SelectItem>
-                        <SelectItem value="episode">Episodes</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage>
