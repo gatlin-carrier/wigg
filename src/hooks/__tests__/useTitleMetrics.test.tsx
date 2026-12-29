@@ -51,7 +51,7 @@ describe('useTitleMetrics', () => {
     };
 
     const { supabase } = await import('@/integrations/supabase/client');
-    const mockQuery = supabase.from().select().eq().limit;
+    const mockQuery = supabase.from('title_metrics').select('*').eq('title_id', 'test-title').limit;
     (mockQuery as any).mockResolvedValue({ data: [mockData], error: null });
 
     const { result } = renderHook(

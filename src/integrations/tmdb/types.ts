@@ -11,6 +11,11 @@ export type TmdbMovie = {
   media_type?: 'movie' | 'tv' | 'person';
 };
 
+export type TmdbMovieDetails = TmdbMovie & {
+  runtime?: number | null; // minutes
+  genres?: Array<{ id: number; name: string }>;
+};
+
 export type TmdbSearchResponse<T = TmdbMovie> = {
   page: number;
   results: T[];

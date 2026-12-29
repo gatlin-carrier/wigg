@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import { useWiggPointsData } from '../useWiggPoints';
+import type { WiggPointFormInput } from '@/data/types';
 
 // Mock the dependencies
 vi.mock('@/integrations/supabase/client', () => ({
@@ -229,8 +230,7 @@ describe('useWiggPointsData', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    const newWiggData = {
-      media_id: 'media-123',
+    const newWiggData: WiggPointFormInput = {
       pos_value: 60,
       pos_kind: 'percent',
       reason_short: 'Test mutation',
@@ -241,7 +241,11 @@ describe('useWiggPointsData', () => {
     await result.current.addWiggPoint(newWiggData);
 
     // Should have called the client's createWiggPoint method
-    expect(wiggPointsClient.createWiggPoint).toHaveBeenCalledWith(newWiggData);
+    expect(wiggPointsClient.createWiggPoint).toHaveBeenCalledWith({
+      ...newWiggData,
+      media_id: 'media-123',
+      user_id: 'test-user-id'
+    });
   });
 
   it('should handle loading states correctly during mutation', async () => {
@@ -261,8 +265,7 @@ describe('useWiggPointsData', () => {
     expect(result.current.isAdding).toBe(false);
     expect(result.current.addError).toBe(null);
 
-    const newWiggData = {
-      media_id: 'media-123',
+    const newWiggData: WiggPointFormInput = {
       pos_value: 60,
       pos_kind: 'percent',
       reason_short: 'Test mutation',

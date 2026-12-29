@@ -116,7 +116,7 @@ describe('Social Service', () => {
     const result = await socialService.getFollowerCounts('user-123');
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 
@@ -127,7 +127,7 @@ describe('Social Service', () => {
     const result = await socialService.getLikeCount('point-123');
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 
@@ -138,7 +138,7 @@ describe('Social Service', () => {
     const result = await socialService.hasUserLiked('point-123', 'user-456');
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 
@@ -303,7 +303,7 @@ describe('Social Service', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 });

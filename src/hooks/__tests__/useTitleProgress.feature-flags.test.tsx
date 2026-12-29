@@ -50,6 +50,6 @@ describe('useTitleProgress with feature flags', () => {
 
     // When using React Query, both should have identical cached data
     expect(result1.current.data).toEqual(result2.current.data);
-    expect(useFeatureFlag).toHaveBeenCalledWith('title-progress-react-query');
+    expect(useFeatureFlag).toHaveBeenCalledWith('title-progress-react-query', { defaultValue: true });
   });
 });

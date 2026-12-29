@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "build:vercel": "vite build",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",

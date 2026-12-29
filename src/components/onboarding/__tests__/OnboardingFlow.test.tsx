@@ -5,7 +5,8 @@ import { OnboardingProvider } from '@/contexts/OnboardingContext';
 
 describe('OnboardingFlow', () => {
   beforeEach(() => {
-    (window as any).scrollTo = vi.fn();
+    window.localStorage.clear(); // a finished tour is remembered there
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   });
   function setup() {
     render(
@@ -52,7 +53,6 @@ describe('OnboardingFlow', () => {
   });
 
   it('scrolls to top when modal opens to ensure visibility on mobile', () => {
-    window.localStorage.clear();
     const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     setup();
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });

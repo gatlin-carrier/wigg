@@ -40,9 +40,9 @@ describe('WiggMap', () => {
   };
 
   const mockPoints = [
-    { pct: 25, weight: 1, tags: ['action'] },
-    { pct: 50, weight: 0.8, tags: ['plot'] },
-    { pct: 75, weight: 1.2, tags: ['climax'] }
+    { pos: 300, weight: 1, tags: ['action'] },
+    { pos: 600, weight: 0.8, tags: ['plot'] },
+    { pos: 900, weight: 1.2, tags: ['climax'] }
   ];
 
   it('should render SVG with correct dimensions', () => {
@@ -136,9 +136,9 @@ describe('WiggMap', () => {
 
   it('should apply sensitivity filtering to mute tagged points', () => {
     const sensitivePoints = [
-      { pct: 25, weight: 1.0, tags: ['violence'] },
-      { pct: 50, weight: 1.0, tags: ['safe'] },
-      { pct: 75, weight: 1.0, tags: ['violence', 'gore'] }
+      { pos: 300, weight: 1.0, tags: ['violence'] },
+      { pos: 600, weight: 1.0, tags: ['safe'] },
+      { pos: 900, weight: 1.0, tags: ['violence', 'gore'] }
     ];
 
     const sensitivity = {

@@ -73,7 +73,7 @@ describe('User Profile Service', () => {
     const result = await userProfileService.getUserPreferences('user-123');
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 
@@ -92,7 +92,7 @@ describe('User Profile Service', () => {
     const result = await userProfileService.updateUserPreferences('user-123', preferences);
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 });

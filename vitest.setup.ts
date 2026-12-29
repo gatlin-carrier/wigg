@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { vi, beforeAll, afterEach, afterAll } from 'vitest';
+import { vi, afterEach, afterAll } from 'vitest';
 import { server } from './src/data/mocks/setup';
 
 // Mock ResizeObserver for Recharts components
@@ -88,10 +88,9 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-// Set up MSW server for integration tests
-beforeAll(() => {
-  server.listen();
-});
+// Start MSW now and not in beforeAll: the Supabase client keeps the fetch it finds
+// when a test file imports it, and would otherwise call the real network.
+server.listen({ onUnhandledRequest: 'error' });
 
 afterEach(() => {
   server.resetHandlers();

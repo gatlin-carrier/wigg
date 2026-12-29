@@ -34,7 +34,7 @@ describe('useTitleMetrics Performance', () => {
 
     // Access the mocked functions and set up successful response
     const { supabase } = await import('@/integrations/supabase/client');
-    const mockQuery = supabase.from().select().eq().limit;
+    const mockQuery = supabase.from('title_metrics').select('*').eq('title_id', 'test-title').limit;
     (mockQuery as any).mockResolvedValue({
       data: [{ title_id: 'test-title', t2g_comm_pct: 85.5 }],
       error: null
@@ -74,7 +74,7 @@ describe('useTitleMetrics Performance', () => {
 
     // Should only make one API call due to caching
     const { supabase } = await import('@/integrations/supabase/client');
-    const mockQuery = supabase.from().select().eq().limit;
+    const mockQuery = supabase.from('title_metrics').select('*').eq('title_id', 'test-title').limit;
     expect(mockQuery).toHaveBeenCalledTimes(1);
 
     // Both hooks should have the same data
