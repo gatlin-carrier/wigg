@@ -120,7 +120,10 @@ const Profile = () => {
       if (exists) {
         return {
           ...prev,
-          preferred_media_types: prev.preferred_media_types.filter(p => p.type !== mediaType)
+          preferred_media_types: prev.preferred_media_types
+            .filter(p => p.type !== mediaType)
+            .sort((a, b) => a.priority - b.priority)
+            .map((p, index) => ({ ...p, priority: index + 1 }))
         };
       } else {
         const newPriority = Math.max(0, ...prev.preferred_media_types.map(p => p.priority)) + 1;
@@ -300,7 +303,7 @@ const Profile = () => {
                       <div className="flex items-center space-x-2">
                         <Checkbox
                           checked={true}
-                          onChange={() => togglePreference(pref.type)}
+                          onCheckedChange={() => togglePreference(pref.type)}
                         />
                         <Icon className="h-4 w-4" />
                         <span className="text-sm">{mediaType.label}</span>
@@ -344,7 +347,6 @@ const Profile = () => {
                       >
                         <Checkbox
                           checked={false}
-                          onChange={() => togglePreference(type.id)}
                         />
                         <Icon className="h-4 w-4" />
                         <span className="text-sm">{type.label}</span>
@@ -372,7 +374,6 @@ const Profile = () => {
                   >
                     <Checkbox
                       checked={checked}
-                      onChange={() => toggleHidden(type.id)}
                     />
                     <Icon className="h-4 w-4" />
                     <span className="text-sm">{type.label}</span>
