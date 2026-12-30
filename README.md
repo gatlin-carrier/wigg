@@ -8,7 +8,7 @@ WIGG is a storytelling insight platform that helps fans capture how film, TV, ga
 - Live and retro logging flows with Moment Capture, swipe ratings, timeline notes, and game completion tracking
 - Goodness, pacing, and consensus visualizations (GoodnessCurve, PacingBarcode, WiggMap, RealTimeVisualization)
 - Supabase-backed sync with LLM-powered smart search, podcast search, and other edge functions
-- Shared TypeScript monorepo powering the Vite web app, Storybook UI library, and experimental native surfaces
+- Shared TypeScript monorepo powering the Vite web app and experimental native surfaces
 
 ## Repository Layout
 - `src/` &mdash; primary React + TypeScript web app (components, pages, hooks, contexts, integrations)
@@ -51,7 +51,6 @@ Additional provider credentials (Podcast Index, Spotify, etc.) should be added a
 - `npm run preview` &mdash; serve the production build locally
 - `npm run lint` &mdash; ESLint with React Hooks/Refresh rules
 - `npm test` &mdash; Vitest (single run). Use `npx vitest` for watch mode
-- `npm run storybook` / `npm run build-storybook` &mdash; component explorer
 
 ## Testing & Quality
 - Tests live alongside source in `**/__tests__` with `.test.ts(x)` suffixes
@@ -65,9 +64,6 @@ supabase secrets set <KEY>=<VALUE> --project-ref <project>
 supabase functions deploy podcast-search --project-ref <project>
 ```
 Refer to `docs/mcp-supabase.md` for MCP integration and deployment workflows.
-
-## Storybook & UI Review
-Run `npm run storybook` to explore components (e.g., GoodnessCurve, PacingBarcode, TitleHeader) in isolation. Stories live in `src/stories/` and should accompany complex UI updates.
 
 ## Documentation & References
 - `docs/smart-search.md` &mdash; LLM-powered media search architecture

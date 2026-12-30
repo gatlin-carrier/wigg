@@ -33,7 +33,6 @@ Components with moderate complexity and impact:
 Development/testing components:
 
 #### 5. **Development Tools**
-- `src/stories/WiggExperiencePlayground.stories.tsx` - Storybook stories
 
 ## Migration Strategy per Component
 

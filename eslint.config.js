@@ -1,6 +1,3 @@
-// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
-import storybook from "eslint-plugin-storybook";
-
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -27,7 +24,6 @@ export default tseslint.config({ ignores: ["dist"] }, {
     "@typescript-eslint/no-unused-vars": "off",
     "@typescript-eslint/no-explicit-any": "warn",
     "@typescript-eslint/no-require-imports": "warn",
-    "storybook/no-renderer-packages": "off",
     "react-hooks/exhaustive-deps": "warn",
     // Data layer architecture enforcement (relaxed during migration period)
     "no-restricted-imports": [
@@ -49,4 +45,4 @@ export default tseslint.config({ ignores: ["dist"] }, {
       }
     ],
   },
-}, storybook.configs["flat/recommended"]);
+});
