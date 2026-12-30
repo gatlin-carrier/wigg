@@ -90,3 +90,14 @@ for (const mobile of [true, false]) {
     });
   });
 }
+
+test('a suggested title separates the year and media type with an em dash', async ({ page }) => {
+  await page.route('**/functions/v1/smart-search*', route => route.fulfill({
+    json: {
+      primary: { title_id: 'test', display_title: 'Hades', year_start: 2020, type: 'game', providers: {} },
+      alternatives: [],
+    },
+  }));
+  await page.goto('/search?q=wigg-no-match-9081726354', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('button', { name: 'Hades (2020) — game', exact: true })).toBeVisible();
+});

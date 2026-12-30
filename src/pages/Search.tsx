@@ -359,7 +359,7 @@ export default function SearchPage() {
               const url = entityToUrl(e);
               return (
                 <button key={e.title_id} className="text-left text-blue-600 hover:underline" onClick={() => url ? navigate(url) : undefined}>
-                  {e.display_title}{e.year_start ? ` (${e.year_start})` : ''} â€” {e.type}
+                  {e.display_title}{e.year_start ? ` (${e.year_start})` : ''} — {e.type}
                 </button>
               );
             })}
