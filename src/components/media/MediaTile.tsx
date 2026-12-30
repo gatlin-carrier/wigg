@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Star, Plus, TrendingUp, Activity, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
+import { buildSignInPath } from '@/lib/authReturn';
 import { useTitleProgress } from '@/hooks/useTitleProgress';
 import { useLazyTitleProgress } from '@/hooks/useLazyTitleProgress';
 import { useUserWiggs } from '@/hooks/useUserWiggs';
@@ -84,11 +85,10 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
 
     // Check authentication first
     if (!user) {
-      navigate('/auth', {
-        state: {
-          returnTo: window.location.pathname + window.location.search,
-          message: 'Sign in to create your first WIGG point',
-        },
+      // Come back to the rating page for this title once signed in.
+      const returnTo = mediaData ? '/add-wigg' : window.location.pathname + window.location.search;
+      navigate(buildSignInPath(returnTo, 'Sign in to rate this title.'), {
+        state: { returnState: mediaData ? { media: mediaData } : undefined },
       });
       return;
     }

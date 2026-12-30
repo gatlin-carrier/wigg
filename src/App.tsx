@@ -5,6 +5,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import GlobalHeader from "@/components/layout/GlobalHeader";
+import ReturnAfterSignIn from "@/components/layout/ReturnAfterSignIn";
 import { HeaderProvider } from "@/contexts/HeaderContext";
 import { OnboardingProvider } from "@/contexts/OnboardingContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
@@ -25,6 +26,7 @@ const App = () => (
   <TooltipProvider>
     <Sonner />
     <BrowserRouter>
+      <ReturnAfterSignIn />
       <HeaderProvider>
         <OnboardingProvider>
           <NotificationProvider>

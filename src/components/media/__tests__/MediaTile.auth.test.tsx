@@ -110,13 +110,12 @@ describe('MediaTile Authentication', () => {
     const addButton = screen.getByLabelText('Add WIGG point');
     fireEvent.click(addButton);
 
-    // Should navigate to auth page with context
-    expect(mockNavigate).toHaveBeenCalledWith('/auth', {
-      state: expect.objectContaining({
-        returnTo: expect.any(String),
-        message: expect.stringContaining('Sign in'),
-      }),
-    });
+    // Sign-in gets the message and return path in the address (Auth reads
+    // them there) and keeps the title so the rating page opens on it after.
+    expect(mockNavigate).toHaveBeenCalledWith(
+      '/auth?message=Sign+in+to+rate+this+title.&returnTo=%2Fadd-wigg',
+      { state: { returnState: { media: expect.objectContaining({ title: 'Test Movie' }) } } },
+    );
   });
 
   it('should allow authenticated users to proceed with add wigg flow', async () => {
