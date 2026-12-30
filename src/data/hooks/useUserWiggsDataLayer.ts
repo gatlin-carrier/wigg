@@ -67,10 +67,12 @@ export function useUserWiggsDataLayer(mediaId: string, options?: { enabled?: boo
     const personalT2G = firstGoodFromWiggs(entries, 1);
     const t2gResult = pickT2G(personalT2G, null); // No community data in this context
 
+    // No logged moments means no estimate, not pickT2G's fixed 35% default.
+    const known = t2gResult.source !== 'default';
     return {
       entries,
-      t2gEstimatePct: t2gResult.pct,
-      t2gConfidence: t2gResult.confidence,
+      t2gEstimatePct: known ? t2gResult.pct : undefined,
+      t2gConfidence: known ? t2gResult.confidence : undefined,
     };
   }, [query.data]);
 

@@ -79,7 +79,7 @@ describe('useUserWiggsDataLayer', () => {
     expect(result.current.error).toBe(null);
   });
 
-  it('should calculate T2G estimate from wigg entries', async () => {
+  it('gives no time-to-good estimate when no logged moment is rated good', async () => {
     const wrapper = createWrapper();
 
     const { result } = renderHook(
@@ -91,13 +91,11 @@ describe('useUserWiggsDataLayer', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    // Should calculate T2G using analysis functions
-    expect(result.current.data!.t2gEstimatePct).toBeTypeOf('number');
-    expect(result.current.data!.t2gEstimatePct).toBeGreaterThanOrEqual(0);
-    expect(result.current.data!.t2gEstimatePct).toBeLessThanOrEqual(100);
-    expect(result.current.data!.t2gConfidence).toBeTypeOf('number');
-    expect(result.current.data!.t2gConfidence).toBeGreaterThanOrEqual(0);
-    expect(result.current.data!.t2gConfidence).toBeLessThanOrEqual(1);
+    // The entries carry no rating, so there is nothing to base an estimate
+    // on. It used to report pickT2G's fixed 35% default as if it were real.
+    expect(result.current.data!.entries.length).toBeGreaterThan(0);
+    expect(result.current.data!.t2gEstimatePct).toBeUndefined();
+    expect(result.current.data!.t2gConfidence).toBeUndefined();
   });
 
   it('should implement addWigg using data layer client', async () => {
