@@ -32,7 +32,10 @@ async function mockExternalBoundaries(page: Page) {
           alternatives: [],
         };
       } else if (requestUrl.includes('search-games') || requestUrl.includes('fetch-popular-games')) {
-        payload = { games: [] };
+        payload = { games: [
+          { id: 2, name: 'Elden Ring Nightreign' },
+          { id: 1, name: 'Elden Ring' },
+        ] };
       } else {
         payload = { results: [], genres: [] };
       }
@@ -238,6 +241,14 @@ test.describe('WIGG 2.0 homepage keyboard, query, and hint behavior', () => {
     await expect(page).toHaveURL(
       (url) => url.pathname === '/search' && url.searchParams.get('type') === 'games',
     );
+    const field = page.getByRole('searchbox', { name: 'Search Games' });
+    await expect(field).toBeVisible();
+    await field.fill('Elden Ring');
+    await field.press('Enter');
+    const results = page.locator('main #games');
+    await expect(results.getByText('Elden Ring', { exact: true }).first()).toBeVisible();
+    await expect(results).toHaveText(/Elden Ring[\s\S]*Elden Ring Nightreign/);
+    await expect(page.locator('main #books')).toHaveCount(0);
   });
 
   test('preserves exact typed query in URL and visible results field via keyboard Enter', async ({
