@@ -34,6 +34,7 @@ import { wiggPointService } from '@/lib/api/services/wiggPoints';
 describe('WiggPointForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.removeItem('wigg:rating-draft:v1');
     vi.mocked(useAuth, { partial: true }).mockReturnValue({
       user: { id: 'test-user-id' } as User
     });
@@ -112,6 +113,7 @@ describe('WiggPointForm', () => {
       });
 
       expect(mockOnSuccess).toHaveBeenCalled();
+      expect(sessionStorage.getItem('wigg:rating-draft:v1')).toBeNull();
     });
   });
 

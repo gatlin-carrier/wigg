@@ -9,81 +9,6 @@ import { RefreshCw, Filter } from 'lucide-react';
 import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
 
-type WiggPoint = Parameters<typeof WiggPointCard>[0]['point'];
-
-const DUMMY: WiggPoint[] = [
-  {
-    id: 'f1', media_title: 'Midnight Run', type: 'movie', pos_kind: 'min', pos_value: 18,
-    reason_short: 'Buddy dynamic clicks during the first chase',
-    tags: ['chemistry','chase'], spoiler: '0',
-    created_at: new Date(Date.now() - 1000*60*30).toISOString(),
-    username: 'sam', user_id: '00000000-0000-0000-0000-000000000011',
-  },
-  {
-    id: 'f2', media_title: 'The Expanse S1', type: 'tv show', pos_kind: 'episode', pos_value: 4,
-    reason_short: 'Political threads converge and raise stakes',
-    tags: ['politics','reveal'], spoiler: '1',
-    created_at: new Date(Date.now() - 1000*60*60*2).toISOString(),
-    username: 'arya', user_id: '00000000-0000-0000-0000-000000000012',
-  },
-  {
-    id: 'f3', media_title: 'Dune (novel)', type: 'book', pos_kind: 'page', pos_value: 80,
-    reason_short: 'Worldbuilding coheres; first maneuver lands',
-    tags: ['politics','lore'], spoiler: '0',
-    created_at: new Date(Date.now() - 1000*60*60*6).toISOString(),
-    username: 'kyle', user_id: '00000000-0000-0000-0000-000000000013',
-  },
-  {
-    id: 'f4', media_title: 'Into the Spiderâ€‘Verse', type: 'movie', pos_kind: 'min', pos_value: 25,
-    reason_short: 'First big setâ€‘piece + theme stated',
-    tags: ['setpiece','theme'], spoiler: '0',
-    created_at: new Date(Date.now() - 1000*60*60*12).toISOString(),
-    username: 'miles', user_id: '00000000-0000-0000-0000-000000000014',
-  },
-  {
-    id: 'f5', media_title: 'The Last of Us (game)', type: 'game', pos_kind: 'hour', pos_value: 2,
-    reason_short: 'Systems open up and tone locks in',
-    tags: ['mechanics','tone'], spoiler: '1',
-    created_at: new Date(Date.now() - 1000*60*60*24).toISOString(),
-    username: 'ellie', user_id: '00000000-0000-0000-0000-000000000015',
-  },
-  {
-    id: 'f6', media_title: 'Better Call Saul S1', type: 'tv show', pos_kind: 'episode', pos_value: 3,
-    reason_short: 'Character aim crystallizes with a clever pivot',
-    tags: ['character','pivot'], spoiler: '0',
-    created_at: new Date(Date.now() - 1000*60*60*30).toISOString(),
-    username: 'kim', user_id: '00000000-0000-0000-0000-000000000016',
-  },
-  {
-    id: 'f7', media_title: 'Arrival', type: 'movie', pos_kind: 'min', pos_value: 35,
-    reason_short: 'Linguistics route surfaces; tone deepens',
-    tags: ['tone','pivot'], spoiler: '0',
-    created_at: new Date(Date.now() - 1000*60*60*42).toISOString(),
-    username: 'lou', user_id: '00000000-0000-0000-0000-000000000017',
-  },
-  {
-    id: 'f8', media_title: 'Andre Agassi â€“ Open', type: 'book', pos_kind: 'page', pos_value: 50,
-    reason_short: 'Voice fully lands; themes cohere',
-    tags: ['voice','memoir'], spoiler: '0',
-    created_at: new Date(Date.now() - 1000*60*60*72).toISOString(),
-    username: 'serena', user_id: '00000000-0000-0000-0000-000000000018',
-  },
-  {
-    id: 'f9', media_title: 'Dark S1', type: 'tv show', pos_kind: 'episode', pos_value: 5,
-    reason_short: 'Timeline interlocks; mystery hooks in',
-    tags: ['mystery','timelines'], spoiler: '2',
-    created_at: new Date(Date.now() - 1000*60*60*96).toISOString(),
-    username: 'ulrich', user_id: '00000000-0000-0000-0000-000000000019',
-  },
-  {
-    id: 'f10', media_title: 'Spiderâ€‘Man 2 (PS5)', type: 'game', pos_kind: 'hour', pos_value: 1,
-    reason_short: 'Traversal + first boss showcase mechanics',
-    tags: ['traversal','boss'], spoiler: '0',
-    created_at: new Date(Date.now() - 1000*60*60*120).toISOString(),
-    username: 'pete', user_id: '00000000-0000-0000-0000-000000000020',
-  },
-];
-
 export default function Feed({ embedded = false }: { embedded?: boolean } = {}) {
   const [mediaTypeFilter, setMediaTypeFilter] = useState<string>("all");
   const [spoilerFilter, setSpoilerFilter] = useState<string>("all");
@@ -146,7 +71,7 @@ export default function Feed({ embedded = false }: { embedded?: boolean } = {}) 
         spoiler: point.spoiler,
         created_at: point.created_at,
         username: point.profiles?.username,
-        user_id: point.user_id,
+        user_id: point.profiles?.id,
       }));
     },
     staleTime: 1000 * 60 * 2, // 2 minutes
@@ -169,7 +94,7 @@ export default function Feed({ embedded = false }: { embedded?: boolean } = {}) 
     };
   }, [refetch]);
 
-  const points = wiggPoints || DUMMY; // Fallback to dummy data
+  const points = wiggPoints ?? [];
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-3xl">
@@ -205,11 +130,12 @@ export default function Feed({ embedded = false }: { embedded?: boolean } = {}) 
               <div>
                 <label className="text-xs font-medium mb-2 block">Media Type</label>
                 <Tabs value={mediaTypeFilter} onValueChange={setMediaTypeFilter}>
-                  <TabsList className="grid grid-cols-6 w-full">
+                  <TabsList className="grid grid-cols-4 sm:grid-cols-7 w-full h-auto">
                     <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
                     <TabsTrigger value="movie" className="text-xs">Movies</TabsTrigger>
                     <TabsTrigger value="tv" className="text-xs">TV</TabsTrigger>
                     <TabsTrigger value="anime" className="text-xs">Anime</TabsTrigger>
+                    <TabsTrigger value="game" className="text-xs">Games</TabsTrigger>
                     <TabsTrigger value="book" className="text-xs">Books</TabsTrigger>
                     <TabsTrigger value="podcast" className="text-xs">Podcasts</TabsTrigger>
                   </TabsList>
@@ -246,7 +172,7 @@ export default function Feed({ embedded = false }: { embedded?: boolean } = {}) 
         <Card>
           <CardContent className="p-6 text-center">
             <p className="text-sm text-muted-foreground mb-4">
-              Failed to load wigg points. Using sample data.
+              Failed to load community contributions. Please try again.
             </p>
             <Button onClick={() => refetch()} variant="outline" size="sm">
               <RefreshCw className="h-4 w-4 mr-1" />

@@ -69,9 +69,9 @@ export default function GlobalHeader() {
       className="border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 left-0 right-0 z-[100] relative"
     >
       <div className="container mx-auto px-4 py-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex min-w-0 items-center justify-between gap-2">
           {/* Left: Navigation and Title */}
-          <div className="flex items-center gap-4 flex-1">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
             {/* Navigation Buttons */}
             <nav className="flex items-center gap-2" aria-label="Primary">
               {showBackButton && !isHomePage && !isDashboardPage && (
@@ -141,7 +141,7 @@ export default function GlobalHeader() {
             <div
               className={`md:hidden transition-all duration-300 ease-out overflow-hidden ${
                 isMobileSearchExpanded
-                  ? 'flex-1 opacity-100 scale-x-100'
+                  ? 'min-w-0 flex-1 opacity-100 scale-x-100'
                   : 'w-0 opacity-0 scale-x-0'
               }`}
             >
@@ -156,7 +156,7 @@ export default function GlobalHeader() {
           </div>
 
           {/* Right: Search, Custom Content, and Theme Toggle */}
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             {!isMobileSearchExpanded && (
               <HeaderSearch
                 isExpanded={isMobileSearchExpanded}
@@ -173,7 +173,7 @@ export default function GlobalHeader() {
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/auth')}
-                className="flex items-center gap-1"
+                className="flex shrink-0 items-center gap-1"
                 aria-label="Log in"
               >
                 <LogIn className="h-4 w-4" aria-hidden />
@@ -186,7 +186,7 @@ export default function GlobalHeader() {
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/profile')}
-                className="flex items-center gap-1"
+                className="flex shrink-0 items-center gap-1"
                 aria-label="Profile"
               >
                 <User className="h-4 w-4" aria-hidden />
