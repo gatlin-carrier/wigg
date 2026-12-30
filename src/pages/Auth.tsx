@@ -126,7 +126,10 @@ const Auth = () => {
       if (exists) {
         return {
           ...prev,
-          preferences: prev.preferences.filter(p => p.type !== mediaType)
+          preferences: prev.preferences
+            .filter(p => p.type !== mediaType)
+            .sort((a, b) => a.priority - b.priority)
+            .map((p, index) => ({ ...p, priority: index + 1 }))
         };
       } else {
         const newPriority = Math.max(0, ...prev.preferences.map(p => p.priority)) + 1;
@@ -341,7 +344,7 @@ const Auth = () => {
                                 <div className="flex items-center space-x-2">
                                   <Checkbox
                                     checked={true}
-                                    onChange={() => togglePreference(pref.type)}
+                                    onCheckedChange={() => togglePreference(pref.type)}
                                   />
                                   <Icon className="h-4 w-4" />
                                   <span className="text-sm">{mediaType.label}</span>
@@ -385,7 +388,6 @@ const Auth = () => {
                                 >
                                   <Checkbox
                                     checked={false}
-                                    onChange={() => togglePreference(type.id)}
                                   />
                                   <Icon className="h-4 w-4" />
                                   <span className="text-sm">{type.label}</span>
