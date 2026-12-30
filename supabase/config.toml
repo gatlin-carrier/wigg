@@ -1,1 +1,30 @@
 project_id = "anmadaditlpkedmaeibx"
+# Supabase's new keys aren't JWTs, so the platform's JWT check can't be used with them.
+# A function that needs a signed-in caller checks for one itself.
+
+[functions.fetch-game-details]
+verify_jwt = false
+
+[functions.fetch-popular-games]
+verify_jwt = false
+
+[functions.metrics]
+verify_jwt = false
+
+[functions.notifications-dispatch]
+verify_jwt = false
+
+[functions.podcast-search]
+verify_jwt = false
+
+[functions.podcast-trending]
+verify_jwt = false
+
+[functions.search-games]
+verify_jwt = false
+
+[functions.smart-search]
+verify_jwt = false
+
+[functions.tmdb]
+verify_jwt = false

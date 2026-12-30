@@ -9,11 +9,39 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Supabase's new secret key when the project has one, otherwise the old service role key.
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
+    if (keys.default) return keys.default;
+  } catch {
+    // Fall back to the old key
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+}
+
 function supabaseAdmin() {
   const url = Deno.env.get('SUPABASE_URL');
-  const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!url || !key) throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
+  const key = serverKey();
+  if (!url || !key) throw new Error('Missing SUPABASE_URL or a server key');
   return createClient(url, key, { auth: { persistSession: false } });
+}
+
+const refuse = (status: number, error: string) =>
+  new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
+// True only for WIGG's own server, which is the only place that holds the key.
+function isServer(req: Request): boolean {
+  const key = serverKey();
+  const sent = [req.headers.get('apikey'), (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')];
+  return key !== '' && sent.includes(key);
+}
+
+async function signedInUserId(req: Request, sb: ReturnType<typeof supabaseAdmin>): Promise<string | null> {
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!token) return null;
+  const { data, error } = await sb.auth.getUser(token);
+  return error ? null : data.user?.id ?? null;
 }
 
 function median(values: number[]): number | null {
@@ -72,7 +100,9 @@ serve(async (req) => {
       return new Response(JSON.stringify({ metrics: data }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
+    // Changes what everyone sees for a title, so only the server may ask for it.
     if (action === 'recompute') {
+      if (!isServer(req)) return refuse(403, 'Only the server can recompute metrics');
       // Load user_first_good samples
       const { data: rows, error } = await sb.from('user_first_good').select('first_good_pct').eq('title_id', title_id);
       if (error) throw error;
@@ -110,6 +140,9 @@ serve(async (req) => {
       const first_good_pct = Number(payload?.first_good_pct);
       if (!user_id) throw new Error('user_id is required');
       if (!isFinite(first_good_pct)) throw new Error('first_good_pct is required');
+      if (!isServer(req) && (await signedInUserId(req, sb)) !== user_id) {
+        return refuse(403, 'You can only save your own rating');
+      }
       const { data, error } = await sb.from('user_first_good').upsert({ user_id, title_id, first_good_pct }).select('*').maybeSingle();
       if (error) throw error;
       return new Response(JSON.stringify({ row: data }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
