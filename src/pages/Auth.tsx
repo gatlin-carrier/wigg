@@ -8,20 +8,23 @@ import { Loader2, Film, Tv, Gamepad2, Book, Mic, ChevronUp, ChevronDown } from "
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { clearPendingReturn, readReturnState, safeReturnPath, savePendingReturn } from "@/lib/authReturn";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { usePageHeader } from "@/contexts/HeaderContext";
 
 const Auth = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { signIn, signUp, signInWithOAuth, loading } = useAuth();
   const { toast } = useToast();
   
   // Check for redirect message from URL params
-  const urlParams = new URLSearchParams(window.location.search);
+  const urlParams = new URLSearchParams(location.search);
   const redirectMessage = urlParams.get('message');
-  const returnTo = urlParams.get('returnTo');
+  const returnTo = safeReturnPath(urlParams.get('returnTo'));
+  const returnState = readReturnState(location.state);
   
   const [signInData, setSignInData] = useState({ email: "", password: "" });
   const [signUpData, setSignUpData] = useState({ 
@@ -52,8 +55,10 @@ const Auth = () => {
         variant: "destructive",
       });
     } else {
-      // Redirect to the return URL or dashboard
-      navigate(returnTo || "/dashboard");
+      // Go back to where sign-in was asked for, replacing this page so Back
+      // doesn't land on the sign-in form again.
+      clearPendingReturn();
+      navigate(returnTo || "/dashboard", { replace: true, state: returnTo ? returnState : undefined });
     }
     
     setIsLoading(false);
@@ -98,10 +103,14 @@ const Auth = () => {
 
   const handleOAuthSignIn = async (provider: 'google' | 'github' | 'facebook' | 'twitter' | 'discord') => {
     setIsLoading(true);
-    
+
+    // OAuth leaves the site and comes back to /dashboard; remember where to go next.
+    if (returnTo) savePendingReturn({ path: returnTo, state: returnState });
+
     const { error } = await signInWithOAuth(provider);
     
     if (error) {
+      clearPendingReturn();
       toast({
         title: "Sign in failed",
         description: error.message || "Please try again.",
