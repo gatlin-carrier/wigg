@@ -15,6 +15,7 @@ import { useWiggLikesDataLayer } from '@/hooks/social/useWiggLikesDataLayer';
 import { useWiggComments } from '@/hooks/social/useWiggComments';
 import { useWiggCommentsDataLayer } from '@/hooks/social/useWiggCommentsDataLayer';
 import { useFeatureFlag } from '@/lib/featureFlags';
+import { formatDuration, formatRuntime, isGeneratedNote, ratingWordFromTags, withoutRatingTags } from '@/lib/wigg/format';
 
 interface WiggPoint {
   id: string;
@@ -65,6 +66,8 @@ export const WiggPointCard = ({ point }: WiggPointCardProps) => {
 
   const formatPosition = useCallback((value: number, kind: string) => {
     if (kind === 'percent') return `${Math.round(value)}%`;
+    if (kind === 'sec') return formatDuration(value);
+    if (kind === 'min') return formatRuntime(value);
     const unit = kind === 'sec' ? 'second'
       : kind === 'min' ? 'minute'
       : kind === 'hour' ? 'hour'
@@ -136,6 +139,9 @@ export const WiggPointCard = ({ point }: WiggPointCardProps) => {
   };
 
   const commentCount = comments.length;
+  const ratingWord = ratingWordFromTags(point.tags);
+  const visibleTags = withoutRatingTags(point.tags);
+  const reason = isGeneratedNote(point.reason_short) ? undefined : point.reason_short;
 
   return (
     <>
@@ -175,16 +181,21 @@ export const WiggPointCard = ({ point }: WiggPointCardProps) => {
               </div>
             </div>
 
-            {point.reason_short && (
+            {reason && (
               <div className="rounded-lg bg-muted/50 p-4">
                 <p className="mb-2 text-sm font-medium">Why it gets good:</p>
-                <p className="text-sm text-muted-foreground">{point.reason_short}</p>
+                <p className="text-sm text-muted-foreground">{reason}</p>
               </div>
             )}
 
-            {point.tags.length > 0 && (
+            {(ratingWord || visibleTags.length > 0) && (
               <div className="flex flex-wrap gap-2">
-                {point.tags.map((tag) => (
+                {ratingWord && (
+                  <Badge variant="outline" className="text-xs">
+                    Rated {ratingWord}
+                  </Badge>
+                )}
+                {visibleTags.map((tag) => (
                   <Badge key={tag} variant="secondary" className="text-xs">
                     {tag}
                   </Badge>

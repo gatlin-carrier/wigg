@@ -129,10 +129,13 @@ export function useUserWiggs(titleId: string, options?: { enabled?: boolean }): 
       const curveFallback = estimateT2GFromSegments(progressData?.segments || [], 2.0);
       const pick = pickT2G(personal, community ?? curveFallback);
 
+      // pickT2G falls back to a fixed 35% when nobody has logged anything.
+      // Showing that as "Gets good 35%" would be made up, so leave it empty.
+      const known = pick.source !== 'default';
       setData(prevData => ({
         ...prevData!,
-        t2gEstimatePct: pick.pct,
-        t2gConfidence: pick.confidence,
+        t2gEstimatePct: known ? pick.pct : undefined,
+        t2gConfidence: known ? pick.confidence : undefined,
       }));
     } catch (err) {
       console.warn('T2G calculation failed:', err);
