@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -90,7 +90,21 @@ const Dashboard = () => {
     setSelectedMedia(null);
   };
 
-  const [tab, setTab] = useState<DashboardTab>('browse');
+  // The tab lives in the address (?tab=feed), so Back, a refresh or a shared
+  // link come back to the same tab.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = parseDashboardTab(searchParams.get('tab'));
+  const setTab = (next: DashboardTab) => {
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        if (next === 'browse') params.delete('tab');
+        else params.set('tab', next);
+        return params;
+      },
+      { replace: true },
+    );
+  };
   const footer = (
     <footer className="border-t border-border/50 py-8 mt-16">
       <div className="container mx-auto px-4 text-center">
@@ -147,6 +161,12 @@ const Dashboard = () => {
 export default Dashboard;
 
 type DashboardTab = 'feed' | 'browse' | 'add';
+
+const DASHBOARD_TABS: readonly DashboardTab[] = ['feed', 'browse', 'add'];
+
+function parseDashboardTab(value: string | null): DashboardTab {
+  return DASHBOARD_TABS.find((t) => t === value) ?? 'browse';
+}
 
 interface DashboardTabsProps {
   tab: DashboardTab;
@@ -252,7 +272,7 @@ function DashboardTabs({
             <h2 className="text-3xl font-bold">Community Feed</h2>
             <p className="text-muted-foreground">Recent WIGG points from other users (prototype)</p>
           </div>
-          <Feed />
+          <Feed embedded />
         </TabsContent>
       </Tabs>
     </div>

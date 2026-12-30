@@ -84,7 +84,7 @@ const DUMMY: WiggPoint[] = [
   },
 ];
 
-export default function Feed() {
+export default function Feed({ embedded = false }: { embedded?: boolean } = {}) {
   const [mediaTypeFilter, setMediaTypeFilter] = useState<string>("all");
   const [spoilerFilter, setSpoilerFilter] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
@@ -94,7 +94,7 @@ export default function Feed() {
     subtitle: "Latest WIGG points from the community",
     showBackButton: true,
     showHomeButton: true,
-  });
+  }, { enabled: !embedded });
 
   const { data: wiggPoints, isLoading, error, refetch } = useQuery({
     queryKey: ['feed', 'wigg-points', mediaTypeFilter, spoilerFilter],
