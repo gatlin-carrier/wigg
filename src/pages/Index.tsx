@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import ThemeToggle from "@/components/ThemeToggle";
 import HeaderSearch from "@/components/search/HeaderSearch";
+import { Credits } from "@/components/layout/Credits";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -179,6 +180,7 @@ const Index = () => {
           <p className="text-muted-foreground text-sm">
             When It Gets Good - Track media worth your time
           </p>
+          <Credits />
         </div>
       </footer>
     </div>
