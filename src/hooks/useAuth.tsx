@@ -54,19 +54,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Continue even if this fails
       }
 
-      const { data, error } = await supabase.auth.signInWithPassword({
+      // The sign-in page owns navigation and preserves the selected title.
+      const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
-
-      if (error) return { error };
-      
-      if (data.user) {
-        // Force page reload for clean state
-        window.location.href = '/dashboard';
-      }
-      
-      return { error: null };
+      return { error };
     } catch (error) {
       return { error };
     }
