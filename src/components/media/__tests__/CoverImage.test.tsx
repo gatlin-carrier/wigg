@@ -44,4 +44,24 @@ describe('CoverImage', () => {
     fireEvent.click(screen.getByRole('img', { name: 'Test Podcast' }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ['http://covers.example/a.png', 'https://covers.example/a.png'],
+    ['HTTP://covers.example/a.png', 'https://covers.example/a.png'],
+    ['https://covers.example/a.png?from=http://b.example', 'https://covers.example/a.png?from=http://b.example'],
+    ['/covers/a.png', '/covers/a.png'],
+  ])('loads %s as %s', (src, expected) => {
+    render(<CoverImage src={src} alt="Test Podcast" />);
+
+    expect(screen.getByRole('img', { name: 'Test Podcast' })).toHaveAttribute('src', expected);
+  });
+
+  it('still shows the placeholder when an http cover has no https version', () => {
+    const { container } = render(<CoverImage src="http://covers.example/a.png" alt="Test Podcast" />);
+
+    fireEvent.error(screen.getByRole('img', { name: 'Test Podcast' }));
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Test Podcast' })).toBeInTheDocument();
+  });
 });
