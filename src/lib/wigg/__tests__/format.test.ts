@@ -30,3 +30,32 @@ describe('formatT2G', () => {
     expect(formatT2G(25, 400, 'game')).toBe('25% (~1h 40m)'); // 400 min, 25% = 100 min = 1h 40m
   });
 });
+describe('display helpers', () => {
+  it('formats runtimes and durations people can read', async () => {
+    const { formatRuntime, formatDuration } = await import('../format');
+    expect(formatRuntime(155)).toBe('2h 35m');
+    expect(formatRuntime(120)).toBe('2h');
+    expect(formatRuntime(45)).toBe('45m');
+    expect(formatDuration(3600)).toBe('1h');
+    expect(formatDuration(2160)).toBe('36m');
+    expect(formatDuration(61200)).toBe('17h');
+    expect(formatDuration(108000)).toBe('30h');
+    expect(formatDuration(45)).toBe('45s');
+  });
+
+  it('turns rating tags into the words the rating page uses', async () => {
+    const { ratingWordFromTags, withoutRatingTags } = await import('../format');
+    expect(ratingWordFromTags(['rating_0'])).toBe('zzz');
+    expect(ratingWordFromTags(['plot', 'rating_3'])).toBe('peak');
+    expect(ratingWordFromTags(['plot'])).toBeUndefined();
+    expect(withoutRatingTags(['rating_2', 'plot-twist'])).toEqual(['plot-twist']);
+  });
+
+  it('spots the notes the rating page writes by itself', async () => {
+    const { isGeneratedNote } = await import('../format');
+    expect(isGeneratedNote('Gets good at 1h 0m - Rating: 0')).toBe(true);
+    expect(isGeneratedNote('Opening heist (0h 12m) - Rating: 2')).toBe(true);
+    expect(isGeneratedNote('The heist scene changes everything')).toBe(false);
+    expect(isGeneratedNote(undefined)).toBe(false);
+  });
+});

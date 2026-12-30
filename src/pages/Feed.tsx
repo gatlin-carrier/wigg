@@ -278,7 +278,7 @@ export default function Feed() {
           {wiggPoints && wiggPoints.length > 0 && (
             <Card className="mt-8">
               <CardContent className="p-4 text-xs text-muted-foreground text-center">
-                Live feed powered by Supabase â€¢ Real-time updates enabled
+                Updates as new WIGGs come in
               </CardContent>
             </Card>
           )}
