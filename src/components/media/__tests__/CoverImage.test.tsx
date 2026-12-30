@@ -64,4 +64,11 @@ describe('CoverImage', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByRole('img', { name: 'Test Podcast' })).toBeInTheDocument();
   });
+
+  it.each([undefined, null, ''])('shows the placeholder when the cover is %o', (src) => {
+    const { container } = render(<CoverImage src={src} alt="Test Podcast" className="w-12 h-16" />);
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Test Podcast' })).toHaveClass('w-12', 'h-16');
+  });
 });

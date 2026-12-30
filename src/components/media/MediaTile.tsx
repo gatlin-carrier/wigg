@@ -155,11 +155,9 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
       </Button>
 
 
-      {imageUrl && (
-        <div className="aspect-[2/3] mb-3 overflow-hidden rounded-lg bg-muted">
-          <CoverImage src={imageUrl} alt={title} className="w-full h-full object-cover" draggable={false} width="200" height="300" />
-        </div>
-      )}
+      <div className="aspect-[2/3] mb-3 overflow-hidden rounded-lg bg-muted">
+        <CoverImage src={imageUrl} alt={title} className="w-full h-full object-cover" draggable={false} width="200" height="300" />
+      </div>
       <div className="space-y-2">
         <div className="flex items-start gap-2">
           <h3 className="font-medium text-foreground leading-tight line-clamp-2 min-h-[2lh]">{title}</h3>

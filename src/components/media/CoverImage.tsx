@@ -3,7 +3,7 @@ import { ImageOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface CoverImageProps extends Omit<ComponentPropsWithoutRef<'img'>, 'src' | 'alt' | 'onError'> {
-  src: string;
+  src?: string | null;
   alt: string;
 }
 
@@ -13,14 +13,14 @@ function withHttps(url: string) {
 }
 
 /**
- * A cover from an outside host. If it can't be loaded, a placeholder takes its
- * place at the same size, so the size has to come from `className`.
+ * A cover from an outside host. If there is none, or it can't be loaded, a placeholder
+ * takes its place at the same size, so the size has to come from `className`.
  */
 export function CoverImage({ src, alt, className, onClick, ...imgProps }: CoverImageProps) {
   // Keeping the address, not a flag, means a new src gets its own try
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  if (failedSrc === src) {
+  if (!src || failedSrc === src) {
     return (
       <div
         role="img"
