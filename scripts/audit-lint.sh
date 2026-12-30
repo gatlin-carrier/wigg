@@ -8,7 +8,7 @@ for rev in 377014b31f159be529103b9778ba80286742dcee 2327f21c60596c71d6d0cab43084
   git archive "$rev" > "$audit/tree.tar"
   tar -xf "$audit/tree.tar" -C "$audit/$rev"
   ln -s "$root/node_modules" "$audit/$rev/node_modules"
-  (cd "$audit/$rev" && (npm run lint -- --quiet --format json --output-file "$audit/$rev.json" || test $? = 1))
+  (cd "$audit/$rev" && (npm run lint -- --format json --output-file "$audit/$rev.json" || test $? = 1))
 done
 node --input-type=module - "$audit" <<'JS'
 import fs from "node:fs";
