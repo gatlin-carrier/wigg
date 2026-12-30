@@ -590,7 +590,6 @@ CREATE INDEX idx_milestones_title ON title_milestones(title_id, pct);
 
 **Frontend Components Status:** ✅ **COMPLETE**
 - All UI components implemented with mocks
-- Storybook stories created
 - Accessibility features included
 - Mobile-first responsive design
 
@@ -605,4 +604,4 @@ CREATE INDEX idx_milestones_title ON title_milestones(title_id, pct);
 3. Set up development/staging environment
 4. Begin API development using suggested contracts
 
-For questions about the frontend implementation or integration requirements, please refer to the component documentation and Storybook stories.
+For questions about the frontend implementation or integration requirements, please refer to the component documentation.

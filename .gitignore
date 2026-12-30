@@ -23,8 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-*storybook.log
-storybook-static
 
 
 #Ignore vscode AI rules

@@ -71,9 +71,9 @@ const segments = currentRatings.map((rating, index) => ({
 - Proper time formatting (hours for games, minutes for movies, pages for books)
 - Context-appropriate interaction hints
 
-### Stories & Testing:
+### Manual test cases:
 
-Created comprehensive Storybook stories demonstrating:
+Check these scenarios in the web app.
 - ✅ Game on mobile (auto-barcode)  
 - ✅ Movie on mobile (auto-barcode)
 - ✅ Book on mobile (auto-barcode)
@@ -144,6 +144,5 @@ The implementation seamlessly integrates with the existing codebase and requires
 
 **Status**: ✅ **COMPLETE**  
 **Components Updated**: `RealTimeVisualization`  
-**Stories Added**: `RealTimeVisualization.stories.tsx`  
 **Tests**: All linting and build checks passing  
 **Mobile UX**: Optimized for one-handed interaction

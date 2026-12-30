@@ -54,10 +54,10 @@ Scope: PacingBarcode, MilestonePath, LollipopStrip, RealtimeWiggOverlay, TitleCa
 - Memory: No unbounded listeners; canvases recycled on resize/unmount.
 - Errors: Components guard against missing data without throwing.
 
-## Manual Scenarios (Storybook)
+## Manual Scenarios (web app)
 - Narrow width (220–280px), high DPR; empty/partial/dense data.
 - Edit Graph first-time coachmark and subsequent hidden state.
 - Keyboard-only placement and screen reader walkthrough.
 
 ## Notes
-- Hooks are mocked; backend reconciliation and idempotency are verified via simulated responses in stories.
+- Verify backend reconciliation and idempotency separately against a test environment.
