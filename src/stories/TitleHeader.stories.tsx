@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TitleHeader } from '@/components/wigg/TitleHeader';
 const meta: Meta<typeof TitleHeader> = {
   title: 'Wigg/TitleHeader',

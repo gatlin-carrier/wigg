@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RealTimeVisualization } from '@/components/wigg/RealTimeVisualization';
 import { type SwipeValue } from '@/components/wigg/SwipeRating';
 

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useMemo } from 'react';
 import { SocialFeed, type SocialFeedItem } from '@/components/wigg/SocialFeed';
 import { useTitleProgress } from '@/hooks/useTitleProgress';

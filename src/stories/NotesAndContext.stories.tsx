@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
 import { ContextChips, type ContextChip } from '@/components/wigg/ContextChips';
 import { NoteComposer } from '@/components/wigg/NoteComposer';

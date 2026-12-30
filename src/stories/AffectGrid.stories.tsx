@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import React, { useState } from 'react';
 import { AffectGrid, type AffectGridValue } from '@/components/wigg/AffectGrid';
 import { Card, CardContent } from '@/components/ui/card';
