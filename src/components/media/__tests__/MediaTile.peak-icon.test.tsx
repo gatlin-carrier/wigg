@@ -10,11 +10,11 @@ const classifyPeakFromSegmentsMock = vi.hoisted(() =>
 );
 
 vi.mock('@/hooks/useTitleProgress', () => ({
-  useTitleProgress: () => ({ data: { segments: [] } }),
+  useTitleProgress: () => ({ data: { segments: [{ startPct: 0, endPct: 100, meanScore: 2 }] } }),
 }));
 
 vi.mock('@/hooks/useLazyTitleProgress', () => ({
-  useLazyTitleProgress: vi.fn(() => ({ data: { segments: [] }, elementRef: vi.fn() })),
+  useLazyTitleProgress: vi.fn(() => ({ data: { segments: [{ startPct: 0, endPct: 100, meanScore: 2 }] }, elementRef: vi.fn() })),
 }));
 
 vi.mock('@/hooks/useUserWiggs', () => ({ useUserWiggs: () => ({ data: {}, addWigg: vi.fn() }) }));

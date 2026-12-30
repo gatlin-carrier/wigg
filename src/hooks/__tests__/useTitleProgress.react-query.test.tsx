@@ -42,6 +42,7 @@ describe('useTitleProgress React Query migration', () => {
 
     // Both should have the same cached data
     expect(result1.current.data).toEqual(result2.current.data);
-    expect(result1.current.data?.segments).toHaveLength(20);
+    // No community pacing source yet: no made-up segments.
+    expect(result1.current.data?.segments).toEqual([]);
   });
 });

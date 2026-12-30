@@ -13,7 +13,7 @@ import { fetchAnimeDetails, fetchMangaDetails } from '@/integrations/anilist/cli
 import { fetchWorkDetails } from '@/integrations/openlibrary/client';
 import { useTmdbMovieGenres } from '@/integrations/tmdb/hooks';
 import { normalizeRatingTo10, formatRating10 } from '@/lib/ratings';
-import { formatT2G } from '@/lib/wigg/format';
+import { formatRuntime, formatT2G } from '@/lib/wigg/format';
 import { classifyPeakFromSegments, resampleSegments } from '@/lib/wigg/analysis';
 import { supabase } from '@/integrations/supabase/client';
 import { usePageHeader } from '@/contexts/HeaderContext';
@@ -342,9 +342,13 @@ export default function MediaDetails() {
           ? (typedMovie?.siteUrl ?? (id ? `https://anilist.co/anime/${id}` : undefined))
           : typedMovie?.url;
 
+  const runtimeLabel = runtimeMinutes != null
+    ? `${formatRuntime(runtimeMinutes)}${isTmdbTv ? ' per episode' : ''}`
+    : undefined;
+
   const subtitle = [
     year ? `${year}` : undefined,
-    runtime ? (runtime > 60 ? `${Math.floor(runtime / 60)}h ${runtime % 60}m` : `${runtime}m`) : undefined,
+    runtimeMinutes != null ? formatRuntime(runtimeMinutes) : undefined,
     genres?.slice(0, 2).join(', ')
   ].filter(Boolean).join(' • ');
 
@@ -365,9 +369,10 @@ export default function MediaDetails() {
   const getsGoodPercent = t2gEstimatePct != null ? `${t2gEstimatePct.toFixed(0)}%` : null;
   const t2gDetail = t2gEstimatePct != null ? formatT2G(t2gEstimatePct, runtimeMinutes, mediaSearchType) : null;
   const getsGoodText = t2gDetail ?? getsGoodPercent;
+  const hasCommunityPacing = totalSegments > 0 || t2gEstimatePct != null;
   const communitySummary = totalSegments > 0
     ? `Based on ${totalSegments} segment${totalSegments === 1 ? '' : 's'}${userWiggCount > 0 ? ` and ${userWiggCount} logged moment${userWiggCount === 1 ? '' : 's'}` : ''}.`
-    : 'No community pacing data yet for this title.';
+    : 'No community WIGGs yet.';
 
 
   if (isLoading) {
@@ -507,7 +512,7 @@ export default function MediaDetails() {
                   {runtime && (
                     <div className="flex items-center gap-1">
                       <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span>{runtime} min</span>
+                      <span>{runtimeLabel}</span>
                     </div>
                   )}
                 </div>
@@ -522,7 +527,7 @@ export default function MediaDetails() {
                 )}
                 
                 {/* Tagline/Summary for movies, TV, and games */}
-                {((isTmdbMovie || isTmdbTv) && (movie as any).tagline) || (isGame && (movie as any).summary) && (
+                {(((isTmdbMovie || isTmdbTv) && (movie as any).tagline) || (isGame && (movie as any).summary)) && (
                   <p className="text-sm sm:text-lg text-muted-foreground italic mb-4 hidden lg:block">
                     {(isTmdbMovie || isTmdbTv) ? (movie as any).tagline : 
                      isGame ? (movie as any).summary?.split('.')[0] + ((movie as any).summary?.includes('.') ? '.' : '') : ''}
@@ -590,6 +595,11 @@ export default function MediaDetails() {
                 )}
               </div>
 
+              {!hasCommunityPacing ? (
+                <Card className="p-4 text-sm text-muted-foreground" data-testid="no-community-pacing">
+                  Nobody has logged when this gets good yet. Use WIGG it once you've watched, read or played some of it.
+                </Card>
+              ) : (
               <Card className="p-4">
                 <MiniGoodnessCurve
                   values={curveValues}
@@ -607,6 +617,7 @@ export default function MediaDetails() {
                   <div>{userWiggCount} moment{userWiggCount === 1 ? '' : 's'} logged</div>
                 </div>
               </Card>
+              )}
             </section>
 
             <Separator />

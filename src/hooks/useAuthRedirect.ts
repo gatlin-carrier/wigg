@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
+import { buildSignInPath } from '@/lib/authReturn';
 
 interface UseAuthRedirectOptions {
   redirectTo?: string;
@@ -30,15 +31,13 @@ export function useAuthRedirect(options: UseAuthRedirectOptions = {}) {
     if (!enabled || loading) return;
     
     if (!user) {
-      // Build redirect URL with message and return path
-      const params = new URLSearchParams();
-      params.set('message', message);
-      params.set('returnTo', location.pathname + location.search);
-      
-      const redirectUrl = `${redirectTo}?${params.toString()}`;
-      navigate(redirectUrl, { replace: true });
+      // Keep the page's router state (for example the title being rated) so
+      // signing in brings people back to the same thing.
+      const signInPath = buildSignInPath(location.pathname + location.search, message);
+      const redirectUrl = redirectTo === '/auth' ? signInPath : signInPath.replace(/^\/auth/, redirectTo);
+      navigate(redirectUrl, { replace: true, state: { returnState: location.state } });
     }
-  }, [user, loading, enabled, redirectTo, message, location.pathname, location.search, navigate]);
+  }, [user, loading, enabled, redirectTo, message, location.pathname, location.search, location.state, navigate]);
 
   return { 
     isAuthenticated: !!user, 
