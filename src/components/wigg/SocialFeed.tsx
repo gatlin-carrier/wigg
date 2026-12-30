@@ -8,6 +8,7 @@ import { LollipopStrip } from '@/components/wigg/LollipopStrip';
 import { type ProgressSegment } from '@/hooks/useTitleProgress';
 import { Heart, MessageCircle, Share2, Star, Sparkles } from 'lucide-react';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
+import { CoverImage } from '@/components/media/CoverImage';
 
 export type FeedItemType = 'wigg' | 'summary' | 'milestone';
 
@@ -195,7 +196,7 @@ function FeedCard({ item, dense }: { item: SocialFeedItem; dense?: boolean }) {
           <div className="row-span-2">
             <AspectRatio ratio={2/3} className="relative rounded-md overflow-hidden border bg-muted">
               {item.title.coverUrl ? (
-                <img src={item.title.coverUrl} alt={`${item.title.name} cover`} className="h-full w-full object-cover" />
+                <CoverImage src={item.title.coverUrl} alt={`${item.title.name} cover`} className="h-full w-full object-cover" />
               ) : (
                 <div className="h-full w-full grid place-items-center text-xs text-muted-foreground">No cover</div>
               )}
