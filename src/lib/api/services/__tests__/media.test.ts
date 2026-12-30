@@ -50,6 +50,6 @@ describe('Media Service', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe('Database connection failed');
+    expect(result.error?.message).toBe('Database connection failed');
   });
 });

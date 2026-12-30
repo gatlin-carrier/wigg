@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 /**
  * TMDB Client Security Tests
@@ -8,10 +8,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock fetch to test network calls
 const mockFetch = vi.fn();
-vi.stubGlobal('fetch', mockFetch);
 
 describe('TMDB Client Security', () => {
   beforeEach(() => {
+    vi.stubGlobal('fetch', mockFetch);
     mockFetch.mockClear();
     mockFetch.mockResolvedValue({
       ok: true,
@@ -20,13 +20,13 @@ describe('TMDB Client Security', () => {
     });
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
   it('should never access VITE_TMDB_API_KEY environment variable', async () => {
-    // Mock environment with VITE_TMDB_API_KEY present (security risk)
-    vi.stubGlobal('import.meta.env', {
-      VITE_SUPABASE_URL: 'https://test.supabase.co',
-      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
-      VITE_TMDB_API_KEY: 'exposed_api_key_should_not_be_used'
-    });
+    vi.stubEnv('VITE_TMDB_API_KEY', 'exposed_api_key_should_not_be_used');
 
     const { searchMovies } = await import('../client');
     await searchMovies('test movie');
@@ -41,11 +41,6 @@ describe('TMDB Client Security', () => {
   });
 
   it('should always route requests through Edge Functions', async () => {
-    vi.stubGlobal('import.meta.env', {
-      VITE_SUPABASE_URL: 'https://test.supabase.co',
-      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test'
-    });
-
     const { searchMovies } = await import('../client');
     await searchMovies('test movie');
 

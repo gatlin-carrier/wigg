@@ -8,7 +8,7 @@ describe('Skeleton Performance', () => {
       <Skeleton className="w-48 h-64" />
     );
 
-    const skeleton = container.querySelector('.animate-pulse');
+    const skeleton = container.querySelector<HTMLElement>('.animate-pulse');
     expect(skeleton).toBeTruthy();
 
     // Should use transform to prevent layout shifts during animation

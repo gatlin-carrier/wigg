@@ -1,35 +1,39 @@
-﻿import { fireEvent, render, screen } from '@testing-library/react';
-import { vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import FollowButton from '../FollowButton';
 
-const mockUseFollowUser = vi.fn();
+const { followState } = vi.hoisted(() => ({ followState: vi.fn() }));
 
 vi.mock('@/hooks/social/useFollowUser', () => ({
-  useFollowUser: () => mockUseFollowUser(),
+  useFollowUser: () => followState(),
+}));
+
+// The button calls both data layers and shows the first while its flag is off.
+vi.mock('@/hooks/social/useFollowUserDataLayer', () => ({
+  useFollowUserDataLayer: () => ({ isOwnProfile: false, isFollowing: false, loading: true, toggle: vi.fn() }),
 }));
 
 describe('FollowButton', () => {
   beforeEach(() => {
-    mockUseFollowUser.mockReset();
+    followState.mockReset();
   });
 
   it('does not render when viewing own profile', () => {
-    mockUseFollowUser.mockReturnValue({ isOwnProfile: true });
+    followState.mockReturnValue({ isOwnProfile: true });
     const { container } = render(<FollowButton targetUserId="self" />);
     expect(container.firstChild).toBeNull();
   });
 
   it('renders follow state and triggers toggle', () => {
     const toggle = vi.fn();
-    mockUseFollowUser.mockReturnValue({ isOwnProfile: false, isFollowing: false, loading: false, toggle });
+    followState.mockReturnValue({ isOwnProfile: false, isFollowing: false, loading: false, toggle });
     render(<FollowButton targetUserId="abc" targetUsername="Jo" />);
-    const button = screen.getByRole('button', { name: /Follow Jo/i });
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: /Follow Jo/i }));
     expect(toggle).toHaveBeenCalledTimes(1);
   });
 
   it('renders following state', () => {
-    mockUseFollowUser.mockReturnValue({ isOwnProfile: false, isFollowing: true, loading: false, toggle: vi.fn() });
+    followState.mockReturnValue({ isOwnProfile: false, isFollowing: true, loading: false, toggle: vi.fn() });
     render(<FollowButton targetUserId="abc" targetUsername="Jo" />);
     expect(screen.getByRole('button', { name: /Following/ })).toBeInTheDocument();
   });

@@ -1,4 +1,4 @@
-export function formatT2G(pct?: number, runtime?: number, mediaType?: string): string {
+export function formatT2G(pct?: number | null, runtime?: number, mediaType?: string): string {
   if (pct == null) return '';
   const pctLabel = `${pct.toFixed(0)}%`;
   if (!runtime || !mediaType) return pctLabel;

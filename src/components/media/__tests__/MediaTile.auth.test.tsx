@@ -81,6 +81,7 @@ describe('MediaTile Authentication', () => {
       loading: false,
       signIn: vi.fn(),
       signUp: vi.fn(),
+      signInWithOAuth: vi.fn(),
       signOut: vi.fn(),
       cleanupAuthState: vi.fn(),
     });
@@ -127,6 +128,7 @@ describe('MediaTile Authentication', () => {
       loading: false,
       signIn: vi.fn(),
       signUp: vi.fn(),
+      signInWithOAuth: vi.fn(),
       signOut: vi.fn(),
       cleanupAuthState: vi.fn(),
     });
@@ -170,6 +172,7 @@ describe('MediaTile Authentication', () => {
       loading: false,
       signIn: vi.fn(),
       signUp: vi.fn(),
+      signInWithOAuth: vi.fn(),
       signOut: vi.fn(),
       cleanupAuthState: vi.fn(),
     });

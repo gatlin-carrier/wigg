@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useWiggPointsData } from '../useWiggPoints';
+import type { WiggPointFormInput } from '@/data/types';
 
 // Mock the auth hook
 vi.mock('@/hooks/useAuth', () => ({
@@ -63,7 +64,7 @@ describe('useWiggPointsData Context Injection', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    const wiggData = {
+    const wiggData: WiggPointFormInput = {
       pos_value: 1500,
       pos_kind: 'sec',
       reason_short: 'Great scene',

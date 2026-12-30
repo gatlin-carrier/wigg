@@ -115,8 +115,7 @@ describe('mediaClient', () => {
     expect(details.id).toBe(123);
     expect(details.title).toBe('Test Movie Details');
     expect(details.runtime).toBe(120);
-    expect(details.genres).toHaveLength(1);
-    expect(details.genres[0].name).toBe('Action');
+    expect(details.genres).toEqual([{ id: 28, name: 'Action' }]);
   });
 
   it('should get detailed TV show information', async () => {
@@ -145,38 +144,26 @@ describe('mediaClient', () => {
       year: 2024
     });
 
-    expect(result.success).toBe(true);
-    expect(result.data).toBe('real-media-id'); // Now uses real Supabase mock
-  });
-
-  it('should use Supabase RPC for createMedia instead of hardcoded response', async () => {
-    // Mock Supabase client to verify it's being called
-    const mockRpc = vi.fn(() => Promise.resolve({ data: 'real-media-id', error: null }));
-
-    // This test will fail until we integrate real Supabase calls
-    const result = await mediaClient.createMedia({
-      title: 'Real Movie',
-      type: 'movie',
-      year: 2024
-    });
-
-    // Should return real data from Supabase, not hardcoded
-    expect(result.data).toBe('real-media-id');
+    expect(result).toEqual({ success: true, data: 'real-media-id' });
   });
 
   it('should get media by ID from database', async () => {
     const result = await mediaClient.getMediaById('media-123');
 
-    expect(result.success).toBe(true);
-    expect(result.data).toBeDefined();
+    expect(result).toEqual({
+      success: true,
+      data: { id: 'media-123', title: 'Test Media', type: 'movie' }
+    });
   });
 
   it('should update media in database', async () => {
     const updateData = { title: 'Updated Movie', year: 2025 };
     const result = await mediaClient.updateMedia('media-123', updateData);
 
-    expect(result.success).toBe(true);
-    expect(result.data).toBeDefined();
+    expect(result).toEqual({
+      success: true,
+      data: { id: 'media-123', title: 'Test Media', type: 'movie' }
+    });
   });
 
   it('should delete media from database', async () => {

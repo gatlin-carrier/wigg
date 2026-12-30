@@ -53,12 +53,12 @@ describe('useUserPreferences', () => {
     });
 
     // Both operations should use the same underlying optimistic update logic
-    await result.current.updatePreference('graph_type', 'scatter');
+    await result.current.updatePreference('graph_type', 'bars');
     await result.current.updatePreferences({ rating_ui: 'slider' });
 
     // Both should have called updateUserPreferences with user ID
     expect(userProfileService.updateUserPreferences).toHaveBeenCalledWith('test-user-id', {
-      graph_type: 'scatter'
+      graph_type: 'bars'
     });
     expect(userProfileService.updateUserPreferences).toHaveBeenCalledWith('test-user-id', {
       rating_ui: 'slider'

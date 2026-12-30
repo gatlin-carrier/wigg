@@ -1,4 +1,4 @@
-import type { TmdbSearchResponse, TmdbMovie } from './types';
+import type { TmdbSearchResponse, TmdbMovie, TmdbMovieDetails } from './types';
 import { supabaseConfig } from '@/integrations/supabase/config';
 
 async function tmdbGet<T>(path: string, params: Record<string, any> = {}): Promise<T> {
@@ -39,7 +39,7 @@ export async function searchMulti(query: string, page = 1) {
 }
 
 export async function getMovieDetails(id: number) {
-  return tmdbGet<TmdbMovie>(`/movie/${id}`, { language: 'en-US' });
+  return tmdbGet<TmdbMovieDetails>(`/movie/${id}`, { language: 'en-US' });
 }
 
 export async function getTrendingMovies(period: 'day' | 'week' = 'day', page = 1) {

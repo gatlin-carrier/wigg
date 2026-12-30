@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src", "packages", "apps/web", ".storybook/preview.tsx", "vitest.setup.ts"],
+  "exclude": []
+}

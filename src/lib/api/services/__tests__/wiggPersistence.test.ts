@@ -91,7 +91,7 @@ describe('WIGG Persistence Service', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 
@@ -114,7 +114,7 @@ describe('WIGG Persistence Service', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 

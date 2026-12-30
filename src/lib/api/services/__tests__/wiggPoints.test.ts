@@ -68,7 +68,7 @@ describe('WIGG Point Service', () => {
     });
 
     expect(result.success).toBe(false);
-    expect(result.error.message).toBe(errorMessage);
+    expect(result.error?.message).toBe(errorMessage);
     expect(result.data).toBe(null);
   });
 });
