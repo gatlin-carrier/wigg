@@ -45,6 +45,27 @@ for (const mobile of [true, false]) {
       });
     }
 
+    if (mobile) test('recover from game provider failure and preserve special characters', async ({ page }) => {
+      await dashboard(page);
+      const endpoint = '**/functions/v1/search-games*';
+      await page.route(endpoint, route => route.abort('failed'));
+      await open(page).tap();
+      const query = 'Hades & Elden Ring + 100% #1';
+      await field(page).fill(query);
+      const failure = page.waitForEvent('requestfailed', request =>
+        request.url().includes('/functions/v1/search-games'));
+      await field(page).press('Enter');
+      await failure;
+      await expect(page).toHaveURL(url => url.searchParams.get('q') === query);
+      await page.unroute(endpoint);
+      await open(page).tap();
+      await field(page).fill('Hades');
+      await field(page).press('Enter');
+      await expect(page.locator('section#games').getByRole('heading', {
+        name: /^Hades$/i,
+      }).first()).toBeVisible({ timeout: 20000 });
+    });
+
     if (mobile) test('scroll, blank submit, rapid reopen and outside tap', async ({ page }) => {
       await dashboard(page);
       await expect(page.getByRole('heading', { name: 'Popular Games' })).toBeVisible();
@@ -55,7 +76,7 @@ for (const mobile of [true, false]) {
         await field(page).press('Enter');
         await expect(page).toHaveURL(/\/dashboard$/);
         await field(page).fill('Had');
-        await page.evaluate(() => window.scrollTo(0, window.scrollY > 0 ? 0 : 200));
+        await page.evaluate(y => window.scrollTo(0, y), attempt === 1 ? 0 : 200);
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(attempt === 1 ? 0 : 200);
         await expect(field(page)).toBeFocused();
         await page.keyboard.type('es');
