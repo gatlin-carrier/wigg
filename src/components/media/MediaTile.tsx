@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Star, Plus, TrendingUp, Activity, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
+import { buildSignInPath } from '@/lib/authReturn';
 import { useTitleProgress } from '@/hooks/useTitleProgress';
 import { useLazyTitleProgress } from '@/hooks/useLazyTitleProgress';
 import { useUserWiggs } from '@/hooks/useUserWiggs';
@@ -62,6 +63,8 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
   const newWiggsData = useUserWiggsDataLayer(titleKey, { enabled: useNewDataLayer });
   const { data: wiggsData, addWigg: addWiggLocal } = useNewDataLayer ? newWiggsData : legacyWiggsData;
   const pacingInsight = useMemo(() => classifyPeakFromSegments(progressData?.segments || []).label, [progressData?.segments]);
+  // Only draw the curve and "Gets good" when there is something real to show.
+  const hasPacing = (progressData?.segments?.length ?? 0) > 0 || wiggsData?.t2gEstimatePct != null;
   const curveValues = useMemo(
     () => resampleSegments(progressData?.segments || [], 16),
     [progressData?.segments]
@@ -84,11 +87,10 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
 
     // Check authentication first
     if (!user) {
-      navigate('/auth', {
-        state: {
-          returnTo: window.location.pathname + window.location.search,
-          message: 'Sign in to create your first WIGG point',
-        },
+      // Come back to the rating page for this title once signed in.
+      const returnTo = mediaData ? '/add-wigg' : window.location.pathname + window.location.search;
+      navigate(buildSignInPath(returnTo, 'Sign in to rate this title.'), {
+        state: { returnState: mediaData ? { media: mediaData } : undefined },
       });
       return;
     }
@@ -171,38 +173,46 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
           )}
           {year && <span>{year}</span>}
         </div>
-        {/* Compact Goodness Curve */}
-        <div className="mt-1">
-          <MiniGoodnessCurve
-            values={curveValues}
-            height={36}
-            threshold={2}
-            badThreshold={1.5}
-            className="rounded"
-          />
-        </div>
-        {/* Pacing insight + T2G */}
-        <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
-          <div className="inline-flex items-center gap-1">
-            <PeakIcon className="h-4 w-4 text-purple-600" data-testid="peak-icon" />
+        {hasPacing ? (
+          <>
+          {/* Compact Goodness Curve */}
+          <div className="mt-1">
+            <MiniGoodnessCurve
+              values={curveValues}
+              height={36}
+              threshold={2}
+              badThreshold={1.5}
+              className="rounded"
+            />
           </div>
-          {wiggsData?.t2gEstimatePct != null && (
+          {/* Pacing insight + T2G */}
+          <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
             <div className="inline-flex items-center gap-1">
-              <Star className="h-3 w-3 text-primary" fill="currentColor" />
-              <span>
-                Gets good {
-                  t2gLabelMode === 'percent'
-                    ? `${wiggsData.t2gEstimatePct.toFixed(0)}%`
-                    : formatT2G(
-                        wiggsData.t2gEstimatePct,
-                        typeof mediaData?.runtime === 'number' ? Number(mediaData.runtime) : undefined,
-                        mediaData?.type
-                      )
-                }
-              </span>
+              <PeakIcon className="h-4 w-4 text-purple-600" data-testid="peak-icon" />
             </div>
-          )}
-        </div>
+            {wiggsData?.t2gEstimatePct != null && (
+              <div className="inline-flex items-center gap-1">
+                <Star className="h-3 w-3 text-primary" fill="currentColor" />
+                <span>
+                  Gets good {
+                    t2gLabelMode === 'percent'
+                      ? `${wiggsData.t2gEstimatePct.toFixed(0)}%`
+                      : formatT2G(
+                          wiggsData.t2gEstimatePct,
+                          typeof mediaData?.runtime === 'number' ? Number(mediaData.runtime) : undefined,
+                          mediaData?.type
+                        )
+                  }
+                </span>
+              </div>
+            )}
+          </div>
+          </>
+        ) : (
+          <p className="mt-1 text-xs text-muted-foreground" data-testid="no-wiggs-yet">
+            No WIGGs yet
+          </p>
+        )}
         {!!(tags && tags.length) && (
           <div className="flex flex-wrap gap-1">
             {tags.slice(0, 2).map((t) => (

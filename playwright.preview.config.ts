@@ -8,7 +8,7 @@ if (!executablePath && (!baseURL || !/^https:\/\/wigg-[a-z0-9-]+\.vercel\.app$/.
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: 'game-search.spec.ts',
+  testMatch: ['game-search.spec.ts', 'auth-return.spec.ts'],
   workers: 1,
   retries: 0,
   forbidOnly: true,
