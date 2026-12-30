@@ -98,7 +98,7 @@ const Index = () => {
                 aria-hidden="true"
                 className="wigg-pulse-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#f3c13a]"
               />
-              COMMUNITY PACING INDEX
+              SPOILER-FREE ANSWERS FROM REAL PEOPLE
             </p>
             <h1
               id="hero-heading"

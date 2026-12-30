@@ -131,12 +131,18 @@ export default function SearchResultsV2() {
     (isTmdbEnabled && tmdbQuery.isLoading) ||
     (isBooksEnabled && booksQuery.isLoading);
 
+  const unavailable = [
+    isGamesEnabled && gamesQuery.isError && 'Games',
+    isTmdbEnabled && tmdbQuery.isError && 'TV and movies',
+    isBooksEnabled && booksQuery.isError && 'Books',
+  ].filter(Boolean);
   const activeQueries = [
     ...(isGamesEnabled ? [gamesQuery] : []),
     ...(isTmdbEnabled ? [tmdbQuery] : []),
     ...(isBooksEnabled ? [booksQuery] : []),
   ];
-  const failedCount = activeQueries.filter((query) => query.isError).length;
+  const failedCount = unavailable.length;
+  const retrying = activeQueries.some(query => query.isFetching);
 
   const handleRetry = () => {
     if (isGamesEnabled && gamesQuery.isError) void gamesQuery.refetch();
@@ -179,7 +185,7 @@ export default function SearchResultsV2() {
   };
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-6 font-sans">
+    <div className="container mx-auto max-w-4xl px-4 py-6 font-sans [overflow-wrap:anywhere]">
       <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
         {trimmedQuery ? `Results for "${q}"` : 'Search WIGG'}
       </h1>
@@ -187,7 +193,7 @@ export default function SearchResultsV2() {
         role="search"
         aria-label="Title search"
         onSubmit={handleSubmit}
-        className="mt-4 flex items-center gap-2"
+        className="mt-4 flex items-center gap-2 rounded-2xl bg-[#141631] p-2"
       >
         <label htmlFor="wigg2-results-search" className="sr-only">
           Search for a title
@@ -197,7 +203,7 @@ export default function SearchResultsV2() {
           type="search"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Search titles…"
+          placeholder={activeType === 'all' ? 'Search titles…' : `Search ${activeType === 'tv' ? 'TV' : activeType}…`}
           className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
         />
         <Button
@@ -233,7 +239,9 @@ export default function SearchResultsV2() {
             Type a game, show, movie, or book title to see when players say it gets good.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Enter a specific title above, or pick a category filter to narrow what you browse.
+            {activeType === 'all'
+              ? 'Choose a category to narrow your search.'
+              : 'Only this category will be searched. Choose All to include other media.'}
           </p>
         </section>
       )}
@@ -282,6 +290,17 @@ export default function SearchResultsV2() {
             </Link>
           </div>
         </section>
+      )}
+
+      {bestMatch && failedCount > 0 && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3">
+          <p role="status" className="text-sm">
+            {unavailable.join(', ')} unavailable. Showing partial results.
+          </p>
+          <Button type="button" variant="outline" className="min-h-11" disabled={retrying} onClick={handleRetry}>
+            {retrying ? 'Retrying…' : 'Retry missing results'}
+          </Button>
+        </div>
       )}
 
       {bestMatch && (
