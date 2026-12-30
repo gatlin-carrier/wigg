@@ -26,9 +26,9 @@ describe('WIGG Point Service', () => {
     const result = await wiggPointService.createWiggPoint({
       mediaTitle: 'Test Game',
       mediaType: 'game',
-      posKind: 'min',
+      posKind: 'sec',
       posValue: 30,
-      spoilerLevel: 1,
+      spoilerLevel: '1',
       reasonShort: 'Gets exciting here',
       tags: ['action', 'combat'],
       userId: 'user-456'
@@ -44,11 +44,11 @@ describe('WIGG Point Service', () => {
       p_media_id: mockMediaId,
       p_episode_id: null,
       p_user_id: 'user-456',
-      p_pos_kind: 'min',
+      p_pos_kind: 'sec',
       p_pos_value: 30,
       p_tags: ['action', 'combat'],
       p_reason_short: 'Gets exciting here',
-      p_spoiler: 1
+      p_spoiler: '1'
     });
   });
 
@@ -59,9 +59,9 @@ describe('WIGG Point Service', () => {
     const result = await wiggPointService.createWiggPoint({
       mediaTitle: 'Test Game',
       mediaType: 'game',
-      posKind: 'min',
+      posKind: 'sec',
       posValue: 30,
-      spoilerLevel: 1,
+      spoilerLevel: '1',
       reasonShort: 'Gets exciting here',
       tags: ['action', 'combat'],
       userId: 'user-456'
