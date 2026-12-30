@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build:vercel",
+  "buildCommand": "bash scripts/verify-stories.sh",
   "rewrites": [
     {
       "source": "/dashboard",
