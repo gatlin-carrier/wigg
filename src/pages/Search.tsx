@@ -12,6 +12,8 @@ import { useGameSearch } from '@/integrations/games/hooks';
 import { useAnilistMangaSearch } from '@/integrations/anilist/hooks';
 import { useSmartSearch } from '@/integrations/smart-search/hooks';
 import type { SmartSearchInput, EntityCard } from '@/integrations/smart-search/types';
+import { isFeatureFlagEnabled } from '@/lib/featureFlags';
+import SearchResultsV2 from '@/pages/search/SearchResultsV2';
 
 function isAnime(item: { genre_ids?: number[]; original_language?: string; origin_country?: string[] }, movieGenres: Record<number,string>, tvGenres: Record<number,string>) {
   const ids: number[] = item.genre_ids || [];
@@ -67,6 +69,14 @@ const CollapsibleSection = ({
 };
 
 export default function SearchPage() {
+  const [searchParams] = useSearchParams();
+  const isWigg2Enabled = isFeatureFlagEnabled('wigg-2-0', {
+    search: searchParams.toString(),
+  });
+  return isWigg2Enabled ? <SearchResultsV2 /> : <LegacySearchPage />;
+}
+
+function LegacySearchPage() {
   const [sp, setSp] = useSearchParams();
   const navigate = useNavigate();
   const q = sp.get('q') || '';

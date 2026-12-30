@@ -37,7 +37,10 @@ export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: 
     const query = q.trim();
     if (!query) return;
     if (isExpanded) onToggle?.(false);
-    navigate(`/search?q=${encodeURIComponent(query)}`);
+    const ff = new URLSearchParams(location.search).get('ff');
+    navigate(
+      `/search?q=${encodeURIComponent(query)}${ff ? `&ff=${encodeURIComponent(ff)}` : ''}`,
+    );
   }
 
   function handleMobileToggle() {
