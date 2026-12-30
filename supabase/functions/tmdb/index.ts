@@ -15,11 +15,22 @@ const MAX_COPY_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void };
 
-// The service role key exists only on the server. Visitors have no access to this table.
+// Supabase's new secret key when the project has one, otherwise the old service role key.
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (keys.default) return keys.default;
+  } catch {
+    // Fall back to the old key
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
+// This key exists only on the server. Visitors have no access to this table.
 function supabaseAdmin() {
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+  const key = serverKey();
+  if (!url || !key) throw new Error("Missing SUPABASE_URL or a server key");
   return createClient(url, key, { auth: { persistSession: false } });
 }
 

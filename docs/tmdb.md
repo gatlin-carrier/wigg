@@ -46,7 +46,7 @@ To check whether an answer is a saved copy, look for the `X-Wigg-Saved-At` heade
 Set up, in this order. Nothing in this repo deploys to Supabase, so merging does neither step:
 
 1. In the Supabase dashboard, open **SQL Editor**, paste all of `supabase/migrations/20261228000000_add_tmdb_saved_responses.sql` and run it. It adds one table and one function and changes nothing that's already there. It's safe to run twice.
-2. In the dashboard, open **Edge Functions > tmdb** and note whether JWT verification is on. Then deploy from the repo root. Add `--no-verify-jwt` if it was off, because deploying without it can turn verification back on and block the app's requests:
+2. Deploy the function from the repo root:
 
    ```bash
    npx supabase login
