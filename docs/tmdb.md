@@ -56,3 +56,8 @@ Set up, in this order. Nothing in this repo deploys to Supabase, so merging does
 If the function is deployed before the table exists, live answers still work and only the saving fails.
 
 The logic is in `supabase/functions/tmdb/savedCopies.ts`, with tests in `src/integrations/tmdb/__tests__/savedCopies.test.ts`.
+
+Credit
+------
+
+TMDB's API terms require its logo and a set notice in a credits section. Both are in `src/components/layout/Credits.tsx`, which shows in the footer of the home page and the dashboard. Keep the logo smaller than WIGG's own name, and use only the logos on TMDB's [Logos & Attribution page](https://www.themoviedb.org/about/logos-attribution).

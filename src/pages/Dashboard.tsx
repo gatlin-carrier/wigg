@@ -9,6 +9,7 @@ import { BookRecommendations } from "@/components/BookRecommendations";
 import { MediaRowBoundary } from "@/components/media/MediaRowBoundary";
 import { MediaTileSkeletonRow } from "@/components/media/MediaTileSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Credits } from "@/components/layout/Credits";
 import { Plus, List } from "lucide-react";
 import Feed from "./Feed";
 import TmdbPopular from "@/components/tmdb/TmdbPopular";
@@ -99,6 +100,7 @@ const Dashboard = () => {
         <p className="text-muted-foreground text-sm">
           When It Gets Good - Track media worth your time
         </p>
+        <Credits />
       </div>
     </footer>
   );
