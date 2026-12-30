@@ -62,7 +62,7 @@ export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: 
       </form>
 
       {/* Mobile search */}
-      <div className="md:hidden flex items-center w-full">
+      <div className="md:hidden flex min-w-0 items-center w-full">
         {!isExpanded ? (
           <Button
             variant="ghost"
@@ -76,11 +76,11 @@ export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: 
             <Search className="h-4 w-4 transition-transform duration-300 ease-out hover:scale-110" aria-hidden />
           </Button>
         ) : (
-          <div className="flex items-center gap-2 w-full animate-in slide-in-from-right-2 duration-300">
+          <div className="flex min-w-0 items-center gap-2 w-full animate-in slide-in-from-right-2 duration-300">
             <form
               id={mobileFormId}
               onSubmit={go}
-              className="flex items-center gap-2 flex-1"
+              className="flex min-w-0 items-center gap-2 flex-1"
               role="search"
               aria-label="Site search"
             >
@@ -93,7 +93,7 @@ export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: 
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search…"
                 data-onboarding-target="search-input"
-                className="flex-1 transition-all duration-200 ease-out focus:scale-[1.02] focus-visible:ring-0 focus-visible:ring-offset-0"
+                className="min-w-0 flex-1 transition-all duration-200 ease-out focus-visible:ring-0 focus-visible:ring-offset-0"
                 autoFocus
               />
               <Button
@@ -101,7 +101,7 @@ export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: 
                 size="sm"
                 type="button"
                 onClick={handleMobileToggle}
-                className="transition-all duration-200 ease-out hover:scale-110 hover:rotate-90"
+                className="shrink-0 transition-all duration-200 ease-out hover:scale-110 hover:rotate-90"
                 aria-label="Close site search"
               >
                 <X className="h-4 w-4" aria-hidden />

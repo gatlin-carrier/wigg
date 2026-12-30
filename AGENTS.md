@@ -43,3 +43,10 @@
 
 ## MCP Config 
 C:\Users\gatli\.codex\config.toml
+
+## Development Workflow
+
+- Use Matt Pocock's installed skills in `.agents/skills` for all development work, especially `tdd`, `diagnosing-bugs`, and `code-review`.
+- Follow strict red-green TDD at public behavioral seams: write one failing test, watch it fail, add the minimal implementation, and watch it pass before starting the next vertical slice.
+- Test observable behavior rather than implementation details. Mock only system boundaries, not internal collaborators.
+- Run focused tests and typechecking regularly, the full suite before delivery, and review the final diff against repository standards and the originating issue.

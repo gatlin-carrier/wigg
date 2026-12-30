@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,23 +30,75 @@ interface WiggPointFormProps {
   };
 }
 
+const RATING_DRAFT_KEY = "wigg:rating-draft:v1";
+const ratingDraftSchema = z.object({
+  values: wiggPointFormSchema.extend({
+    mediaTitle: z.string(),
+    posValue: z.string(),
+  }),
+  customTags: z.array(z.string()),
+});
+type RatingDraft = z.infer<typeof ratingDraftSchema>;
+
+function readRatingDraft(fallback: WiggPointFormInput): RatingDraft {
+  const empty = { values: fallback as RatingDraft["values"], customTags: [] };
+  try {
+    const raw = sessionStorage.getItem(RATING_DRAFT_KEY);
+    if (!raw) return empty;
+    const parsed = ratingDraftSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : empty;
+  } catch {
+    return empty;
+  }
+}
+
+function writeRatingDraft(draft: RatingDraft, pristineValues: RatingDraft["values"]): void {
+  if (draft.customTags.length === 0 && JSON.stringify(draft.values) === JSON.stringify(pristineValues)) {
+    clearRatingDraft();
+    return;
+  }
+  try {
+    sessionStorage.setItem(RATING_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // The form still works when storage is unavailable.
+  }
+}
+
+function clearRatingDraft(): void {
+  try {
+    sessionStorage.removeItem(RATING_DRAFT_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) => {
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [customTags, setCustomTags] = useState<string[]>([]);
+  const [pristineValues] = useState<RatingDraft["values"]>(() => ({
+    mediaTitle: initialData?.title || "",
+    mediaType: initialData?.type || "Game",
+    posValue: "",
+    posKind: "min",
+    reasonShort: "",
+    tags: "",
+    spoilerLevel: "0"
+  }));
+  const [initialDraft] = useState(() => readRatingDraft(pristineValues));
+  const [customTags, setCustomTags] = useState<string[]>(initialDraft.customTags);
 
   const form = useForm<WiggPointFormInput, unknown, WiggPointFormValues>({
     resolver: zodResolver(wiggPointFormSchema),
-    defaultValues: {
-      mediaTitle: initialData?.title || "",
-      mediaType: initialData?.type || "Game",
-      posValue: "",
-      posKind: "min",
-      reasonShort: "",
-      tags: "",
-      spoilerLevel: "0"
-    }
+    defaultValues: initialDraft.values
   });
+
+  useEffect(() => {
+    writeRatingDraft({ values: form.getValues() as RatingDraft["values"], customTags }, pristineValues);
+    const subscription = form.watch((values) => {
+      writeRatingDraft({ values: values as RatingDraft["values"], customTags }, pristineValues);
+    });
+    return () => subscription.unsubscribe();
+  }, [form, customTags, pristineValues]);
 
   const addTag = (tag: string) => {
     if (tag && !customTags.includes(tag)) {
@@ -126,6 +179,7 @@ export const WiggPointForm = ({ onSuccess, initialData }: WiggPointFormProps) =>
         spoilerLevel: "0"
       });
       setCustomTags([]);
+      clearRatingDraft();
       onSuccess?.();
 
     } catch (error) {

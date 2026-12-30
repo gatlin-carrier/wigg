@@ -239,10 +239,10 @@ export function OnboardingFlow() {
     >
       <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" aria-hidden="true" />
       {/* Modal positioning: vertical and horizontal center on all device sizes for consistent UX */}
-      <div className="absolute inset-0 flex items-center justify-center p-4 md:p-8 pointer-events-none">
+      <div className="absolute inset-0 flex items-center justify-center overflow-y-auto p-3 sm:p-4 md:p-8 pointer-events-none">
         <div
           ref={dialogRef}
-          className="pointer-events-auto w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 shadow-2xl shadow-primary/10 backdrop-blur px-6 py-6 md:px-8 md:py-7 space-y-6 animate-in fade-in zoom-in-95 my-auto"
+          className="pointer-events-auto w-full min-w-0 max-w-lg max-h-[calc(100dvh-1.5rem)] overflow-y-auto overflow-x-hidden rounded-3xl border border-border/60 bg-card/95 shadow-2xl shadow-primary/10 backdrop-blur px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-7 space-y-6 animate-in fade-in zoom-in-95 my-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby={headingId}
@@ -289,19 +289,19 @@ export function OnboardingFlow() {
                 aria-valuetext={`Step ${clampedIndex + 1} of ${STEPS.length}`}
               />
             </div>
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-center gap-2" aria-hidden="true">
+              {STEPS.map((stepDef, idx) => (
+                <span
+                  key={stepDef.id}
+                  className={`h-2 w-4 sm:w-6 rounded-full transition-colors duration-300 ${idx <= clampedIndex ? 'bg-primary' : 'bg-muted-foreground/20'}`}
+                />
+              ))}
+            </div>
+            <div className="flex items-center justify-between gap-2">
               <Button variant="ghost" size="sm" onClick={skip} className="text-muted-foreground" data-testid="onboarding-skip">
                 Skip tour
               </Button>
-              <div className="flex items-center gap-2" aria-hidden="true">
-                {STEPS.map((stepDef, idx) => (
-                  <span
-                    key={stepDef.id}
-                    className={`h-2 w-6 rounded-full transition-colors duration-300 ${idx <= clampedIndex ? 'bg-primary' : 'bg-muted-foreground/20'}`}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 {clampedIndex > 0 && (
                   <Button variant="outline" size="sm" onClick={handleBack}>
                     Back
