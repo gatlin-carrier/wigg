@@ -21,6 +21,7 @@ import { useTitleProgress } from '@/hooks/useTitleProgress';
 import { useUserWiggs } from '@/hooks/useUserWiggs';
 import { useUserWiggsDataLayer } from '@/data/hooks/useUserWiggsDataLayer';
 import { MiniGoodnessCurve } from '@/components/wigg/MiniGoodnessCurve';
+import { CoverImage } from '@/components/media/CoverImage';
 import { useMediaUnits } from '@/hooks/useMediaUnits';
 import { useFeatureFlag } from '@/lib/featureFlags';
 import type { MediaSearchResult } from '@/components/media/MediaSearch';
@@ -463,10 +464,10 @@ export default function MediaDetails() {
               <div className="w-24 sm:w-32 lg:hidden flex-shrink-0">
                 <Card className="p-0 overflow-hidden">
                   {posterUrl ? (
-                    <img
+                    <CoverImage
                       src={posterUrl}
                       alt={title}
-                      className="w-full aspect-[2/3] object-cover cursor-pointer"
+                      className="w-full aspect-[2/3] object-cover"
                       width="400"
                       height="600"
                       loading="lazy"
@@ -631,10 +632,10 @@ export default function MediaDetails() {
           <div className="lg:col-span-1 hidden lg:block">
             <Card className="p-0 overflow-hidden sticky top-8">
               {posterUrl ? (
-                <img
+                <CoverImage
                   src={posterUrl}
                   alt={title}
-                  className="w-full aspect-[2/3] object-cover cursor-pointer"
+                  className="w-full aspect-[2/3] object-cover"
                   width="400"
                   height="600"
                   loading="lazy"

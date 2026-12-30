@@ -42,44 +42,17 @@ export default function GlobalHeader() {
     navigate('/dashboard');
   };
 
-  // Close mobile search on scroll or outside click
   useEffect(() => {
     if (!isMobileSearchExpanded) return;
 
-    // Add a small delay to prevent immediate closing when opening
-    const timeoutId = setTimeout(() => {
-      const handleScroll = () => {
+    const handlePointerDown = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
         setIsMobileSearchExpanded(false);
-      };
-
-      const handleClickOutside = (event: MouseEvent) => {
-        if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
-          setIsMobileSearchExpanded(false);
-        }
-      };
-
-      const handleTouchStart = (event: TouchEvent) => {
-        if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
-          setIsMobileSearchExpanded(false);
-        }
-      };
-
-      // Add event listeners
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('touchstart', handleTouchStart, { passive: true });
-
-      return () => {
-        // Cleanup event listeners
-        window.removeEventListener('scroll', handleScroll);
-        document.removeEventListener('mousedown', handleClickOutside);
-        document.removeEventListener('touchstart', handleTouchStart);
-      };
-    }, 100); // 100ms delay
-
-    return () => {
-      clearTimeout(timeoutId);
+      }
     };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [isMobileSearchExpanded]);
 
   // Don't show header on home page to preserve the hero design

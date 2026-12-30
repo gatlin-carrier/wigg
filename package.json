@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
-    "build:vercel": "vite build",
+    "build:vercel": "vite build && if [ \"$VERCEL_ENV\" = preview ] && [ \"$VERCEL_GIT_COMMIT_REF\" = codex/keep-mobile-search-open-377014b ]; then bash scripts/check-preview-search.sh; fi",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",

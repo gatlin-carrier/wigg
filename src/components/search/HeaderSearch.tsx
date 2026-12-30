@@ -23,6 +23,7 @@ export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: 
     if (e) e.preventDefault();
     const query = q.trim();
     if (!query) return;
+    if (isExpanded) onToggle?.(false);
     navigate(`/search?q=${encodeURIComponent(query)}`);
   }
 
