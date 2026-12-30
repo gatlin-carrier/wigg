@@ -8,7 +8,7 @@ const MEDIA_ID = '11111111-1111-4111-8111-111111111111';
 
 const { auth, database } = vi.hoisted(() => ({
   auth: { user: { id: 'user-1' } }, // one object: hooks re-run whenever the user changes
-  database: { ratingUi: 'buttons', graphType: 'pulse' },
+  database: { ratingUi: 'buttons', graphType: 'pulse', points: [] as Record<string, unknown>[] },
 }));
 
 vi.mock('@/integrations/supabase/client', () => {
@@ -17,13 +17,16 @@ vi.mock('@/integrations/supabase/client', () => {
     error: null,
   });
   const query = (table: string) => {
-    const chain = Object.assign(Promise.resolve({ data: [], error: null }), {
+    const chain = Object.assign(Promise.resolve({ data: table === 'wigg_points' ? database.points : [], error: null }), {
       select: () => chain,
       eq: () => chain,
       in: () => chain,
       order: () => chain,
       limit: () => chain,
-      upsert: () => Promise.resolve({ error: null }),
+      upsert: (point: Record<string, unknown>) => {
+        database.points = [...database.points, { id: `point-${database.points.length}`, reason_short: null, ...point }];
+        return Promise.resolve({ error: null });
+      },
       maybeSingle: () => Promise.resolve(answer(table)),
     });
     return chain;
@@ -55,6 +58,7 @@ describe('AddWigg ratings', () => {
   beforeEach(() => {
     database.ratingUi = 'buttons';
     database.graphType = 'pulse';
+    database.points = [];
   });
 
   afterEach(cleanup);

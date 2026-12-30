@@ -24,6 +24,9 @@ import { useWiggSession } from "@/hooks/useWiggSession";
 import { useWiggPersistence } from "@/hooks/useWiggPersistence";
 import { useMediaUnits } from "@/hooks/useMediaUnits";
 import { useTvSeasons } from "@/hooks/useTvSeasons";
+import { useSavedRatings } from "@/hooks/useSavedRatings";
+import { countRatings } from "@/lib/wigg/savedRatings";
+import { SavedRatings } from "@/components/wigg/SavedRatings";
 import { percentThroughTitle, type RatedUnit } from "@/lib/wigg/unitPosition";
 import { RatingButtons } from "@/components/wigg/RatingButtons";
 import { WiggRatingGrid } from "@/components/wigg/WiggRatingGrid";
@@ -69,7 +72,6 @@ function AddWiggContent() {
   const [whyTrayOpen, setWhyTrayOpen] = useState(false);
   const [whyTags, setWhyTags] = useState<string[]>([]);
   const [whySpoiler, setWhySpoiler] = useState<SpoilerLevel>("none");
-  const [currentRatings, setCurrentRatings] = useState<SwipeValue[]>([]);
   const [showGameTimeInput, setShowGameTimeInput] = useState(false);
   const [customTags, setCustomTags] = useState<string[]>([]);
   const [showVisualization, setShowVisualization] = useState(false);
@@ -87,13 +89,11 @@ function AddWiggContent() {
     currentUnitIndex,
     moments,
     progress,
-    sessionStats,
     setSelectedMedia,
     setUnits,
     addMoment,
     resetSession,
     setProgress,
-    recordSwipe,
     nextUnit,
   } = useWiggSession();
 
@@ -101,6 +101,9 @@ function AddWiggContent() {
   const isSavingRating = useRef(false);
   const { units: apiUnits, isLoading: unitsLoading, error: unitsError } = useMediaUnits(selectedMedia);
   const { data: seasons = [] } = useTvSeasons(selectedMedia);
+  const { data: savedRatings = [], isError: savedRatingsFailed } = useSavedRatings(selectedMedia?.id);
+  const ratingValues = savedRatings.map((rating) => rating.value);
+  const refreshSavedRatings = () => queryClient.invalidateQueries({ queryKey: ["saved-ratings", selectedMedia?.id] });
   const { preferences } = useUserPreferences();
   const isMobile = useIsMobile();
   const { data: progressData } = useTitleProgress(selectedMedia?.id || 'mobile');
@@ -389,6 +392,11 @@ function AddWiggContent() {
     return unit ? { kind: unit.subtype, season: 1, number: unit.ordinal } : null;
   };
 
+  const unitOnScreen = unitBeingRated();
+  const savedValue = savedRatings.find(
+    ({ unit }) => unit && unit.season === unitOnScreen?.season && unit.number === unitOnScreen.number,
+  )?.value;
+
   const handleSwipeRating = async (value: SwipeValue) => {
     const unit = unitBeingRated();
     // Ignore a second press while the first is saving, or it would rate the same episode twice
@@ -411,8 +419,7 @@ function AddWiggContent() {
     setCustomTags([]);
     setWhySpoiler("none");
 
-    recordSwipe(value);
-    setCurrentRatings(prev => [...prev, value]);
+    refreshSavedRatings();
     
     // If an episode is selected, place the rating at the episode's position
     if (selectedEpisode && selectedSeason) {
@@ -467,7 +474,7 @@ function AddWiggContent() {
       notes: `Gets good at ${hours}h ${minutes}m - Rating: ${rating}`,
     }, selectedMedia);
 
-    setCurrentRatings(prev => [...prev, rating]);
+    refreshSavedRatings();
   };
 
   const handleSceneRating = async (scene: any, rating: SwipeValue) => {
@@ -486,7 +493,7 @@ function AddWiggContent() {
       notes: `${scene.sceneName} (${hours}h ${minutes}m) - Rating: ${rating}`,
     }, selectedMedia);
 
-    setCurrentRatings(prev => [...prev, rating]);
+    refreshSavedRatings();
   };
 
   const handleGameCompletionTimeSet = async (completionTimeHours: number) => {
@@ -609,8 +616,8 @@ function AddWiggContent() {
         {/* Rating Visualization */}
         <RealTimeVisualization
           titleId={selectedMedia?.id || ""}
-          sessionStats={sessionStats}
-          currentRatings={currentRatings}
+          sessionStats={countRatings(ratingValues)}
+          currentRatings={ratingValues}
           mediaType={mediaType}
           runtime={
             mediaType === "game" 
@@ -635,6 +642,8 @@ function AddWiggContent() {
           }
           onSeek={handleSeek}
         />
+
+        <SavedRatings ratings={savedRatings} failedToLoad={savedRatingsFailed} />
 
         <TabsContent value="live" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -780,21 +789,21 @@ function AddWiggContent() {
                         if (ui === 'dial') {
                           return (
                             <div className="flex items-center justify-center">
-                              <RatingDial value={2 as SwipeValue} onChange={(v) => handleSwipeRating(v)} />
+                              <RatingDial value={savedValue ?? 2} onChange={(v) => handleSwipeRating(v)} />
                             </div>
                           );
                         }
                         if (ui === 'slider') {
                           return (
                             <div className="flex items-center justify-center">
-                              <RatingSlider value={2 as SwipeValue} onChange={(v) => handleSwipeRating(v)} />
+                              <RatingSlider value={savedValue ?? 2} onChange={(v) => handleSwipeRating(v)} />
                             </div>
                           );
                         }
                         if (ui === 'grid') {
                           return (
                             <div className="flex items-center justify-center">
-                              <WiggRatingGrid onChange={(v: any) => handleSwipeRating(v)} />
+                              <WiggRatingGrid value={savedValue} onChange={(v: any) => handleSwipeRating(v)} />
                             </div>
                           );
                         }
@@ -814,7 +823,7 @@ function AddWiggContent() {
                         if (ui === 'buttons') {
                           return (
                             <div className="flex items-center justify-center">
-                              <RatingButtons value={undefined} onChange={(v) => handleSwipeRating(v)} />
+                              <RatingButtons value={savedValue} onChange={(v) => handleSwipeRating(v)} />
                             </div>
                           );
                         }
@@ -829,10 +838,10 @@ function AddWiggContent() {
                           return (
                             <div className="space-y-4">
                               <div className="flex items-center justify-center">
-                                <RatingDial value={2 as SwipeValue} onChange={(v) => handleSwipeRating(v)} />
+                                <RatingDial value={savedValue ?? 2} onChange={(v) => handleSwipeRating(v)} />
                               </div>
                               <div className="flex items-center justify-center">
-                                <RatingButtons value={undefined} onChange={(v) => handleSwipeRating(v)} />
+                                <RatingButtons value={savedValue} onChange={(v) => handleSwipeRating(v)} />
                               </div>
                             </div>
                           );
@@ -862,7 +871,7 @@ function AddWiggContent() {
                         }
                         // default fallback
                         return (
-                          <WiggRatingGrid onChange={(v: any) => handleSwipeRating(v)} />
+                          <WiggRatingGrid value={savedValue} onChange={(v: any) => handleSwipeRating(v)} />
                         );
                       })()}
                     </div>

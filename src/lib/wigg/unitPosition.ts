@@ -23,7 +23,8 @@ export function percentThroughTitle(unit: RatedUnit, seasons: SeasonLength[], un
   return Math.round((position / total) * 100_000) / 1000;
 }
 
-const RATING_NAMES = ['zzz', 'good', 'better', 'peak'];
+/** What each rating from 0 to 3 is called */
+export const RATING_NAMES = ['zzz', 'good', 'better', 'peak'];
 
 /** For example "Season 2, episode 4: better" */
 export function describeRating(unit: RatedUnit, value: number): string {
