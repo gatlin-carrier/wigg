@@ -205,4 +205,31 @@ describe('2.0 homepage', () => {
     fireEvent.keyDown(document.body, { key: 'a' });
     expect(search).not.toHaveFocus();
   });
+
+  it('carries ff=wigg-2-0 through homepage search submission', async () => {
+    const user = userEvent.setup();
+    renderHome('/?ff=wigg-2-0');
+
+    await user.type(screen.getByRole('searchbox', { name: /search for a title/i }), 'Elden Ring');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+
+    const probe = screen.getByTestId('location-probe').textContent ?? '';
+    const [pathname, search = ''] = probe.split('?');
+    expect(pathname).toBe('/search');
+    expect(new URLSearchParams(search).get('q')).toBe('Elden Ring');
+    expect(new URLSearchParams(search).get('ff')).toBe('wigg-2-0');
+  });
+
+  it('carries ff=wigg-2-0 through category shortcut links', async () => {
+    const user = userEvent.setup();
+    renderHome('/?ff=wigg-2-0');
+
+    await user.click(screen.getByRole('link', { name: 'Games' }));
+
+    const probe = screen.getByTestId('location-probe').textContent ?? '';
+    const [pathname, search = ''] = probe.split('?');
+    expect(pathname).toBe('/search');
+    expect(new URLSearchParams(search).get('type')).toBe('games');
+    expect(new URLSearchParams(search).get('ff')).toBe('wigg-2-0');
+  });
 });

@@ -71,7 +71,10 @@ const Index = () => {
   const handleTitleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!titleQuery.trim()) return;
-    navigate(`/search?${new URLSearchParams({ q: titleQuery }).toString()}`);
+    const params = new URLSearchParams({ q: titleQuery });
+    const ff = searchParams.get("ff");
+    if (ff) params.set("ff", ff);
+    navigate(`/search?${params.toString()}`);
   };
 
   if (isWigg2Enabled) {
@@ -231,7 +234,11 @@ const Index = () => {
               {CATEGORY_SHORTCUTS.map((shortcut) => (
                 <Link
                   key={shortcut.label}
-                  to={shortcut.to}
+                  to={
+                    searchParams.get("ff")
+                      ? `${shortcut.to}&ff=${encodeURIComponent(searchParams.get("ff")!)}`
+                      : shortcut.to
+                  }
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 bg-transparent px-3.5 font-mono text-xs tracking-wide text-slate-100 transition-colors duration-200 ease-out hover:border-white hover:bg-white hover:text-[#141631] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3c13a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141631] sm:px-5 sm:text-sm"
                 >
                   {shortcut.label}
