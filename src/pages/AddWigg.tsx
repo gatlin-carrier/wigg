@@ -34,8 +34,6 @@ import { RatingDial } from "@/components/wigg/RatingDial";
 import { RatingSlider } from "@/components/wigg/RatingSlider";
 import { AffectGrid } from "@/components/wigg/AffectGrid";
 import { PacingBarcode } from "@/components/wigg/PacingBarcode";
-import { NoteComposer } from "@/components/wigg/NoteComposer";
-import { ContextChips } from "@/components/wigg/ContextChips";
 import { useTitleProgress } from "@/hooks/useTitleProgress";
 import { useUserWiggs } from "@/hooks/useUserWiggs";
 import { useUserWiggsDataLayer } from "@/data/hooks/useUserWiggsDataLayer";
@@ -796,7 +794,7 @@ function AddWiggContent() {
                         if (ui === 'slider') {
                           return (
                             <div className="flex items-center justify-center">
-                              <RatingSlider value={savedValue ?? 2} onChange={(v) => handleSwipeRating(v)} />
+                              <RatingSlider value={savedValue} onChange={(v) => handleSwipeRating(v)} />
                             </div>
                           );
                         }
@@ -875,29 +873,6 @@ function AddWiggContent() {
                         );
                       })()}
                     </div>
-                    {/* Mobile notes/context directly inline */}
-                    {isMobile && (
-                      <div className="space-y-3">
-                        <div>
-                          <div className="text-sm font-medium mb-2">Notes</div>
-                          <NoteComposer />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium mb-2">Add context</div>
-                          <ContextChips
-                            options={[
-                              { id: 'world', label: 'World opens', emoji: '🗺️' },
-                              { id: 'twist', label: 'Plot twist', emoji: '🤯' },
-                              { id: 'music', label: 'Music hits', emoji: '🎵' },
-                              { id: 'fight', label: 'Fight', emoji: '⚔️' },
-                              { id: 'art', label: 'Art spike', emoji: '🎨' },
-                            ]}
-                            selected={[]}
-                            onChange={() => {}}
-                          />
-                        </div>
-                      </div>
-                    )}
                   </div>
                 )}
             </div>
@@ -919,8 +894,9 @@ function AddWiggContent() {
             </Card>
           )}
 
-          {/* Combined Context Section */}
-          {!isMobile && (
+          {/* Context is saved with episode and chapter ratings, at every screen width.
+              Films and games save their moment from their own form, which has no place for it. */}
+          {!isComplete && mediaType !== "movie" && mediaType !== "game" && (
           <Card className="rounded-2xl shadow-sm">
             <CardHeader className="pb-4">
               <CardTitle className="text-base">Add Context (Optional)</CardTitle>
