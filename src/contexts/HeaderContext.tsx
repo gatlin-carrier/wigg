@@ -69,13 +69,18 @@ export function useHeader() {
 }
 
 // Hook to configure header for a page
-export function usePageHeader(config: HeaderConfig) {
+// Pass enabled: false when the page is shown inside another page (for example
+// the Feed inside the Dashboard's Feed tab), so it doesn't take over the
+// header or wipe the outer page's title when it goes away.
+export function usePageHeader(config: HeaderConfig, options: { enabled?: boolean } = {}) {
   const { setHeaderConfig, resetHeader } = useHeader();
-  
+  const { enabled = true } = options;
+
   React.useEffect(() => {
+    if (!enabled) return;
     setHeaderConfig(config);
     return () => {
       resetHeader();
     };
-  }, [setHeaderConfig, resetHeader, config.title, config.subtitle, config.showBackButton, config.showHomeButton, config.rightContent]);
+  }, [enabled, setHeaderConfig, resetHeader, config.title, config.subtitle, config.showBackButton, config.showHomeButton, config.rightContent]);
 }
