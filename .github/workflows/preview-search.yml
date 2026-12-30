@@ -1,0 +1,53 @@
+name: WIGG preview search
+on:
+  push:
+    branches: ['codex/keep-mobile-search-open-377014b']
+permissions:
+  contents: read
+  deployments: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --legacy-peer-deps
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: npm run lint
+      - name: Test components
+        id: unit
+        continue-on-error: true
+        run: npm test -- src/components/layout/__tests__/GlobalHeader.search.test.tsx
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Find the successful Vercel preview for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..24}; do
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA" --jq '.[] | select(.environment == "Preview") | .id'); do
+              url=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0] | select(.state == "success") | .environment_url')
+              if [[ "$url" =~ ^https://wigg-[a-z0-9-]+\.vercel\.app/?$ ]]; then
+                echo "WIGG_PREVIEW_URL=${url%/}" >> "$GITHUB_ENV"
+                exit 0
+              fi
+            done
+            sleep 10
+          done
+          echo "No successful preview found for $GITHUB_SHA"
+          exit 1
+      - run: npx --no-install playwright test --config playwright.preview.config.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: search-screenshots
+          path: test-results/**/*.png
+          retention-days: 5
+      - if: steps.lint.outcome == 'failure' || steps.unit.outcome == 'failure'
+        run: exit 1
