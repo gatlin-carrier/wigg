@@ -2,10 +2,11 @@ import { searchMovies as tmdbSearchMovies, searchMulti as tmdbSearchMulti, getMo
 import { supabase } from '@/integrations/supabase/client';
 import { handleError, handleSuccess } from '../utils/errorHandler';
 import type { DataLayerResponse } from '../types/errors';
+import type { Enums, Tables, TablesUpdate } from '@/integrations/supabase/types';
 
 interface CreateMediaParams {
   title: string;
-  type: string;
+  type: Enums<'media_type'>;
   year?: number;
 }
 
@@ -30,7 +31,7 @@ export const mediaClient = {
     return await tmdbGetTrendingMovies(period, page);
   },
 
-  createMedia: async (params: CreateMediaParams): Promise<DataLayerResponse<any>> => {
+  createMedia: async (params: CreateMediaParams): Promise<DataLayerResponse<string>> => {
     try {
       const { data, error } = await supabase.rpc('upsert_media', {
         p_title: params.title,
@@ -45,7 +46,7 @@ export const mediaClient = {
     }
   },
 
-  getMediaById: async (id: string): Promise<DataLayerResponse<any>> => {
+  getMediaById: async (id: string): Promise<DataLayerResponse<Tables<'media'>>> => {
     try {
       const { data, error } = await supabase
         .from('media')
@@ -60,7 +61,7 @@ export const mediaClient = {
     }
   },
 
-  updateMedia: async (id: string, updateData: Partial<CreateMediaParams>): Promise<DataLayerResponse<any>> => {
+  updateMedia: async (id: string, updateData: TablesUpdate<'media'>): Promise<DataLayerResponse<Tables<'media'>>> => {
     try {
       const { data, error } = await supabase
         .from('media')
@@ -76,7 +77,7 @@ export const mediaClient = {
     }
   },
 
-  deleteMedia: async (id: string): Promise<DataLayerResponse<any>> => {
+  deleteMedia: async (id: string): Promise<DataLayerResponse<null>> => {
     try {
       const { data, error } = await supabase
         .from('media')

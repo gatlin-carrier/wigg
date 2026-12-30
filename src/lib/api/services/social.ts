@@ -80,7 +80,7 @@ export const socialService = {
       return createApiError(error.message);
     }
 
-    const comments = (data as any[]).map(row => ({
+    const comments = data.map(row => ({
       id: row.id,
       userId: row.user_id,
       username: row.profiles?.username ?? 'Anonymous',

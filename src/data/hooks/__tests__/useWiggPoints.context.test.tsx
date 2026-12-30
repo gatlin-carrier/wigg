@@ -21,8 +21,7 @@ vi.mock('@/data/clients/wiggPointsClient', () => ({
       return Promise.resolve({
         id: 'new-point',
         ...data,
-        created_at: '2024-01-01T00:00:00Z',
-        updated_at: '2024-01-01T00:00:00Z'
+        created_at: '2024-01-01T00:00:00Z'
       });
     })
   }
@@ -66,9 +65,9 @@ describe('useWiggPointsData Context Injection', () => {
 
     const wiggData = {
       pos_value: 1500,
-      pos_kind: 'timestamp',
+      pos_kind: 'sec',
       reason_short: 'Great scene',
-      spoiler_level: 1
+      spoiler: '1'
     };
 
     await result.current.addWiggPoint(wiggData);

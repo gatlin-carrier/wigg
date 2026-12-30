@@ -28,9 +28,8 @@ vi.mock('@/data/clients/wiggPointsClient', () => ({
         pos_value: 75,
         pos_kind: 'percent',
         reason_short: 'Client reason',
-        spoiler_level: 3,
-        created_at: '2024-03-01T00:00:00Z',
-        updated_at: '2024-03-01T00:00:00Z'
+        spoiler: '2',
+        created_at: '2024-03-01T00:00:00Z'
       }
     ]),
     createWiggPoint: vi.fn().mockResolvedValue({
@@ -40,9 +39,8 @@ vi.mock('@/data/clients/wiggPointsClient', () => ({
       pos_value: 50,
       pos_kind: 'percent',
       reason_short: 'New wigg point',
-      spoiler_level: 1,
-      created_at: '2024-03-01T00:00:00Z',
-      updated_at: '2024-03-01T00:00:00Z'
+      spoiler: '1',
+      created_at: '2024-03-01T00:00:00Z'
     })
   }
 }));
@@ -103,9 +101,8 @@ describe('useWiggPointsData', () => {
         pos_value: 75,
         pos_kind: 'percent',
         reason_short: 'Client reason',
-        spoiler_level: 3,
-        created_at: '2024-03-01T00:00:00Z',
-        updated_at: '2024-03-01T00:00:00Z'
+        spoiler: '2',
+        created_at: '2024-03-01T00:00:00Z'
       }
     ]);
     expect(result.current.error).toBe(null);
@@ -134,9 +131,8 @@ describe('useWiggPointsData', () => {
         pos_value: 75,
         pos_kind: 'percent',
         reason_short: 'Client reason',
-        spoiler_level: 3,
-        created_at: '2024-03-01T00:00:00Z',
-        updated_at: '2024-03-01T00:00:00Z'
+        spoiler: '2',
+        created_at: '2024-03-01T00:00:00Z'
       }
     ]);
     expect(result.current.error).toBe(null);
@@ -165,9 +161,8 @@ describe('useWiggPointsData', () => {
         pos_value: 75,
         pos_kind: 'percent',
         reason_short: 'Client reason',
-        spoiler_level: 3,
-        created_at: '2024-03-01T00:00:00Z',
-        updated_at: '2024-03-01T00:00:00Z'
+        spoiler: '2',
+        created_at: '2024-03-01T00:00:00Z'
       }
     ]);
     expect(result.current.error).toBe(null);
@@ -195,9 +190,8 @@ describe('useWiggPointsData', () => {
         pos_value: 75,
         pos_kind: 'percent',
         reason_short: 'Client reason',
-        spoiler_level: 3,
-        created_at: '2024-03-01T00:00:00Z',
-        updated_at: '2024-03-01T00:00:00Z'
+        spoiler: '2',
+        created_at: '2024-03-01T00:00:00Z'
       }
     ]);
     expect(result.current.error).toBe(null);
@@ -240,7 +234,7 @@ describe('useWiggPointsData', () => {
       pos_value: 60,
       pos_kind: 'percent',
       reason_short: 'Test mutation',
-      spoiler_level: 2
+      spoiler: '2'
     };
 
     // Call the mutation
@@ -272,7 +266,7 @@ describe('useWiggPointsData', () => {
       pos_value: 60,
       pos_kind: 'percent',
       reason_short: 'Test mutation',
-      spoiler_level: 2
+      spoiler: '2'
     };
 
     // Call the mutation

@@ -15,7 +15,7 @@ export function useMediaDataLayer(mediaId?: string) {
       if (!mediaId) return null;
       const response = await mediaClient.getMediaById(mediaId);
       if (!response.success) {
-        throw new Error(response.error || 'Failed to fetch media');
+        throw new Error(response.error.message);
       }
       return response.data;
     }

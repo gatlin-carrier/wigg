@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { Constants, type Enums, type Json } from '@/integrations/supabase/types';
 import { createApiResponse, createApiError } from '../base';
 
 interface SaveWiggRatingParams {
@@ -6,8 +7,20 @@ interface SaveWiggRatingParams {
   userId: string;
   value: number;
   position: number;
-  positionType: string;
+  positionType: Enums<'pos_type'>;
 }
+
+interface SaveMediaParams {
+  type: string;
+  title: string;
+  year?: number | null;
+  duration?: number;
+  chapterCount?: number;
+  externalIds?: Json;
+}
+
+const isStoredMediaType = (type: string): type is Enums<'media_type'> =>
+  Constants.public.Enums.media_type.some((stored) => stored === type);
 
 export const wiggPersistenceService = {
   saveWiggRating: async (params: SaveWiggRatingParams) => {
@@ -59,11 +72,16 @@ export const wiggPersistenceService = {
     return createApiResponse(null);
   },
 
-  saveMediaToDatabase: async (params: any) => {
+  saveMediaToDatabase: async (params: SaveMediaParams) => {
+    // The database has no manga or webtoon type yet, so it would refuse these.
+    if (!isStoredMediaType(params.type)) {
+      return createApiError(`WIGG can't save ${params.type} titles yet.`);
+    }
+
     const { data: mediaId, error } = await supabase.rpc("upsert_media", {
       p_type: params.type,
       p_title: params.title,
-      p_year: params.year,
+      p_year: params.year ?? null,
       p_duration_sec: params.duration,
       p_pages: params.chapterCount,
       p_external_ids: params.externalIds

@@ -1,15 +1,16 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { Enums } from '@/integrations/supabase/types';
 import { createApiResponse, createApiError } from '../base';
 
 interface CreateWiggPointParams {
   mediaTitle: string;
-  mediaType: string;
+  mediaType: Enums<'media_type'>;
   userId: string;
-  posKind: string;
+  posKind: Enums<'pos_type'>;
   posValue: number;
   tags: string[];
-  reasonShort: string;
-  spoilerLevel: number;
+  reasonShort?: string;
+  spoilerLevel: Enums<'spoiler_level'>;
 }
 
 export const wiggPointService = {

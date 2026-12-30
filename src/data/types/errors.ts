@@ -3,7 +3,7 @@ export interface DataLayerError {
   error: {
     code: string;
     message: string;
-    details?: any;
+    details?: unknown;
   };
 }
 

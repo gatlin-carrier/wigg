@@ -130,7 +130,7 @@ describe('WIGG Persistence Service', () => {
       title: 'Test Movie',
       year: 2023,
       duration: 7200,
-      chapterCount: null,
+      chapterCount: 12,
       externalIds: { tmdb: '12345' }
     });
 
@@ -141,8 +141,19 @@ describe('WIGG Persistence Service', () => {
       p_title: 'Test Movie',
       p_year: 2023,
       p_duration_sec: 7200,
-      p_pages: null,
+      p_pages: 12,
       p_external_ids: { tmdb: '12345' }
     });
+  });
+
+  it.each(['manga', 'webtoon'])('says so when a %s cannot be stored, without asking the database', async (type) => {
+    const result = await wiggPersistenceService.saveMediaToDatabase({ type, title: 'Berserk' });
+
+    expect(result).toEqual({
+      success: false,
+      data: null,
+      error: { message: `WIGG can't save ${type} titles yet.` }
+    });
+    expect(supabase.rpc).not.toHaveBeenCalled();
   });
 });

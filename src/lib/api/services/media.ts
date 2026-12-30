@@ -1,9 +1,10 @@
 import { supabase } from '@/integrations/supabase/client';
+import type { Enums } from '@/integrations/supabase/types';
 import { createApiResponse, createApiError } from '../base';
 
 interface CreateMediaParams {
   title: string;
-  type: string;
+  type: Enums<'media_type'>;
   year?: number;
 }
 
