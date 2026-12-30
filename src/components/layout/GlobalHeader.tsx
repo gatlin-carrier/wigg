@@ -28,13 +28,16 @@ export default function GlobalHeader() {
   // Determine if we should show navigation buttons based on current route
   const isHomePage = location.pathname === '/';
   const isDashboardPage = location.pathname === '/dashboard';
-  const canGoBack = typeof window !== 'undefined' && window.history.length > 1;
+  // React Router gives the first page of a visit the key "default". When the
+  // visit started here (a shared link, a new tab), going back would leave
+  // WIGG, so Back goes to the dashboard instead.
+  const canGoBack = location.key !== 'default';
 
   const handleBack = () => {
     if (canGoBack) {
       navigate(-1);
     } else {
-      navigate('/');
+      navigate('/dashboard');
     }
   };
 
@@ -171,6 +174,7 @@ export default function GlobalHeader() {
                 size="sm"
                 onClick={() => navigate('/auth')}
                 className="flex items-center gap-1"
+                aria-label="Log in"
               >
                 <LogIn className="h-4 w-4" aria-hidden />
                 <span className="hidden sm:inline">Log In</span>
@@ -183,6 +187,7 @@ export default function GlobalHeader() {
                 size="sm"
                 onClick={() => navigate('/profile')}
                 className="flex items-center gap-1"
+                aria-label="Profile"
               >
                 <User className="h-4 w-4" aria-hidden />
                 <span className="hidden sm:inline">Profile</span>
