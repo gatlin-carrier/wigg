@@ -71,7 +71,7 @@ const Index = () => {
   const handleTitleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!titleQuery.trim()) return;
-    navigate(`/search?${new URLSearchParams({ q: titleQuery }).toString()}`);
+    navigate(`/search?${new URLSearchParams({ q: titleQuery, ff: 'wigg-2-0' }).toString()}`);
   };
 
   if (isWigg2Enabled) {
@@ -95,7 +95,7 @@ const Index = () => {
                 aria-hidden="true"
                 className="wigg-pulse-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#f3c13a]"
               />
-              COMMUNITY PACING INDEX
+              SPOILER-FREE ANSWERS FROM REAL PEOPLE
             </p>
             <h1
               id="hero-heading"
