@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build:vercel",
+  "buildCommand": "bash scripts/check-removal.sh",
   "rewrites": [
     {
       "source": "/dashboard",
