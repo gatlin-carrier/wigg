@@ -13,7 +13,7 @@ import { Plus, List } from "lucide-react";
 import Feed from "./Feed";
 import TmdbPopular from "@/components/tmdb/TmdbPopular";
 import TmdbPopularTv from "@/components/tmdb/TmdbPopularTv";
-import AnilistAnime from "@/components/anilist/AnilistAnime";
+import TmdbAnime from "@/components/tmdb/TmdbAnime";
 import AnilistManga from "@/components/anilist/AnilistManga";
 import AnilistWebtoons from "@/components/anilist/AnilistWebtoons";
 import PodcastTrending from "@/components/podcast/PodcastTrending";
@@ -328,7 +328,7 @@ function DashboardMediaRow({ mediaType, onAddFromRecommendation }: DashboardMedi
       );
     case 'Anime':
       return (
-        <AnilistAnime onAdd={(item) => onAddFromRecommendation({ title: item.title, type: item.type })} />
+        <TmdbAnime onAdd={(item) => onAddFromRecommendation({ title: item.title, type: item.type })} />
       );
     case 'Manga':
       return (
