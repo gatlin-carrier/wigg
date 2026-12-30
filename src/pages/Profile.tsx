@@ -9,6 +9,8 @@ import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { usePageHeader } from "@/contexts/HeaderContext";
+import { useOnboarding } from "@/contexts/OnboardingContext";
+import { useNavigate } from "react-router-dom";
 import { Film, Tv, Gamepad2, Book, Mic, User, Save, ChevronUp, ChevronDown, BookOpen, Sparkles, Newspaper, Settings, BarChart2, LogOut } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { GraphTypeSelector, type GraphType } from "@/components/ui/GraphTypeSelector";
@@ -21,6 +23,10 @@ const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  // Saving before the stored profile has loaded would replace it with blanks
+  const [profileState, setProfileState] = useState<"loading" | "loaded" | "failed">("loading");
+  const { start: replayTour } = useOnboarding();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState({
     username: "",
     preferred_media_types: [] as Array<{type: string, priority: number}>,
@@ -56,6 +62,7 @@ const Profile = () => {
   const loadProfile = async () => {
     if (!user) return;
 
+    setProfileState("loading");
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -86,6 +93,7 @@ const Profile = () => {
             rating_ui: "buttons",
           });
         }
+        setProfileState("loaded");
         return;
       }
 
@@ -104,8 +112,10 @@ const Profile = () => {
           rating_ui: (data as any).rating_ui || "buttons",
         });
       }
+      setProfileState("loaded");
     } catch (error) {
       console.error('Error loading profile:', error);
+      setProfileState("failed");
       toast({
         title: "Error loading profile",
         description: "Please try again.",
@@ -180,7 +190,7 @@ const Profile = () => {
   };
 
   const handleSave = async () => {
-    if (!user) return;
+    if (!user || profileState !== "loaded") return;
 
     setLoading(true);
     try {
@@ -288,7 +298,7 @@ const Profile = () => {
             </p>
             <div className="space-y-3">
               {/* Selected preferences with priority controls */}
-              {profile.preferred_media_types
+              {[...profile.preferred_media_types]
                 .sort((a, b) => a.priority - b.priority)
                 .map((pref) => {
                   const mediaType = mediaTypes.find(type => type.id === pref.type);
@@ -315,7 +325,8 @@ const Profile = () => {
                           size="sm"
                           onClick={() => moveUp(pref.type)}
                           disabled={pref.priority === 1}
-                          className="h-6 w-6 p-0"
+                          aria-label={`Move ${mediaType.label} up`}
+                          className="h-9 w-9 p-0"
                         >
                           <ChevronUp className="h-3 w-3" />
                         </Button>
@@ -324,7 +335,8 @@ const Profile = () => {
                           size="sm"
                           onClick={() => moveDown(pref.type)}
                           disabled={pref.priority === Math.max(...profile.preferred_media_types.map(p => p.priority))}
-                          className="h-6 w-6 p-0"
+                          aria-label={`Move ${mediaType.label} down`}
+                          className="h-9 w-9 p-0"
                         >
                           <ChevronDown className="h-3 w-3" />
                         </Button>
@@ -434,7 +446,14 @@ const Profile = () => {
             </div>
           </div>
 
-          <Button onClick={handleSave} disabled={loading} className="w-full">
+          {profileState === "failed" && (
+            <div role="alert" className="flex items-center justify-between gap-3 rounded-md border border-destructive/50 p-3 text-sm">
+              <span>Your saved settings didn't load, so saving is off to keep them safe.</span>
+              <Button variant="outline" size="sm" onClick={loadProfile}>Try again</Button>
+            </div>
+          )}
+
+          <Button onClick={handleSave} disabled={loading || profileState !== "loaded"} className="w-full">
             {loading ? (
               <>
                 <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -457,7 +476,17 @@ const Profile = () => {
             Manage your account session
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-3">
+          <Button
+            onClick={() => {
+              replayTour();
+              navigate("/dashboard");
+            }}
+            variant="outline"
+            className="w-full"
+          >
+            Replay the tour
+          </Button>
           <Button
             onClick={signOut}
             variant="destructive"

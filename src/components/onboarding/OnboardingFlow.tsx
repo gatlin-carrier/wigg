@@ -63,7 +63,7 @@ const STEPS: OnboardingStep[] = [
   {
     id: 'finish',
     title: 'You are ready to explore',
-    description: 'Start a search, browse recommendations, or log the moments you love. You can reopen this tour from Settings → Onboarding.',
+    description: 'Start a search, browse recommendations, or log the moments you love. You can replay this tour from Settings.',
     icon: Flag,
     final: true,
   },
