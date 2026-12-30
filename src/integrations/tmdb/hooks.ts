@@ -79,8 +79,8 @@ export const useTmdbMovieGenresSuspense = () => useSuspenseQuery(movieGenresQuer
 export const useTmdbTvGenres = () => useQuery(tvGenresQuery);
 export const useTmdbTvGenresSuspense = () => useSuspenseQuery(tvGenresQuery);
 
-export function useTmdbAnime(options?: QueryOptions<{ results: any[] }>) {
-  return useQuery({
+export function useTmdbAnime() {
+  return useSuspenseQuery({
     queryKey: ['tmdb', 'discover', 'anime', 'ja+en', 1],
     queryFn: async () => {
       const [tvJA, moviesJA, tvEN, moviesEN] = await Promise.all([
@@ -115,6 +115,5 @@ export function useTmdbAnime(options?: QueryOptions<{ results: any[] }>) {
       return { results: merged };
     },
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }

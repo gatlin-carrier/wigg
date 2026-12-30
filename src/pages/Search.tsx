@@ -21,6 +21,51 @@ function isAnime(item: { genre_ids?: number[]; original_language?: string; origi
   return names.includes('animation') && (lang === 'ja' || countries.includes('JP'));
 }
 
+// Keep cards mounted as results from other providers arrive.
+const CollapsibleSection = ({
+  id,
+  title,
+  count,
+  collapsedSections,
+  toggleSection,
+  children,
+}: {
+  id: string;
+  title: string;
+  count?: number;
+  collapsedSections: ReadonlySet<string>;
+  toggleSection: (id: string) => void;
+  children: React.ReactNode;
+}) => {
+  const isCollapsed = collapsedSections.has(id);
+
+  return (
+    <section id={id} className="space-y-3 mb-8">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-medium">{title}</h2>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSection(id)}
+          className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
+        >
+          <span className="text-sm">{count} result{count !== 1 ? 's' : ''}</span>
+          {isCollapsed ? (
+            <ChevronDown className="h-4 w-4" />
+          ) : (
+            <ChevronUp className="h-4 w-4" />
+          )}
+        </Button>
+      </div>
+      {!isCollapsed && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          {children}
+        </div>
+      )}
+    </section>
+  );
+};
+
 export default function SearchPage() {
   const [sp, setSp] = useSearchParams();
   const navigate = useNavigate();
@@ -123,46 +168,7 @@ export default function SearchPage() {
     return undefined;
   }
 
-  // Collapsible section component
-  const CollapsibleSection = ({ 
-    id, 
-    title, 
-    count, 
-    children 
-  }: { 
-    id: string; 
-    title: string; 
-    count?: number; 
-    children: React.ReactNode; 
-  }) => {
-    const isCollapsed = collapsedSections.has(id);
-    
-    return (
-      <section id={id} className="space-y-3 mb-8">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium">{title}</h2>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => toggleSection(id)}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
-          >
-            <span className="text-sm">{count} result{count !== 1 ? 's' : ''}</span>
-            {isCollapsed ? (
-              <ChevronDown className="h-4 w-4" />
-            ) : (
-              <ChevronUp className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
-        {!isCollapsed && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-            {children}
-          </div>
-        )}
-      </section>
-    );
-  };
+  const sectionProps = { collapsedSections, toggleSection };
 
   return (
     <div className="container mx-auto px-4 py-6 max-w-6xl">
@@ -187,7 +193,7 @@ export default function SearchPage() {
 
       {/* TV */}
       {showTvSkeleton ? (
-        <CollapsibleSection id="tv" title="TV">
+        <CollapsibleSection {...sectionProps} id="tv" title="TV">
           <MediaTileSkeletonRow
             count={10}
             containerClassName="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
@@ -195,7 +201,7 @@ export default function SearchPage() {
           />
         </CollapsibleSection>
       ) : tv.length > 0 && (
-        <CollapsibleSection id="tv" title="TV" count={tv.length}>
+        <CollapsibleSection {...sectionProps} id="tv" title="TV" count={tv.length}>
           {tv.slice(0,40).map((r) => {
             const title = r.name ?? 'Untitled';
             const poster = r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : undefined;
@@ -212,7 +218,7 @@ export default function SearchPage() {
 
       {/* Anime */}
       {showAnimeSkeleton ? (
-        <CollapsibleSection id="anime" title="Anime">
+        <CollapsibleSection {...sectionProps} id="anime" title="Anime">
           <MediaTileSkeletonRow
             count={10}
             containerClassName="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
@@ -220,7 +226,7 @@ export default function SearchPage() {
           />
         </CollapsibleSection>
       ) : anime.length > 0 && (
-        <CollapsibleSection id="anime" title="Anime" count={anime.length}>
+        <CollapsibleSection {...sectionProps} id="anime" title="Anime" count={anime.length}>
           {anime.slice(0,40).map((r) => {
             const title = r.title ?? r.name ?? 'Untitled';
             const poster = r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : undefined;
@@ -244,7 +250,7 @@ export default function SearchPage() {
 
       {/* Movies */}
       {showMoviesSkeleton ? (
-        <CollapsibleSection id="movies" title="Movies">
+        <CollapsibleSection {...sectionProps} id="movies" title="Movies">
           <MediaTileSkeletonRow
             count={10}
             containerClassName="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
@@ -252,7 +258,7 @@ export default function SearchPage() {
           />
         </CollapsibleSection>
       ) : movies.length > 0 && (
-        <CollapsibleSection id="movies" title="Movies" count={movies.length}>
+        <CollapsibleSection {...sectionProps} id="movies" title="Movies" count={movies.length}>
           {movies.slice(0,40).map((r) => {
             const title = r.title ?? 'Untitled';
             const poster = r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : undefined;
@@ -269,7 +275,7 @@ export default function SearchPage() {
 
       {/* Books */}
       {showBookSkeleton ? (
-        <CollapsibleSection id="books" title="Books">
+        <CollapsibleSection {...sectionProps} id="books" title="Books">
           <MediaTileSkeletonRow
             count={10}
             containerClassName="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
@@ -277,7 +283,7 @@ export default function SearchPage() {
           />
         </CollapsibleSection>
       ) : booksList.length > 0 && (
-        <CollapsibleSection id="books" title="Books" count={booksList.length}>
+        <CollapsibleSection {...sectionProps} id="books" title="Books" count={booksList.length}>
           {booksList.slice(0,40).map((b) => (
             <MediaTile 
               key={`book-${b.id}`} 
@@ -294,7 +300,7 @@ export default function SearchPage() {
 
       {/* Games */}
       {showGameSkeleton ? (
-        <CollapsibleSection id="games" title="Games">
+        <CollapsibleSection {...sectionProps} id="games" title="Games">
           <MediaTileSkeletonRow
             count={10}
             containerClassName="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
@@ -302,7 +308,7 @@ export default function SearchPage() {
           />
         </CollapsibleSection>
       ) : games.length > 0 && (
-        <CollapsibleSection id="games" title="Games" count={games.length}>
+        <CollapsibleSection {...sectionProps} id="games" title="Games" count={games.length}>
           {games.slice(0,40).map((g: any) => (
             <MediaTile
               key={`game-${g.id}`}
@@ -319,7 +325,7 @@ export default function SearchPage() {
 
       {/* Manga */}
       {showMangaSkeleton ? (
-        <CollapsibleSection id="manga" title="Manga">
+        <CollapsibleSection {...sectionProps} id="manga" title="Manga">
           <MediaTileSkeletonRow
             count={10}
             containerClassName="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"
@@ -327,7 +333,7 @@ export default function SearchPage() {
           />
         </CollapsibleSection>
       ) : mangaResults.length > 0 && (
-        <CollapsibleSection id="manga" title="Manga" count={mangaResults.length}>
+        <CollapsibleSection {...sectionProps} id="manga" title="Manga" count={mangaResults.length}>
           {mangaResults.slice(0,40).map((m: any) => {
             const title = m?.title?.english || m?.title?.romaji || m?.title?.native || 'Untitled';
             const cover = m?.coverImage?.extraLarge || m?.coverImage?.large || undefined;
@@ -359,7 +365,7 @@ export default function SearchPage() {
               const url = entityToUrl(e);
               return (
                 <button key={e.title_id} className="text-left text-blue-600 hover:underline" onClick={() => url ? navigate(url) : undefined}>
-                  {e.display_title}{e.year_start ? ` (${e.year_start})` : ''} â€” {e.type}
+                  {e.display_title}{e.year_start ? ` (${e.year_start})` : ''} — {e.type}
                 </button>
               );
             })}
@@ -369,7 +375,7 @@ export default function SearchPage() {
 
       {/* Podcasts (top resolved + up to 3 alternatives as tiles) */}
       {showPodcastSkeleton ? (
-        <CollapsibleSection id="podcasts" title="Podcasts">
+        <CollapsibleSection {...sectionProps} id="podcasts" title="Podcasts">
           <MediaTileSkeletonRow
             count={6}
             containerClassName="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"
@@ -377,7 +383,7 @@ export default function SearchPage() {
           />
         </CollapsibleSection>
       ) : podcast?.resolved && (
-        <CollapsibleSection id="podcasts" title="Podcasts" count={1 + (podcast.resolved.alternatives?.length || 0)}>
+        <CollapsibleSection {...sectionProps} id="podcasts" title="Podcasts" count={1 + (podcast.resolved.alternatives?.length || 0)}>
           {(() => {
             const tiles: Array<{ key: string; title: string; imageUrl?: string; subtitle?: string }> = [];
             const main = podcast.resolved.show;

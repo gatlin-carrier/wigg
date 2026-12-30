@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
@@ -95,5 +95,17 @@ describe('MediaTile Layout Stability', () => {
     const height = parseInt(image?.getAttribute('height') || '0');
     const aspectRatio = width / height;
     expect(aspectRatio).toBeCloseTo(2/3, 1); // 2:3 aspect ratio for posters
+  });
+
+  it('should keep the cover area when the cover fails to load', () => {
+    const { container } = render(
+      <MediaTile title="Test Podcast" imageUrl="https://example.com/broken.jpg" />,
+      { wrapper: createTestWrapper }
+    );
+
+    fireEvent.error(screen.getByRole('img', { name: 'Test Podcast' }));
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Test Podcast' })).toHaveClass('w-full', 'h-full');
   });
 });

@@ -71,12 +71,16 @@ export function TmdbAnime({ onAdd }: Props) {
                     ratingLabel={typeof rating === 'number' ? `${rating.toFixed(1)}/10` : undefined}
                     tags={tags}
                     onAdd={() => onAdd?.({ title: displayTitle, type: isTv ? 'TV Show' : 'Movie' })}
-                    onClick={() => navigate(isTv ? `/media/tmdb-tv/${r.id}` : `/media/tmdb/${r.id}`)}
+                    onClick={() => navigate(
+                      isTv ? `/media/tmdb-tv/${r.id}` : `/media/tmdb/${r.id}`,
+                      { state: { mediaType: 'anime' } },
+                    )}
                     mediaData={{
                       source: isTv ? 'tmdb-tv' : 'tmdb',
                       id: String(r.id),
                       title: displayTitle,
-                      type: isTv ? 'tv' : 'movie',
+                      // Ratings are matched by type + title + year, so keep the type this row has always saved
+                      type: 'anime',
                       posterUrl: poster,
                       year,
                     }}

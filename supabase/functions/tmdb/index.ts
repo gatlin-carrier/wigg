@@ -1,5 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { answerWithSavedCopy, savedCopyKey, type SavedCopyStore } from "./savedCopies.ts";
 
 const corsHeaders: HeadersInit = {
   "Access-Control-Allow-Origin": "*",
@@ -7,6 +9,50 @@ const corsHeaders: HeadersInit = {
 };
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
+const TMDB_TIMEOUT_MS = 8_000;
+const DB_TIMEOUT_MS = 3_000;
+const MAX_COPY_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void };
+
+// Supabase's new secret key when the project has one, otherwise the old service role key.
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (keys.default) return keys.default;
+  } catch {
+    // Fall back to the old key
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
+// This key exists only on the server. Visitors have no access to this table.
+function supabaseAdmin() {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = serverKey();
+  if (!url || !key) throw new Error("Missing SUPABASE_URL or a server key");
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+const store: SavedCopyStore = {
+  async load(id) {
+    const { data, error } = await supabaseAdmin()
+      .from("tmdb_saved_responses")
+      .select("body, fetched_at")
+      .eq("id", id)
+      .gte("fetched_at", new Date(Date.now() - MAX_COPY_AGE_MS).toISOString())
+      .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS))
+      .maybeSingle();
+    if (error) throw error;
+    return data ? { body: data.body, fetchedAt: data.fetched_at } : null;
+  },
+  async save(key, body) {
+    const { error } = await supabaseAdmin()
+      .rpc("save_tmdb_response", { p_id: key.id, p_kind: key.kind, p_body: body })
+      .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS));
+    if (error) throw error;
+  },
+};
 
 function isNumericId(s: string): boolean {
   return /^[0-9]+$/.test(s);
@@ -86,28 +132,33 @@ serve(async (req) => {
       });
     }
 
-    const apiKey = Deno.env.get("TMDB_API_KEY");
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: "TMDB_API_KEY not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    // Pass on all original query params except our helper param 'path'
+    const params = new URLSearchParams(url.search);
+    params.delete("path");
+    params.delete("api_key");
 
-    // Build upstream URL with all original query params except our helper param 'path'
-    const upstreamParams = new URLSearchParams(url.search);
-    upstreamParams.delete("path");
-    upstreamParams.set("api_key", apiKey);
+    const answer = await answerWithSavedCopy(
+      savedCopyKey(path, params),
+      () => {
+        const apiKey = Deno.env.get("TMDB_API_KEY");
+        if (!apiKey) return Promise.resolve(Response.json({ error: "TMDB_API_KEY not configured" }, { status: 500 }));
 
-    const upstreamUrl = `${TMDB_BASE}/${path}?${upstreamParams.toString()}`;
+        const upstreamParams = new URLSearchParams(params);
+        upstreamParams.set("api_key", apiKey);
+        return fetch(`${TMDB_BASE}/${path}?${upstreamParams}`, { signal: AbortSignal.timeout(TMDB_TIMEOUT_MS) });
+      },
+      store,
+      (work) => EdgeRuntime.waitUntil(work),
+    );
 
-    const res = await fetch(upstreamUrl, { method: "GET" });
-    const text = await res.text();
-
-    // Forward status and body
-    return new Response(text, {
-      status: res.status,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return new Response(answer.body, {
+      status: answer.status,
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        // Shows in the browser's network tab when the answer is a saved copy
+        ...(answer.savedAt ? { "X-Wigg-Saved-At": answer.savedAt } : {}),
+      },
     });
   } catch (err) {
     console.error("tmdb proxy error", err);

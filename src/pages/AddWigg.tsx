@@ -217,6 +217,10 @@ function AddWiggContent() {
               }
               break;
             }
+            case 'tmdb_media_type': {
+              if (value === 'movie') result[key] = value;
+              break;
+            }
             case 'openlibrary_id':
             case 'podcast_guid':
             case 'mangadx_id':
@@ -240,6 +244,11 @@ function AddWiggContent() {
           match: src => src?.startsWith('tmdb') ?? false,
           key: 'tmdb_id',
           assign: () => !Number.isNaN(numericId) ? numericId : undefined
+        },
+        {
+          match: src => src === 'tmdb' || src === 'tmdb-movie',
+          key: 'tmdb_media_type',
+          assign: () => 'movie'
         },
         {
           match: src => src?.startsWith('anilist') ?? false,

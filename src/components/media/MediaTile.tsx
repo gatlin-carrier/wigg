@@ -16,6 +16,7 @@ import QuickWiggModal, { type QuickWiggVariant, type QuickWiggMedia, type QuickW
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { MiniGoodnessCurve } from '@/components/wigg/MiniGoodnessCurve';
+import { CoverImage } from '@/components/media/CoverImage';
 
 type Props = {
   title: string;
@@ -156,7 +157,7 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
 
       {imageUrl && (
         <div className="aspect-[2/3] mb-3 overflow-hidden rounded-lg bg-muted">
-          <img src={imageUrl} alt={title} className="w-full h-full object-cover" draggable={false} width="200" height="300" />
+          <CoverImage src={imageUrl} alt={title} className="w-full h-full object-cover" draggable={false} width="200" height="300" />
         </div>
       )}
       <div className="space-y-2">

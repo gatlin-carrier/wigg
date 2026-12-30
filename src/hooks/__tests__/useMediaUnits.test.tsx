@@ -57,6 +57,26 @@ describe('useMediaUnits', () => {
     expect(result.current.units[0].runtimeSec).toBe(24 * 60); // 24 minutes
   });
 
+  it('should give an anime film one unit instead of the episodes of the show with the same TMDB ID', async () => {
+    const film: MediaSearchResult = {
+      id: 'film-1',
+      title: 'Your Name.',
+      type: 'anime',
+      duration: 106 * 60,
+      externalIds: { tmdb_id: 372058, tmdb_media_type: 'movie' },
+    };
+
+    const { result } = renderHook(() => useMediaUnits(film), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.units).toHaveLength(1);
+    });
+
+    expect(result.current.units[0]).toMatchObject({ title: 'Your Name.', runtimeSec: 106 * 60 });
+  });
+
   it('should generate book chapters with meaningful titles', async () => {
     const bookMedia: MediaSearchResult = {
       id: 'book-456',

@@ -3,6 +3,7 @@ import { useTmdbSearch } from '@/integrations/tmdb/hooks';
 import { getImageUrl } from '@/integrations/tmdb/client';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
+import { CoverImage } from '@/components/media/CoverImage';
 
 type Props = {
   onSelect?: (item: { id: number; title: string; poster?: string }) => void;
@@ -37,7 +38,7 @@ export function TmdbSearch({ onSelect, mode = 'movie' }: Props) {
             >
               <div className="w-[46px] h-[69px] flex-shrink-0 rounded overflow-hidden bg-muted">
                 {poster ? (
-                  <img
+                  <CoverImage
                     src={poster}
                     alt="poster"
                     className="w-full h-full object-cover"

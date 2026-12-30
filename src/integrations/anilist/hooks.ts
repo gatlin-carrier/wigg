@@ -1,18 +1,10 @@
 import { useQuery, useSuspenseQuery, type UseQueryOptions } from '@tanstack/react-query';
-import { fetchTrendingAnime, fetchPopularAnime, fetchAnimeDetails, fetchPopularManga, fetchMangaDetails, fetchPopularWebtoons, fetchPopularWebtoonsAll, searchManga } from './client';
+import { fetchAnimeDetails, fetchPopularManga, fetchMangaDetails, fetchPopularWebtoons, fetchPopularWebtoonsAll, searchManga } from './client';
 import { useEffect, useState } from 'react';
 
 type QueryOptions<TData> = Omit<UseQueryOptions<TData, unknown, TData>, 'queryKey' | 'queryFn'>;
 
 type WebtoonListResult = Awaited<ReturnType<typeof fetchPopularWebtoons>>;
-
-export function useAnilistAnime(kind: 'trending' | 'popular' = 'trending') {
-  return useSuspenseQuery({
-    queryKey: ['anilist', 'anime', kind, 1],
-    queryFn: async () => kind === 'trending' ? fetchTrendingAnime(1, 24) : fetchPopularAnime(1, 24),
-    staleTime: 1000 * 60 * 10,
-  });
-}
 
 export function useAnilistDetails(id?: number) {
   return useQuery({

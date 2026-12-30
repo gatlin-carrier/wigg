@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Star, Calendar, Clock, ExternalLink, Plus, TrendingUp, Activity, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { useTitleProgress } from '@/hooks/useTitleProgress';
 import { useUserWiggs } from '@/hooks/useUserWiggs';
 import { useUserWiggsDataLayer } from '@/data/hooks/useUserWiggsDataLayer';
 import { MiniGoodnessCurve } from '@/components/wigg/MiniGoodnessCurve';
+import { CoverImage } from '@/components/media/CoverImage';
 import { useMediaUnits } from '@/hooks/useMediaUnits';
 import { useFeatureFlag } from '@/lib/featureFlags';
 import type { MediaSearchResult } from '@/components/media/MediaSearch';
@@ -28,6 +29,8 @@ import type { MediaSearchResult } from '@/components/media/MediaSearch';
 export default function MediaDetails() {
   const { source, id } = useParams<{ source: string; id: string }>();
   const navigate = useNavigate();
+  // Set by the anime row: TMDB files anime under tv/movie, but WIGG saves it as its own type
+  const isAnime = (useLocation().state as { mediaType?: string } | null)?.mediaType === 'anime';
   
   // Configure header first, before any other logic
   usePageHeader({
@@ -208,7 +211,9 @@ export default function MediaDetails() {
           ? (((movie as any)?.description as string | undefined) ?? 'No description available.')
           : ((movie as any)?.summary ?? 'No overview available.');
 
-    const mediaSearchType: MediaSearchResult['type'] = isTmdbMovie
+    const mediaSearchType: MediaSearchResult['type'] = isAnime
+      ? 'anime'
+      : isTmdbMovie
       ? 'movie'
       : isTmdbTv
         ? 'tv'
@@ -229,6 +234,7 @@ export default function MediaDetails() {
         const tmdbId = Number(id);
         if (!Number.isNaN(tmdbId)) {
           externalIds.tmdb_id = tmdbId;
+          if (isTmdbMovie) externalIds.tmdb_media_type = 'movie';
         }
       }
 
@@ -266,7 +272,7 @@ export default function MediaDetails() {
     };
 
     return result;
-  }, [movie, id, isTmdbMovie, isTmdbTv, isGame, isBook, isAnilist, source, units, titleKey, posterUrl]);
+  }, [movie, id, isAnime, isTmdbMovie, isTmdbTv, isGame, isBook, isAnilist, source, units, titleKey, posterUrl]);
 
   const typedMovie = movie as any;
 
@@ -342,7 +348,9 @@ export default function MediaDetails() {
     genres?.slice(0, 2).join(', ')
   ].filter(Boolean).join(' • ');
 
-  const mediaSearchType: MediaSearchResult['type'] = isTmdbMovie
+  const mediaSearchType: MediaSearchResult['type'] = isAnime
+    ? 'anime'
+    : isTmdbMovie
     ? 'movie'
     : isTmdbTv
       ? 'tv'
@@ -460,10 +468,10 @@ export default function MediaDetails() {
               <div className="w-24 sm:w-32 lg:hidden flex-shrink-0">
                 <Card className="p-0 overflow-hidden">
                   {posterUrl ? (
-                    <img
+                    <CoverImage
                       src={posterUrl}
                       alt={title}
-                      className="w-full aspect-[2/3] object-cover cursor-pointer"
+                      className="w-full aspect-[2/3] object-cover"
                       width="400"
                       height="600"
                       loading="lazy"
@@ -628,10 +636,10 @@ export default function MediaDetails() {
           <div className="lg:col-span-1 hidden lg:block">
             <Card className="p-0 overflow-hidden sticky top-8">
               {posterUrl ? (
-                <img
+                <CoverImage
                   src={posterUrl}
                   alt={title}
-                  className="w-full aspect-[2/3] object-cover cursor-pointer"
+                  className="w-full aspect-[2/3] object-cover"
                   width="400"
                   height="600"
                   loading="lazy"

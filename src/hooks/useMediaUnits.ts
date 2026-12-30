@@ -46,6 +46,15 @@ export function useMediaUnits(media: MediaSearchResult | null): UseMediaUnitsRes
         switch (media.type) {
           case "tv":
           case "anime": {
+            if (media.externalIds?.tmdb_media_type === 'movie') {
+              return [{
+                id: `single-${media.id}`,
+                title: media.title,
+                ordinal: 1,
+                subtype: "episode" as const,
+                runtimeSec: media.duration || 120 * 60,
+              }];
+            }
             if (media.externalIds?.tmdb_id) {
               console.log('Fetching TV episodes for TMDB ID:', media.externalIds.tmdb_id);
               try {

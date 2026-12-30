@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,13 +6,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WiggPointForm } from "@/components/WiggPointForm";
 import { GameRecommendations } from "@/components/GameRecommendations";
 import { BookRecommendations } from "@/components/BookRecommendations";
+import { MediaRowBoundary } from "@/components/media/MediaRowBoundary";
 import { MediaTileSkeletonRow } from "@/components/media/MediaTileSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, List } from "lucide-react";
 import Feed from "./Feed";
 import TmdbPopular from "@/components/tmdb/TmdbPopular";
 import TmdbPopularTv from "@/components/tmdb/TmdbPopularTv";
-import AnilistAnime from "@/components/anilist/AnilistAnime";
+import TmdbAnime from "@/components/tmdb/TmdbAnime";
 import AnilistManga from "@/components/anilist/AnilistManga";
 import AnilistWebtoons from "@/components/anilist/AnilistWebtoons";
 import PodcastTrending from "@/components/podcast/PodcastTrending";
@@ -130,7 +131,6 @@ const Dashboard = () => {
             onAddFromRecommendation={handleAddFromRecommendation}
             selectedMedia={selectedMedia}
             onWiggPointSuccess={handleWiggPointSuccess}
-            placeholderSections={placeholderSections}
           />
         )}
       </div>
@@ -154,7 +154,6 @@ interface DashboardTabsProps {
   onAddFromRecommendation: (mediaData: { title: string; type: string }) => void;
   selectedMedia: { title: string; type: string } | null;
   onWiggPointSuccess: () => void;
-  placeholderSections: number;
 }
 
 function DashboardTabs({
@@ -165,7 +164,6 @@ function DashboardTabs({
   onAddFromRecommendation,
   selectedMedia,
   onWiggPointSuccess,
-  placeholderSections,
 }: DashboardTabsProps) {
   const navigate = useNavigate();
 
@@ -185,19 +183,11 @@ function DashboardTabs({
         </TabsList>
 
         <TabsContent value="browse" className="space-y-12">
-          <Suspense
-            fallback={(
-              <div className="space-y-4">
-                <DashboardSkeleton placeholderSections={placeholderSections} showTabSkeleton={false} />
-              </div>
-            )}
-          >
-            <DashboardBrowseSections
-              userPreferences={userPreferences}
-              hiddenTypes={hiddenTypes}
-              onAddFromRecommendation={onAddFromRecommendation}
-            />
-          </Suspense>
+          <DashboardBrowseSections
+            userPreferences={userPreferences}
+            hiddenTypes={hiddenTypes}
+            onAddFromRecommendation={onAddFromRecommendation}
+          />
         </TabsContent>
 
         <TabsContent value="add" className="space-y-8">
@@ -273,11 +263,28 @@ interface DashboardBrowseSectionsProps {
   onAddFromRecommendation: (mediaData: { title: string; type: string }) => void;
 }
 
+// Row headings by media type, in the order used for types the user hasn't ranked
+const MEDIA_ROW_TITLES: Record<string, string> = {
+  'Movie': 'Trending Movies',
+  'TV Show': 'Popular TV Shows',
+  'Anime': 'Popular Anime',
+  'Manga': 'Popular Manga',
+  'Webtoons': 'Popular Webtoons',
+  'Game': 'Popular Games',
+  'Podcast': 'Popular Podcasts',
+  'Book': 'Trending Books',
+};
+
 function DashboardBrowseSections({
   userPreferences,
   hiddenTypes,
   onAddFromRecommendation,
 }: DashboardBrowseSectionsProps) {
+  const unrankedTypes = Object.keys(MEDIA_ROW_TITLES).filter((type) => !userPreferences.includes(type));
+  const visibleTypes = [...userPreferences, ...unrankedTypes].filter(
+    (type) => type in MEDIA_ROW_TITLES && !hiddenTypes.includes(type)
+  );
+
   return (
     <div className="space-y-4">
       <div className="text-center space-y-2">
@@ -287,94 +294,61 @@ function DashboardBrowseSections({
         </p>
       </div>
       <div className="space-y-12">
-        {userPreferences.map((mediaType) => {
-          if (hiddenTypes.includes(mediaType)) return null;
-          switch (mediaType) {
-            case 'Movie':
-              return (
-                <TmdbPopular
-                  key="movies"
-                  kind="trending"
-                  period="day"
-                  onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Movie' })}
-                />
-              );
-            case 'TV Show':
-              return (
-                <TmdbPopularTv
-                  key="tv"
-                  kind="popular"
-                  onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'TV Show' })}
-                />
-              );
-            case 'Anime':
-              return (
-                <AnilistAnime
-                  key="anime"
-                  onAdd={(item) => onAddFromRecommendation({ title: item.title, type: item.type })}
-                />
-              );
-            case 'Manga':
-              return (
-                <AnilistManga
-                  key="manga"
-                  onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })}
-                />
-              );
-            case 'Game':
-              return <GameRecommendations key="games" onAddGame={onAddFromRecommendation} />;
-            case 'Book':
-              return <BookRecommendations key="books" onAddBook={onAddFromRecommendation} />;
-            case 'Podcast':
-              return (
-                <PodcastTrending
-                  key="podcasts"
-                  onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })}
-                />
-              );
-            case 'Webtoons':
-              return (
-                <AnilistWebtoons
-                  key="webtoons"
-                  onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })}
-                />
-              );
-            default:
-              return null;
-          }
-        })}
-
-        {!userPreferences.includes('Movie') && !hiddenTypes.includes('Movie') && (
-          <TmdbPopular
-            kind="trending"
-            period="day"
-            onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Movie' })}
-          />
-        )}
-        {!userPreferences.includes('TV Show') && !hiddenTypes.includes('TV Show') && (
-          <TmdbPopularTv onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'TV Show' })} />
-        )}
-        {!userPreferences.includes('Anime') && !hiddenTypes.includes('Anime') && (
-          <AnilistAnime onAdd={(item) => onAddFromRecommendation({ title: item.title, type: item.type })} />
-        )}
-        {!userPreferences.includes('Manga') && !hiddenTypes.includes('Manga') && (
-          <AnilistManga onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })} />
-        )}
-        {!userPreferences.includes('Webtoons') && !hiddenTypes.includes('Webtoons') && (
-          <AnilistWebtoons onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })} />
-        )}
-        {!userPreferences.includes('Game') && !hiddenTypes.includes('Game') && (
-          <GameRecommendations onAddGame={onAddFromRecommendation} />
-        )}
-        {!userPreferences.includes('Podcast') && !hiddenTypes.includes('Podcast') && (
-          <PodcastTrending onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })} />
-        )}
-        {!userPreferences.includes('Book') && !hiddenTypes.includes('Book') && (
-          <BookRecommendations onAddBook={onAddFromRecommendation} />
-        )}
+        {visibleTypes.map((mediaType) => (
+          <MediaRowBoundary key={mediaType} title={MEDIA_ROW_TITLES[mediaType]}>
+            <DashboardMediaRow mediaType={mediaType} onAddFromRecommendation={onAddFromRecommendation} />
+          </MediaRowBoundary>
+        ))}
       </div>
     </div>
   );
+}
+
+interface DashboardMediaRowProps {
+  mediaType: string;
+  onAddFromRecommendation: (mediaData: { title: string; type: string }) => void;
+}
+
+function DashboardMediaRow({ mediaType, onAddFromRecommendation }: DashboardMediaRowProps) {
+  switch (mediaType) {
+    case 'Movie':
+      return (
+        <TmdbPopular
+          kind="trending"
+          period="day"
+          onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Movie' })}
+        />
+      );
+    case 'TV Show':
+      return (
+        <TmdbPopularTv
+          kind="popular"
+          onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'TV Show' })}
+        />
+      );
+    case 'Anime':
+      return (
+        <TmdbAnime onAdd={(item) => onAddFromRecommendation({ title: item.title, type: item.type })} />
+      );
+    case 'Manga':
+      return (
+        <AnilistManga onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })} />
+      );
+    case 'Webtoons':
+      return (
+        <AnilistWebtoons onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })} />
+      );
+    case 'Game':
+      return <GameRecommendations onAddGame={onAddFromRecommendation} />;
+    case 'Podcast':
+      return (
+        <PodcastTrending onAdd={(item) => onAddFromRecommendation({ title: item.title, type: 'Book' })} />
+      );
+    case 'Book':
+      return <BookRecommendations onAddBook={onAddFromRecommendation} />;
+    default:
+      return null;
+  }
 }
 
 interface DashboardSkeletonProps {
