@@ -108,4 +108,10 @@ describe('MediaTile Layout Stability', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByRole('img', { name: 'Test Podcast' })).toHaveClass('w-full', 'h-full');
   });
+
+  it('should keep the cover area when there is no cover', () => {
+    render(<MediaTile title="Test Podcast" />, { wrapper: createTestWrapper });
+
+    expect(screen.getByRole('img', { name: 'Test Podcast' })).toHaveClass('w-full', 'h-full');
+  });
 });
