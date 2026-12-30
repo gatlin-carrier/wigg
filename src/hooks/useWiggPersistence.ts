@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { wiggPersistenceService } from "@/lib/api/services/wiggPersistence";
 import { useAuth } from "@/hooks/useAuth";
-import type { Enums } from "@/integrations/supabase/types";
+import { describeRating, type RatedUnit } from "@/lib/wigg/unitPosition";
+import { type SpoilerLevel } from "@/components/wigg/WhyTagSelector";
 import { toast } from "@/hooks/use-toast";
 import { type Moment } from "@/components/wigg/MomentCapture";
 import { type SwipeValue } from "@/components/wigg/SwipeRating";
@@ -9,9 +10,11 @@ import { type MediaSearchResult } from "@/components/media/MediaSearch";
 
 interface WiggRating {
   mediaId: string;
+  unit: RatedUnit;
   value: SwipeValue;
-  position: number;
-  positionType: Enums<"pos_type">;
+  percent: number;
+  tags: string[];
+  spoilerLevel: SpoilerLevel;
 }
 
 export function useWiggPersistence() {
@@ -31,13 +34,7 @@ export function useWiggPersistence() {
     try {
       setIsSaving(true);
 
-      const result = await wiggPersistenceService.saveWiggRating({
-        mediaId: rating.mediaId,
-        userId: user.id,
-        value: rating.value,
-        position: rating.position,
-        positionType: rating.positionType
-      });
+      const result = await wiggPersistenceService.saveWiggRating({ ...rating, userId: user.id });
 
       if (!result.success) {
         throw new Error(result.error.message);
@@ -45,7 +42,7 @@ export function useWiggPersistence() {
 
       toast({
         title: "Rating saved",
-        description: `Your ${["skip", "okay", "good", "peak"][rating.value]} rating has been saved`,
+        description: describeRating(rating.unit, rating.value),
       });
 
       return true;

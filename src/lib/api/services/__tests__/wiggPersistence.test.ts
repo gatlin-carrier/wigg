@@ -18,30 +18,33 @@ describe('WIGG Persistence Service', () => {
 
   it('should save WIGG rating successfully', async () => {
     const mockFrom = {
-      insert: vi.fn().mockResolvedValue({ error: null })
+      upsert: vi.fn().mockResolvedValue({ error: null })
     };
     (supabase.from as any).mockReturnValue(mockFrom);
 
     const result = await wiggPersistenceService.saveWiggRating({
       mediaId: 'media-123',
       userId: 'user-456',
+      unit: { kind: 'episode', season: 2, number: 4 },
       value: 2,
-      position: 45,
-      positionType: 'sec'
+      percent: 75,
+      tags: ['twist'],
+      spoilerLevel: 'light'
     });
 
     expect(result.success).toBe(true);
     expect(supabase.from).toHaveBeenCalledWith('wigg_points');
-    expect(mockFrom.insert).toHaveBeenCalledWith({
+    expect(mockFrom.upsert).toHaveBeenCalledWith({
       media_id: 'media-123',
-      episode_id: null,
       user_id: 'user-456',
-      pos_kind: 'sec',
-      pos_value: 45,
-      tags: ['rating_2'],
-      reason_short: 'Rated better',
-      spoiler: '0'
-    });
+      unit_kind: 'episode',
+      unit_season: 2,
+      unit_number: 4,
+      pos_kind: 'percent',
+      pos_value: 75,
+      tags: ['rating_2', 'twist'],
+      spoiler: '1'
+    }, { onConflict: 'user_id,media_id,unit_season,unit_number' });
   });
 
   it('should save moment successfully', async () => {
@@ -78,16 +81,18 @@ describe('WIGG Persistence Service', () => {
   it('should handle errors in saveWiggRating with standardized error response', async () => {
     const errorMessage = 'Database insertion failed';
     const mockFrom = {
-      insert: vi.fn().mockResolvedValue({ error: { message: errorMessage } })
+      upsert: vi.fn().mockResolvedValue({ error: { message: errorMessage } })
     };
     (supabase.from as any).mockReturnValue(mockFrom);
 
     const result = await wiggPersistenceService.saveWiggRating({
       mediaId: 'media-123',
       userId: 'user-456',
+      unit: { kind: 'episode', season: 2, number: 4 },
       value: 2,
-      position: 45,
-      positionType: 'sec'
+      percent: 75,
+      tags: ['twist'],
+      spoilerLevel: 'light'
     });
 
     expect(result.success).toBe(false);

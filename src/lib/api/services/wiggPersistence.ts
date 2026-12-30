@@ -1,13 +1,21 @@
 import { supabase } from '@/integrations/supabase/client';
 import { Constants, type Enums, type Json } from '@/integrations/supabase/types';
+import type { RatedUnit } from '@/lib/wigg/unitPosition';
 import { createApiResponse, createApiError } from '../base';
+
+type SpoilerLevel = 'none' | 'light' | 'heavy';
+
+const STORED_SPOILER = { none: '0', light: '1', heavy: '2' } as const;
 
 interface SaveWiggRatingParams {
   mediaId: string;
   userId: string;
+  unit: RatedUnit;
   value: number;
-  position: number;
-  positionType: Enums<'pos_type'>;
+  /** How far through the title the unit is, from 0 to 100 */
+  percent: number;
+  tags: string[];
+  spoilerLevel: SpoilerLevel;
 }
 
 interface SaveMediaParams {
@@ -23,17 +31,19 @@ const isStoredMediaType = (type: string): type is Enums<'media_type'> =>
   Constants.public.Enums.media_type.some((stored) => stored === type);
 
 export const wiggPersistenceService = {
+  /** Saves a rating for one episode or chapter. Rating it again replaces the first one. */
   saveWiggRating: async (params: SaveWiggRatingParams) => {
-    const { error } = await supabase.from('wigg_points').insert({
+    const { error } = await supabase.from('wigg_points').upsert({
       media_id: params.mediaId,
-      episode_id: null,
       user_id: params.userId,
-      pos_kind: params.positionType,
-      pos_value: params.position,
-      tags: [`rating_${params.value}`],
-      reason_short: 'Rated better',
-      spoiler: '0'
-    });
+      unit_kind: params.unit.kind,
+      unit_season: params.unit.season,
+      unit_number: params.unit.number,
+      pos_kind: 'percent',
+      pos_value: params.percent,
+      tags: [`rating_${params.value}`, ...params.tags],
+      spoiler: STORED_SPOILER[params.spoilerLevel]
+    }, { onConflict: 'user_id,media_id,unit_season,unit_number' });
 
     if (error) {
       return createApiError(error.message);
@@ -50,10 +60,8 @@ export const wiggPersistenceService = {
     anchorValue: number;
     whyTags: string[];
     notes?: string;
-    spoilerLevel: 'none' | 'light' | 'heavy';
+    spoilerLevel: SpoilerLevel;
   }) => {
-    const spoilerMap = { none: '0', light: '1', heavy: '2' } as const;
-
     const { error } = await supabase.from('wigg_points').insert({
       media_id: params.mediaId,
       episode_id: params.episodeId || null,
@@ -62,7 +70,7 @@ export const wiggPersistenceService = {
       pos_value: params.anchorValue,
       tags: params.whyTags,
       reason_short: params.notes || undefined,
-      spoiler: spoilerMap[params.spoilerLevel]
+      spoiler: STORED_SPOILER[params.spoilerLevel]
     });
 
     if (error) {

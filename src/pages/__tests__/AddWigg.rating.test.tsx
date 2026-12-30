@@ -23,6 +23,7 @@ vi.mock('@/integrations/supabase/client', () => {
       in: () => chain,
       order: () => chain,
       limit: () => chain,
+      upsert: () => Promise.resolve({ error: null }),
       maybeSingle: () => Promise.resolve(answer(table)),
     });
     return chain;

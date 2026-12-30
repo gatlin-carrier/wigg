@@ -801,6 +801,9 @@ export type Database = {
           span_start: number | null
           spoiler: Database["public"]["Enums"]["spoiler_level"]
           tags: string[]
+          unit_kind: string | null
+          unit_number: number | null
+          unit_season: number | null
           user_id: string
         }
         Insert: {
@@ -815,6 +818,9 @@ export type Database = {
           span_start?: number | null
           spoiler?: Database["public"]["Enums"]["spoiler_level"]
           tags?: string[]
+          unit_kind?: string | null
+          unit_number?: number | null
+          unit_season?: number | null
           user_id: string
         }
         Update: {
@@ -829,6 +835,9 @@ export type Database = {
           span_start?: number | null
           spoiler?: Database["public"]["Enums"]["spoiler_level"]
           tags?: string[]
+          unit_kind?: string | null
+          unit_number?: number | null
+          unit_season?: number | null
           user_id?: string
         }
         Relationships: [
