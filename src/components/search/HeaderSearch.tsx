@@ -1,8 +1,8 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface HeaderSearchProps {
   isExpanded?: boolean;
@@ -10,9 +10,22 @@ interface HeaderSearchProps {
   inputId?: string;
 }
 
+function readUrlQuery(search: string): string {
+  return new URLSearchParams(search).get('q') ?? '';
+}
+
 export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: HeaderSearchProps) {
-  const [q, setQ] = useState('');
+  const location = useLocation();
   const navigate = useNavigate();
+  const [q, setQ] = useState(() =>
+    location.pathname === '/search' ? readUrlQuery(location.search) : '',
+  );
+
+  useEffect(() => {
+    if (location.pathname === '/search') {
+      setQ(readUrlQuery(location.search));
+    }
+  }, [location.pathname, location.search]);
   const generatedId = useId();
   const baseId = inputId ?? generatedId;
   const desktopInputId = `${baseId}-desktop`;
@@ -31,7 +44,7 @@ export default function HeaderSearch({ isExpanded = false, onToggle, inputId }: 
     const newExpanded = !isExpanded;
     onToggle?.(newExpanded);
     if (isExpanded) {
-      setQ('');
+      setQ(location.pathname === '/search' ? readUrlQuery(location.search) : '');
     }
   }
 
