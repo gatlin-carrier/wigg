@@ -108,6 +108,7 @@ describe('Dashboard when a media source is down', { timeout: 15000 }, () => {
 
     const retryMovies = await screen.findByRole('button', { name: 'Try again: Trending Movies' });
     expect(await screen.findByRole('button', { name: 'Try again: Popular TV Shows' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Try again: Popular Anime' })).toBeInTheDocument();
     expect(screen.queryByText(/invalid api key/i)).not.toBeInTheDocument();
 
     server.use(

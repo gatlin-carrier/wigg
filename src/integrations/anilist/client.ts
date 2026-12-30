@@ -19,58 +19,6 @@ async function anilistQuery<T>(query: string, variables: GqlVars): Promise<T> {
   return json.data as T;
 }
 
-export async function fetchTrendingAnime(page = 1, perPage = 24) {
-  const query = `
-    query TrendingAnime($page:Int, $perPage:Int){
-      Page(page:$page, perPage:$perPage){
-        media(type: ANIME, sort: TRENDING_DESC, isAdult:false){
-          id
-          title { romaji english native }
-          coverImage { large extraLarge color }
-          bannerImage
-          seasonYear
-          startDate { year }
-          format
-          genres
-          averageScore
-          popularity
-          episodes
-          description(asHtml:false)
-        }
-      }
-    }
-  `;
-  type Resp = { Page: { media: any[] } };
-  const data = await anilistQuery<Resp>(query, { page, perPage });
-  return data.Page.media;
-}
-
-export async function fetchPopularAnime(page = 1, perPage = 24) {
-  const query = `
-    query PopularAnime($page:Int, $perPage:Int){
-      Page(page:$page, perPage:$perPage){
-        media(type: ANIME, sort: POPULARITY_DESC, isAdult:false){
-          id
-          title { romaji english native }
-          coverImage { large extraLarge color }
-          bannerImage
-          seasonYear
-          startDate { year }
-          format
-          genres
-          averageScore
-          popularity
-          episodes
-          description(asHtml:false)
-        }
-      }
-    }
-  `;
-  type Resp = { Page: { media: any[] } };
-  const data = await anilistQuery<Resp>(query, { page, perPage });
-  return data.Page.media;
-}
-
 export async function fetchAnimeDetails(id: number) {
   const query = `
     query AnimeDetails($id:Int){
