@@ -46,8 +46,8 @@ export const WiggPointCard = ({ point }: WiggPointCardProps) => {
   const newLikesData = useWiggLikesDataLayer(point.id, { enabled: useNewDataLayer });
   const { liked, count: likeCount, loading: likeLoading, toggleLike } = useNewDataLayer ? newLikesData : legacyLikesData;
 
-  const legacyCommentsData = useWiggComments(point.id);
-  const newCommentsData = useWiggCommentsDataLayer(point.id);
+  const legacyCommentsData = useWiggComments(point.id, !useNewDataLayer);
+  const newCommentsData = useWiggCommentsDataLayer(point.id, { enabled: useNewDataLayer });
   const {
     comments,
     loading: commentsLoading,
@@ -250,7 +250,7 @@ export const WiggPointCard = ({ point }: WiggPointCardProps) => {
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium">{comment.username}</span>
                     {comment.userId === user?.id && (
-                      <Button variant="ghost" size="xs" onClick={() => deleteComment(comment.id)}>
+                      <Button variant="ghost" size="sm" onClick={() => deleteComment(comment.id)}>
                         Remove
                       </Button>
                     )}

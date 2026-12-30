@@ -1,11 +1,9 @@
-import { useQuery, type UseQueryOptions } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
-type QueryOptions<TData> = Omit<UseQueryOptions<TData, unknown, TData>, 'queryKey' | 'queryFn'>;
-
-export function usePopularGames(options?: QueryOptions<any[]>) {
-  return useQuery({
+export function usePopularGames() {
+  return useSuspenseQuery({
     queryKey: ['games', 'popular'],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('fetch-popular-games');
@@ -14,7 +12,6 @@ export function usePopularGames(options?: QueryOptions<any[]>) {
     },
     staleTime: 1000 * 60 * 10,
     retry: false,
-    ...options,
   });
 }
 

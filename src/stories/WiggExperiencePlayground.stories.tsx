@@ -243,18 +243,7 @@ export const ExperienceBuilder: Story = {
                 <>
                   <div>
                     <div className="text-sm font-medium mb-2">Rate this moment</div>
-                    {/* Use horizontal slider with icons when slider mode is chosen elsewhere */}
-                    {rating === 'slider' ? (
-                      <RatingSlider
-                        orientation="horizontal"
-                        showIcons
-                        scale={5}
-                        value={sliderValue}
-                        onChange={(v) => { setSliderValue(v); setLastSwipe(v); }}
-                      />
-                    ) : (
-                      renderRating()
-                    )}
+                    {renderRating()}
                     <div className="text-xs text-muted-foreground mt-1">Last: {lastSwipe ?? '—'}</div>
                   </div>
                   <div>
@@ -278,7 +267,6 @@ export const ExperienceBuilder: Story = {
           onClose={() => setOverlayOpen(false)}
           mediaType={'game'}
           estimatedTotalMinutes={1800}
-          storybookSafe
         />
       </div>
     );

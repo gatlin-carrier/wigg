@@ -10,11 +10,7 @@
       "@/*": ["./src/*"],
       "@shared/*": ["./packages/shared/*"]
     },
-    "noImplicitAny": false,
-    "noUnusedParameters": false,
-    "skipLibCheck": true,
-    "allowJs": true,
-    "noUnusedLocals": false,
-    "strictNullChecks": false
+    "strict": true,
+    "skipLibCheck": true
   }
 }

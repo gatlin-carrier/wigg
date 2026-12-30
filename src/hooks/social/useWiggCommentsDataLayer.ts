@@ -10,13 +10,14 @@ export interface WiggComment {
   createdAt: string;
 }
 
-export function useWiggCommentsDataLayer(pointId?: string) {
+export function useWiggCommentsDataLayer(pointId?: string, options: { enabled?: boolean } = {}) {
+  const { enabled = true } = options;
   const { user } = useAuth();
 
   const commentsQuery = useQuery({
     queryKey: ['comments', pointId],
     queryFn: () => socialClient.getComments(pointId || ''),
-    enabled: !!pointId
+    enabled: enabled && !!pointId
   });
 
   return {

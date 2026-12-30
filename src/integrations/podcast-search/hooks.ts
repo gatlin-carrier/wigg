@@ -1,4 +1,4 @@
-import { useQuery, type UseQueryOptions } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { searchPodcasts, detectPodcastIntent, fetchTrendingPodcasts } from './client';
 
 function toMarket(locale: string): string {
@@ -6,15 +6,12 @@ function toMarket(locale: string): string {
   return (parts[1] || 'US').toUpperCase();
 }
 
-type QueryOptions<TData> = Omit<UseQueryOptions<TData, unknown, TData>, 'queryKey' | 'queryFn'>;
-
-export function useTrendingPodcasts(max = 24, options?: QueryOptions<any>) {
-  return useQuery({
+export function useTrendingPodcasts(max = 24) {
+  return useSuspenseQuery({
     queryKey: ['podcasts', 'trending', max],
     queryFn: async () => fetchTrendingPodcasts(max),
     staleTime: 1000 * 60 * 10,
     retry: false,
-    ...options,
   });
 }
 

@@ -1,10 +1,9 @@
-import { useQuery, type UseQueryOptions } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery, type UseQueryOptions } from '@tanstack/react-query';
 import { fetchAnimeDetails, fetchPopularManga, fetchMangaDetails, fetchPopularWebtoons, fetchPopularWebtoonsAll, searchManga } from './client';
 import { useEffect, useState } from 'react';
 
 type QueryOptions<TData> = Omit<UseQueryOptions<TData, unknown, TData>, 'queryKey' | 'queryFn'>;
 
-type MangaListResult = Awaited<ReturnType<typeof fetchPopularManga>>;
 type WebtoonListResult = Awaited<ReturnType<typeof fetchPopularWebtoons>>;
 
 export function useAnilistDetails(id?: number) {
@@ -19,12 +18,11 @@ export function useAnilistDetails(id?: number) {
   });
 }
 
-export function useAnilistManga(kind: 'popular' = 'popular', options?: QueryOptions<MangaListResult>) {
-  return useQuery({
+export function useAnilistManga(kind: 'popular' = 'popular') {
+  return useSuspenseQuery({
     queryKey: ['anilist', 'manga', kind, 1],
     queryFn: async () => fetchPopularManga(1, 24),
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }
 
@@ -68,8 +66,8 @@ export function useAnilistWebtoons(country?: 'KR' | 'CN' | 'TW' | 'JP', options?
   });
 }
 
-export function useAnilistWebtoonsMerged(options?: QueryOptions<any[]>) {
-  return useQuery({
+export function useAnilistWebtoonsMerged() {
+  return useSuspenseQuery({
     queryKey: ['anilist', 'webtoons', 'merged', 1],
     queryFn: async () => {
       const [kr, cn, tw] = await Promise.all([
@@ -85,6 +83,5 @@ export function useAnilistWebtoonsMerged(options?: QueryOptions<any[]>) {
       return merged;
     },
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }

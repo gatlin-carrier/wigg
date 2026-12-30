@@ -65,7 +65,7 @@ export function QuickWiggModal({
   const [spoiler, setSpoiler] = React.useState<SpoilerLevel>('none');
 
   // Optional lazy load of units when not provided
-  const [lazyUnits, setLazyUnits] = React.useState<Units | undefined>(undefined);
+  const [lazyUnits, setLazyUnits] = React.useState<QuickWiggUnits | undefined>(undefined);
   const [unitsLoading, setUnitsLoading] = React.useState(false);
   const [episodesLoading, setEpisodesLoading] = React.useState(false);
   const resolvedUnits = units ?? lazyUnits;
@@ -92,7 +92,7 @@ export function QuickWiggModal({
         // Prefer TMDB if available (has seasons)
         if (media.externalIds?.tmdb_id) {
           const seasons = await getTvSeasons(media.externalIds.tmdb_id);
-          const mapped = (seasons || [])
+          const mapped: QuickWiggSeason[] = (seasons || [])
             .filter((s: any) => (s.season_number || 0) > 0)
             .map((s: any) => ({ number: s.season_number, title: s.name || `Season ${s.season_number}`, episodes: [] as QuickWiggEpisode[] }));
           if (mapped.length) {

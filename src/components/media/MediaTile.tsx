@@ -53,7 +53,7 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
   const titleProgressData = useLazyLoading
     ? useLazyTitleProgress(titleKey)
     : useTitleProgress(titleKey);
-  const { data: progressData, elementRef } = titleProgressData;
+  const { data: progressData } = titleProgressData;
 
   // Feature flag for data layer coexistence pattern
   // Both hooks now support enabled options and have compatible APIs
@@ -266,9 +266,8 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
             const { data: mediaId, error: upsertErr } = await supabase.rpc('upsert_media', {
               p_type: mapType(mediaData.type),
               p_title: mediaData.title,
-              p_year: typeof mediaData.year === 'string' ? parseInt(mediaData.year) || null : (mediaData.year as any) ?? null,
-              p_duration_sec: typeof mediaData.runtime === 'number' ? Number(mediaData.runtime) : null,
-              p_pages: null,
+              p_year: typeof mediaData.year === 'string' ? parseInt(mediaData.year) || null : mediaData.year ?? null,
+              p_duration_sec: typeof mediaData.runtime === 'number' ? mediaData.runtime : undefined,
               p_external_ids: extIds,
             });
             if (upsertErr) throw upsertErr;
@@ -297,8 +296,8 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
               }
             }
 
-            const spoilerMap: Record<string, '0' | '1' | '2'> = { none: '0', light: '1', heavy: '2' } as const;
-            const p_spoiler = spoilerMap[(res as any).spoiler] || '0';
+            const spoilerMap = { none: '0', light: '1', heavy: '2' } as const;
+            const p_spoiler = spoilerMap[res.spoiler];
             const allTags = Array.from(
               new Set([
                 ...(res.tags || []),
@@ -310,21 +309,19 @@ export function MediaTile({ title, imageUrl, year, ratingLabel, tags, onAdd, onC
             if (useNewDataLayer) {
               // Data layer handles everything including spoiler level and tags
               // This prevents duplicate insertions since addWiggLocal now uses wiggPointsClient.createWiggPoint
-              await addWiggLocal?.(pct, res.note, res.rating, parseInt(p_spoiler), allTags);
+              await addWiggLocal?.(pct, res.note, res.rating, p_spoiler, allTags);
             } else {
               // Legacy path: RPC + local state update
               const { error: addErr } = await supabase.rpc('add_wigg', {
-                p_media_id: mediaId as string,
-                p_episode_id: null as any,
+                p_media_id: mediaId,
+                p_episode_id: null,
                 p_user_id: userId,
                 p_pos_kind: 'percent',
                 p_pos_value: pct,
-                p_span_start: null,
-                p_span_end: null,
                 p_tags: allTags,
-                p_reason_short: (res.note || '').slice(0, 140) || null,
+                p_reason_short: (res.note || '').slice(0, 140) || undefined,
                 p_spoiler,
-              } as any);
+              });
 
               if (addErr) throw addErr;
               // Update local UI approximation

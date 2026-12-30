@@ -4,7 +4,7 @@ import { getMangaDxChapters, getMangaDxDetails, findMangaDxByTitle } from "./cli
 export function useMangaDxChapters(mangaId: string | undefined, language = 'en') {
   return useQuery({
     queryKey: ['mangadx-chapters', mangaId, language],
-    queryFn: () => getMangaDxChapters(mangaId!, language),
+    queryFn: () => getMangaDxChapters(mangaId!, undefined, language),
     enabled: !!mangaId,
     staleTime: 10 * 60 * 1000, // Cache for 10 minutes
     retry: 1,

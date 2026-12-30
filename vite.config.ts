@@ -8,9 +8,9 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 export default defineConfig(({ mode }) => {
   const shouldUploadSourceMaps =
     mode === 'production' &&
-    process.env.SENTRY_AUTH_TOKEN &&
-    process.env.SENTRY_ORG &&
-    process.env.SENTRY_PROJECT;
+    Boolean(process.env.SENTRY_AUTH_TOKEN) &&
+    Boolean(process.env.SENTRY_ORG) &&
+    Boolean(process.env.SENTRY_PROJECT);
 
   return {
     server: {

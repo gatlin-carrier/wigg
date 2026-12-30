@@ -4,7 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { notifyWiggLiked } from '@/services/notificationTriggers';
 
-export function useWiggLikes(pointId?: string, ownerUserId?: string, mediaTitle?: string) {
+export function useWiggLikes(pointId?: string, ownerUserId?: string, mediaTitle?: string, options: { enabled?: boolean } = {}) {
+  const { enabled = true } = options;
   const { user } = useAuth();
   const { toast } = useToast();
   const [liked, setLiked] = useState(false);
@@ -12,7 +13,7 @@ export function useWiggLikes(pointId?: string, ownerUserId?: string, mediaTitle?
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!pointId || !user?.id) {
+    if (!enabled || !pointId || !user?.id) {
       setLiked(false);
       return;
     }
@@ -37,7 +38,7 @@ export function useWiggLikes(pointId?: string, ownerUserId?: string, mediaTitle?
     return () => {
       active = false;
     };
-  }, [pointId, user?.id]);
+  }, [enabled, pointId, user?.id]);
 
   const refreshCount = useCallback(async () => {
     if (!pointId) return;

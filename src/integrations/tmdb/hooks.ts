@@ -1,15 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery, type UseQueryOptions } from '@tanstack/react-query';
+import { queryOptions, useQuery, useSuspenseQuery, type UseQueryOptions } from '@tanstack/react-query';
 import { searchMovies, searchMulti, getTrendingMovies, getPopularMovies, getPopularTv, getTrendingTv, getMovieGenres, getTvGenres, discoverAnimeMovies, discoverAnimeTv } from './client';
 
 type QueryOptions<TData> = Omit<UseQueryOptions<TData, unknown, TData>, 'queryKey' | 'queryFn'>;
 
-type TrendingMoviesResult = Awaited<ReturnType<typeof getTrendingMovies>>;
-type PopularMoviesResult = Awaited<ReturnType<typeof getPopularMovies>>;
-type TrendingTvResult = Awaited<ReturnType<typeof getTrendingTv>>;
-type PopularTvResult = Awaited<ReturnType<typeof getPopularTv>>;
-type MovieGenresResult = Awaited<ReturnType<typeof getMovieGenres>>;
-type TvGenresResult = Awaited<ReturnType<typeof getTvGenres>>;
 
 function useDebounced<T>(value: T, delay = 300) {
   const [v, setV] = useState(value);
@@ -31,72 +25,62 @@ export function useTmdbSearch(query: string, mode: 'movie' | 'multi' = 'movie') 
   });
 }
 
-export function useTmdbTrending(period: 'day' | 'week' = 'day', options?: QueryOptions<TrendingMoviesResult>) {
-  return useQuery({
+// The dashboard rows suspend while they load, and throw to the nearest error
+// boundary when they fail.
+export function useTmdbTrending(period: 'day' | 'week' = 'day') {
+  return useSuspenseQuery({
     queryKey: ['tmdb', 'trending', 'movie', period],
     queryFn: () => getTrendingMovies(period),
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }
 
-export function useTmdbPopular(options?: QueryOptions<PopularMoviesResult>) {
-  return useQuery({
+export function useTmdbPopular() {
+  return useSuspenseQuery({
     queryKey: ['tmdb', 'popular', 'movie'],
     queryFn: () => getPopularMovies(1),
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }
 
-export function useTmdbPopularTv(options?: QueryOptions<PopularTvResult>) {
-  return useQuery({
+export function useTmdbPopularTv() {
+  return useSuspenseQuery({
     queryKey: ['tmdb', 'popular', 'tv'],
     queryFn: () => getPopularTv(1),
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }
 
-export function useTmdbTrendingTv(period: 'day' | 'week' = 'day', options?: QueryOptions<TrendingTvResult>) {
-  return useQuery({
+export function useTmdbTrendingTv(period: 'day' | 'week' = 'day') {
+  return useSuspenseQuery({
     queryKey: ['tmdb', 'trending', 'tv', period],
     queryFn: () => getTrendingTv(period),
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }
 
-export function useTmdbMovieGenres(options?: QueryOptions<Record<number, string>>) {
-  return useQuery({
-    queryKey: ['tmdb', 'genres', 'movie'],
-    queryFn: async () => {
-      const res = await getMovieGenres();
-      const map: Record<number, string> = {};
-      for (const g of res.genres) map[g.id] = g.name;
-      return map;
-    },
-    staleTime: 1000 * 60 * 60 * 24, // 24h
-    ...options,
-  });
-}
+const toGenreNames = ({ genres }: { genres: Array<{ id: number; name: string }> }): Record<number, string> =>
+  Object.fromEntries(genres.map((genre) => [genre.id, genre.name]));
 
-export function useTmdbTvGenres(options?: QueryOptions<Record<number, string>>) {
-  return useQuery({
-    queryKey: ['tmdb', 'genres', 'tv'],
-    queryFn: async () => {
-      const res = await getTvGenres();
-      const map: Record<number, string> = {};
-      for (const g of res.genres) map[g.id] = g.name;
-      return map;
-    },
-    staleTime: 1000 * 60 * 60 * 24,
-    ...options,
-  });
-}
+const movieGenresQuery = queryOptions({
+  queryKey: ['tmdb', 'genres', 'movie'],
+  queryFn: async () => toGenreNames(await getMovieGenres()),
+  staleTime: 1000 * 60 * 60 * 24, // 24h
+});
 
-export function useTmdbAnime(options?: QueryOptions<{ results: any[] }>) {
-  return useQuery({
+const tvGenresQuery = queryOptions({
+  queryKey: ['tmdb', 'genres', 'tv'],
+  queryFn: async () => toGenreNames(await getTvGenres()),
+  staleTime: 1000 * 60 * 60 * 24,
+});
+
+export const useTmdbMovieGenres = () => useQuery(movieGenresQuery);
+export const useTmdbMovieGenresSuspense = () => useSuspenseQuery(movieGenresQuery);
+export const useTmdbTvGenres = () => useQuery(tvGenresQuery);
+export const useTmdbTvGenresSuspense = () => useSuspenseQuery(tvGenresQuery);
+
+export function useTmdbAnime() {
+  return useSuspenseQuery({
     queryKey: ['tmdb', 'discover', 'anime', 'ja+en', 1],
     queryFn: async () => {
       const [tvJA, moviesJA, tvEN, moviesEN] = await Promise.all([
@@ -131,6 +115,5 @@ export function useTmdbAnime(options?: QueryOptions<{ results: any[] }>) {
       return { results: merged };
     },
     staleTime: 1000 * 60 * 10,
-    ...options,
   });
 }

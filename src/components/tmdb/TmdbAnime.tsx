@@ -14,7 +14,7 @@ type Props = {
 
 export function TmdbAnime({ onAdd }: Props) {
   const navigate = useNavigate();
-  const { data, isFetching, isError, error } = useTmdbAnime({ suspense: true });
+  const { data, isFetching, isError, error } = useTmdbAnime();
   const items = data?.results ?? [];
   const showSkeleton = isFetching && !items.length;
   const { data: movieGenreMap = {} } = useTmdbMovieGenres();

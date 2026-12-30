@@ -41,8 +41,8 @@ const isPreviewHostname = () => {
 };
 
 const selectValue = (primary?: string, fallback?: string) => {
-  if (primary?.length > 0) return primary;
-  if (fallback?.length > 0) return fallback;
+  if (primary) return primary;
+  if (fallback) return fallback;
   return undefined;
 };
 
