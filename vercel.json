@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build:vercel",
+  "buildCommand": "test \"$VERCEL_ENV\" = preview && npm run build && bash scripts/check-auth.sh",
   "rewrites": [
     {
       "source": "/dashboard",
