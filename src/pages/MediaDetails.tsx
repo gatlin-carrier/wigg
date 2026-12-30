@@ -24,6 +24,8 @@ import { MiniGoodnessCurve } from '@/components/wigg/MiniGoodnessCurve';
 import { CoverImage } from '@/components/media/CoverImage';
 import { useMediaUnits } from '@/hooks/useMediaUnits';
 import { useFeatureFlag } from '@/lib/featureFlags';
+import { fetchCommunityContributions, formatContributionPosition } from '@/lib/api/services/communityContributions';
+import type { Enums } from '@/integrations/supabase/types';
 import type { MediaSearchResult } from '@/components/media/MediaSearch';
 
 export default function MediaDetails() {
@@ -83,6 +85,15 @@ export default function MediaDetails() {
   const isGame = source === 'game';
   const isBook = source === 'openlibrary';
   const isAnilist = source === 'anilist' || source === 'anilist-manga';
+  const communityMediaType: Enums<'media_type'> = isTmdbMovie
+    ? 'movie'
+    : isTmdbTv
+      ? 'tv'
+      : isBook
+        ? 'book'
+        : isGame
+          ? 'game'
+          : 'anime';
 
   const hasLargeBackdrop = (isTmdbMovie || isTmdbTv)
     ? Boolean((movie as any)?.backdrop_path)
@@ -287,6 +298,18 @@ export default function MediaDetails() {
           ? typedMovie?.title ?? 'Untitled'
           : (typedMovie?.name ?? typedMovie?.title ?? 'Untitled');
 
+  const { data: communityData, error: communityError, isLoading: communityLoading } = useQuery({
+    queryKey: ['community-contributions', communityMediaType, title, id],
+    queryFn: () => fetchCommunityContributions({
+      type: communityMediaType,
+      title,
+      externalId: id || '',
+    }),
+    enabled: Boolean(movie && title && id),
+  });
+  const communityPoints = communityData?.points ?? [];
+  const communityCount = communityData?.count ?? 0;
+
   const genres = (isTmdbMovie || isTmdbTv)
     ? (typedMovie?.genres?.map((g: any) => g.name) ?? [])
     : isBook
@@ -370,9 +393,11 @@ export default function MediaDetails() {
   const t2gDetail = t2gEstimatePct != null ? formatT2G(t2gEstimatePct, runtimeMinutes, mediaSearchType) : null;
   const getsGoodText = t2gDetail ?? getsGoodPercent;
   const hasCommunityPacing = totalSegments > 0 || t2gEstimatePct != null;
-  const communitySummary = totalSegments > 0
-    ? `Based on ${totalSegments} segment${totalSegments === 1 ? '' : 's'}${userWiggCount > 0 ? ` and ${userWiggCount} logged moment${userWiggCount === 1 ? '' : 's'}` : ''}.`
-    : 'No community WIGGs yet.';
+  const communitySummary = communityCount > 0
+    ? `Based on ${communityCount} logged moment${communityCount === 1 ? '' : 's'}.`
+    : totalSegments > 0
+      ? `Based on ${totalSegments} segment${totalSegments === 1 ? '' : 's'}.`
+      : 'No community WIGGs yet.';
 
 
   if (isLoading) {
@@ -584,7 +609,7 @@ export default function MediaDetails() {
                 <div>
                   <h2 className="text-xl font-semibold">Community WIGG Curve</h2>
                   <p className="text-sm text-muted-foreground">
-                    {communitySummary}
+                    {communityError ? 'Community activity unavailable' : communityLoading ? 'Community activity' : communitySummary}
                   </p>
                 </div>
                 {getsGoodText && (
@@ -595,7 +620,25 @@ export default function MediaDetails() {
                 )}
               </div>
 
-              {!hasCommunityPacing ? (
+              {communityError ? (
+                <Card className="p-4 text-sm text-muted-foreground">
+                  Community activity could not be loaded. Please try again.
+                </Card>
+              ) : communityLoading ? (
+                <Card className="p-4 text-sm text-muted-foreground">
+                  Community activity is loading…
+                </Card>
+              ) : communityPoints.length > 0 ? (
+                <Card className="p-4">
+                  <ul aria-label="Community contribution positions" className="flex flex-wrap gap-2">
+                    {communityPoints.map(point => (
+                      <li key={point.id} className="rounded-full bg-secondary px-3 py-1 text-sm font-medium">
+                        {formatContributionPosition(point)}
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : !hasCommunityPacing ? (
                 <Card className="p-4 text-sm text-muted-foreground" data-testid="no-community-pacing">
                   Nobody has logged when this gets good yet. Use WIGG it once you've watched, read or played some of it.
                 </Card>

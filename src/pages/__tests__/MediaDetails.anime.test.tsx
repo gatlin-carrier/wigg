@@ -45,6 +45,8 @@ describe('MediaDetails for anime from TMDB', () => {
       ),
       http.get('*/functions/v1/tmdb/tv/209867/season/1', () => HttpResponse.json({ episodes: [] })),
       http.get('*/functions/v1/tmdb/genre/movie/list', () => HttpResponse.json({ genres: [] })),
+      http.get('*/rest/v1/media', () => HttpResponse.json([])),
+      http.get('*/rest/v1/wigg_points', () => HttpResponse.json([])),
     );
   });
 
