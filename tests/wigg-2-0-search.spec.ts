@@ -260,6 +260,14 @@ test.describe('WIGG 2.0 search keyboard and category flows', () => {
     await expect(gamesFilter).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1, name: 'Search WIGG' })).toBeVisible();
 
+    const scoped = page.getByRole('searchbox', { name: 'Search for a title' });
+    await expect(scoped).toHaveAttribute('placeholder', 'Search games…');
+    await scoped.fill('Elden Ring');
+    await scoped.press('Enter');
+    await expect(gamesFilter).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('region', { name: 'Best match' }).getByRole('link'))
+      .toHaveAttribute('href', '/media/game/1942');
+
     await page.goto('/search?q=%20%20%20&ff=wigg-2-0', { waitUntil: 'domcontentloaded' });
     await expect(
       page.getByText(/type a game, show, movie, or book title to see when players say it gets good/i),
@@ -275,4 +283,25 @@ test.describe('WIGG 2.0 search keyboard and category flows', () => {
       page.getByRole('region', { name: 'Best match' }).getByRole('link'),
     ).toHaveAttribute('href', '/media/game/1020');
   });
+});
+
+test('recovers game matches when other sources succeeded first', async ({ page }) => {
+  await mockExternalBoundaries(page);
+  await page.route('**/functions/v1/search-games*', route =>
+    route.fulfill({ status: 503, json: { error: 'Unavailable' } }), { times: 1 });
+  await page.goto('/search?q=Elden%20Ring&ff=wigg-2-0');
+  const best = page.getByRole('region', { name: 'Best match' });
+  await expect(best.getByRole('link')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Games unavailable' })).toBeVisible();
+  await page.getByRole('button', { name: 'Retry missing results' }).click();
+  await expect(best.getByRole('link')).toHaveAttribute('href', '/media/game/1942');
+  await expect(page.getByText('Games unavailable', { exact: false })).toHaveCount(0);
+});
+
+test('a long unbroken query stays inside a small phone viewport', async ({ page }) => {
+  await mockExternalBoundaries(page);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/search?ff=wigg-2-0&q=' + 'x'.repeat(100));
+  await expect(page.getByRole('region', { name: 'No results' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
