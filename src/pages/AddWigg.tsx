@@ -334,12 +334,15 @@ function AddWiggContent() {
     }
   }, [resetSession, saveMediaToDatabase, setSelectedMedia]);
 
+  // Open the title passed from MediaDetails or other entry points, once. Every extra call while
+  // the first is still saving would add another copy of the title, and ratings would split over them.
+  const openedMedia = useRef<MediaSearchResult>();
   useEffect(() => {
-    // Check if media was passed from MediaDetails or other entry points
-    if (passedMedia && !selectedMedia) {
+    if (passedMedia && openedMedia.current !== passedMedia) {
+      openedMedia.current = passedMedia;
       handleMediaSelect(passedMedia);
     }
-  }, [handleMediaSelect, passedMedia, selectedMedia]);
+  }, [handleMediaSelect, passedMedia]);
 
   useEffect(() => {
     if (selectedMedia && apiUnits.length > 0) {

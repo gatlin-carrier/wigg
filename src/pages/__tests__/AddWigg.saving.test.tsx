@@ -75,6 +75,23 @@ describe('saving a rating from AddWigg', () => {
     expect(await screen.findByText('Save failed')).toBeInTheDocument();
   });
 
+  it('adds the title to the catalog once, however slow that is', async () => {
+    const addedTitles = vi.fn();
+    server.use(
+      http.post(`${REST}/rpc/upsert_media`, async () => {
+        addedTitles();
+        await delay(100);
+        return HttpResponse.json(MEDIA_ID);
+      }),
+    );
+    openFilm();
+
+    await screen.findByLabelText('Hours');
+    await delay(200);
+
+    expect(addedTitles).toHaveBeenCalledTimes(1);
+  });
+
   describe('episodes and chapters', () => {
     const podcast = { source: 'local', id: 'pod-1', title: 'A podcast', type: 'podcast' };
     const show = { source: 'tmdb-tv', id: '1396', title: 'A show', type: 'tv' };
@@ -139,6 +156,25 @@ describe('saving a rating from AddWigg', () => {
       expect(await screen.findByText('Chapter 1: good')).toBeInTheDocument();
       expect(savedPoints).toHaveBeenCalledWith(
         expect.objectContaining({ unit_kind: 'chapter', unit_number: 1, pos_value: 25, tags: ['rating_1', 'twist'] }),
+      );
+    });
+
+    it('saves the first episode of a show with one season', async () => {
+      server.use(
+        http.get(`${TMDB}/tv/1396`, () =>
+          HttpResponse.json({ seasons: [{ id: 11, season_number: 1, name: 'Season 1', episode_count: 8 }] }),
+        ),
+        http.get(`${TMDB}/tv/1396/season/1`, () =>
+          HttpResponse.json({ episodes: Array.from({ length: 8 }, (_, i) => ({ episode_number: i + 1, name: `Part ${i + 1}` })) }),
+        ),
+      );
+      const user = open(show);
+
+      await user.click(await screen.findByRole('radio', { name: 'Rate 3' }));
+
+      expect(await screen.findByText('Rating saved')).toBeInTheDocument();
+      expect(savedPoints).toHaveBeenCalledWith(
+        expect.objectContaining({ unit_kind: 'episode', unit_season: 1, unit_number: 1, pos_value: 12.5 }),
       );
     });
 
