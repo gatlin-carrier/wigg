@@ -7,6 +7,11 @@ interface CoverImageProps extends Omit<ComponentPropsWithoutRef<'img'>, 'src' | 
   alt: string;
 }
 
+/** Some feeds list covers as http, which browsers report as mixed content on our https pages */
+function withHttps(url: string) {
+  return url.replace(/^http:\/\//i, 'https://');
+}
+
 /**
  * A cover from an outside host. If it can't be loaded, a placeholder takes its
  * place at the same size, so the size has to come from `className`.
@@ -30,7 +35,7 @@ export function CoverImage({ src, alt, className, onClick, ...imgProps }: CoverI
   return (
     <img
       {...imgProps}
-      src={src}
+      src={withHttps(src)}
       alt={alt}
       className={cn(onClick && 'cursor-pointer', className)}
       onClick={onClick}
