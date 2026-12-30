@@ -66,13 +66,40 @@ const CollapsibleSection = ({
   );
 };
 
+const categories = { games: 'Games', tv: 'TV', movies: 'Movies', books: 'Books', anime: 'Anime', manga: 'Manga', podcasts: 'Podcasts' };
+type Category = keyof typeof categories;
+const types = Object.keys(categories) as Category[];
+
+function normalize(value: string) {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
 export default function SearchPage() {
+  const [params] = useSearchParams();
+  // Reset debounced provider hooks before painting a different query.
+  return <Results key={params.get('q') ?? ''} />;
+}
+
+function Results() {
   const [sp, setSp] = useSearchParams();
   const navigate = useNavigate();
   const q = sp.get('q') || '';
   const trimmedQuery = q.trim();
   const hasQuery = trimmedQuery.length > 0;
   
+  const active = types.find(id => sp.get('type') === id);
+  const modern = !!active || !hasQuery || sp.get('ff')?.split(',').includes('wigg-2-0');
+  const [draft, setDraft] = useState(q);
+  function search(value: string, category?: Category) {
+    const next = new URLSearchParams(sp);
+    next.set('ff', 'wigg-2-0');
+    if (value.trim()) next.set('q', value);
+    else next.delete('q');
+    if (category) next.set('type', category);
+    else next.delete('type');
+    setSp(next);
+  }
+
   // Configure global header for this page
   usePageHeader({
     title: "Search Results",
@@ -96,31 +123,34 @@ export default function SearchPage() {
     });
   };
 
-  const expandSection = (sectionId: string) => {
-    setCollapsedSections(prev => {
-      const newSet = new Set(prev);
-      newSet.delete(sectionId);
-      return newSet;
-    });
-  };
-
-
-  const { data: tmdb, isLoading: isTmdbLoading, isFetching: isTmdbFetching } = useTmdbSearch(q, 'multi');
-  const { data: books, isLoading: isBooksLoading, isFetching: isBooksFetching } = useOpenLibrarySearch(q);
+  const { data: tmdb, isLoading: isTmdbLoading, isError: failedTmdb, isFetching: isTmdbFetching } = useTmdbSearch(q, 'multi');
+  const { data: books, isLoading: isBooksLoading, isError: failedBooks, isFetching: isBooksFetching } = useOpenLibrarySearch(q);
   const { data: movieGenres = {} } = useTmdbMovieGenres();
   const { data: tvGenres = {} } = useTmdbTvGenres();
-  const { data: podcast, isLoading: isPodcastLoading, isFetching: isPodcastFetching } = usePodcastSearch(q);
-  const { data: games = [], isLoading: isGamesLoading, isFetching: isGamesFetching } = useGameSearch(q);
-  const { data: mangaResults = [], isLoading: isMangaLoading, isFetching: isMangaFetching } = useAnilistMangaSearch(q);
-  const booksList = books ?? [];
+  const { data: podcast, isLoading: isPodcastLoading, isError: failedPodcast, isFetching: isPodcastFetching } = usePodcastSearch(q);
+  const { data: gameResults = [], isLoading: isGamesLoading, isError: failedGames, isFetching: isGamesFetching } = useGameSearch(q);
+  const { data: mangaResults = [], isLoading: isMangaLoading, isError: failedManga, isFetching: isMangaFetching } = useAnilistMangaSearch(q);
+  const needle = normalize(q);
+  function score(title = '') {
+    const name = normalize(title);
+    if (!needle || !name) return 0;
+    if (name === needle) return 3;
+    if (needle.startsWith(name + ' ')) return 2;
+    return name.startsWith(needle + ' ') ? 1 : 0;
+  }
+  function rank<T>(rows: readonly T[], title: (item: T) => string | undefined) {
+    return modern ? [...rows].sort((a, b) => score(title(b)) - score(title(a))) : rows;
+  }
+  const games = rank(gameResults as Array<{ id: number; name: string }>, g => g.name);
+  const booksList = rank(books ?? [], b => b.title);
 
   const locale = typeof navigator !== 'undefined' ? (navigator.language || 'en-US') : 'en-US';
   const ssInput: SmartSearchInput = { user_query: trimmedQuery || q, locale, market: (locale.split('-')[1] || 'US').toUpperCase(), user_profile: { last_vertical: 'tv' }, cost_budget: { max_providers: 3, allow_fallbacks: true } };
-  const { data: smartResolved } = useSmartSearch(ssInput, hasQuery);
+  const { data: smartResolved } = useSmartSearch(ssInput, hasQuery && !modern);
 
-  const tv = (tmdb?.results || []).filter((r) => (r.media_type === 'tv'));
-  const movies = (tmdb?.results || []).filter((r) => (r.media_type === 'movie'));
-  const anime = (tmdb?.results || []).filter((r) => isAnime(r as any, movieGenres, tvGenres));
+  const tv = rank((tmdb?.results || []).filter((r) => (r.media_type === 'tv')), r => r.title ?? r.name);
+  const movies = rank((tmdb?.results || []).filter((r) => (r.media_type === 'movie')), r => r.title ?? r.name);
+  const anime = rank((tmdb?.results || []).filter((r) => isAnime(r as any, movieGenres, tvGenres)), r => r.title ?? r.name);
   const showTvSkeleton = hasQuery && tv.length === 0 && (isTmdbLoading || isTmdbFetching);
   const showAnimeSkeleton = hasQuery && anime.length === 0 && (isTmdbLoading || isTmdbFetching);
   const showMoviesSkeleton = hasQuery && movies.length === 0 && (isTmdbLoading || isTmdbFetching);
@@ -128,18 +158,6 @@ export default function SearchPage() {
   const showGameSkeleton = hasQuery && games.length === 0 && (isGamesLoading || isGamesFetching);
   const showMangaSkeleton = hasQuery && mangaResults.length === 0 && (isMangaLoading || isMangaFetching);
   const showPodcastSkeleton = hasQuery && !podcast?.resolved && (isPodcastLoading || isPodcastFetching);
-
-  const chips: Array<{ id: string; label: string; count: number }> = [
-    { id: 'tv', label: 'TV', count: tv.length },
-    { id: 'anime', label: 'Anime', count: anime.length },
-    { id: 'movies', label: 'Movies', count: movies.length },
-    { id: 'books', label: 'Books', count: booksList.length },
-    { id: 'games', label: 'Games', count: games.length },
-    { id: 'manga', label: 'Manga', count: mangaResults.length },
-    { id: 'podcasts', label: 'Podcasts', count: podcast?.resolved ? 1 : 0 },
-  ].filter(c => c.count > 0);
-
-  const totalCount = tv.length + anime.length + movies.length + booksList.length + games.length + mangaResults.length + (podcast?.resolved ? 1 : 0);
 
   function entityToUrl(e: EntityCard): string | undefined {
     const p: any = e.providers || {};
@@ -170,29 +188,9 @@ export default function SearchPage() {
 
   const sectionProps = { collapsedSections, toggleSection };
 
-  return (
-    <div className="container mx-auto px-4 py-6 max-w-6xl">
-
-      {chips.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-6">
-          {chips.map(ch => (
-            <a 
-              key={ch.id} 
-              href={`#${ch.id}`}
-              onClick={(e) => {
-                // Expand the section when chip is clicked
-                expandSection(ch.id);
-                // Let the default anchor behavior scroll to section
-              }}
-            >
-              <Button variant="outline" size="sm">{ch.label} ({ch.count})</Button>
-            </a>
-          ))}
-        </div>
-      )}
-
-      {/* TV */}
-      {showTvSkeleton ? (
+  const sections = {
+    tv: (
+      showTvSkeleton ? (
         <CollapsibleSection {...sectionProps} id="tv" title="TV">
           <MediaTileSkeletonRow
             count={10}
@@ -214,10 +212,10 @@ export default function SearchPage() {
             );
           })}
         </CollapsibleSection>
-      )}
-
-      {/* Anime */}
-      {showAnimeSkeleton ? (
+      )
+    ),
+    anime: (
+      showAnimeSkeleton ? (
         <CollapsibleSection {...sectionProps} id="anime" title="Anime">
           <MediaTileSkeletonRow
             count={10}
@@ -246,10 +244,10 @@ export default function SearchPage() {
             );
           })}
         </CollapsibleSection>
-      )}
-
-      {/* Movies */}
-      {showMoviesSkeleton ? (
+      )
+    ),
+    movies: (
+      showMoviesSkeleton ? (
         <CollapsibleSection {...sectionProps} id="movies" title="Movies">
           <MediaTileSkeletonRow
             count={10}
@@ -271,10 +269,10 @@ export default function SearchPage() {
             );
           })}
         </CollapsibleSection>
-      )}
-
-      {/* Books */}
-      {showBookSkeleton ? (
+      )
+    ),
+    books: (
+      showBookSkeleton ? (
         <CollapsibleSection {...sectionProps} id="books" title="Books">
           <MediaTileSkeletonRow
             count={10}
@@ -296,10 +294,10 @@ export default function SearchPage() {
             />
           ))}
         </CollapsibleSection>
-      )}
-
-      {/* Games */}
-      {showGameSkeleton ? (
+      )
+    ),
+    games: (
+      showGameSkeleton ? (
         <CollapsibleSection {...sectionProps} id="games" title="Games">
           <MediaTileSkeletonRow
             count={10}
@@ -321,10 +319,10 @@ export default function SearchPage() {
             />
           ))}
         </CollapsibleSection>
-      )}
-
-      {/* Manga */}
-      {showMangaSkeleton ? (
+      )
+    ),
+    manga: (
+      showMangaSkeleton ? (
         <CollapsibleSection {...sectionProps} id="manga" title="Manga">
           <MediaTileSkeletonRow
             count={10}
@@ -354,27 +352,10 @@ export default function SearchPage() {
             );
           })}
         </CollapsibleSection>
-      )}
-
-      {/* Did you mean (fuzzy suggestions via Smart Search) */}
-      {totalCount === 0 && smartResolved && (
-        <div className="space-y-2">
-          <div className="text-sm text-gray-600">Did you mean:</div>
-          <div className="flex flex-col gap-2">
-            {[smartResolved.primary, ...smartResolved.alternatives].slice(0,3).map((e) => {
-              const url = entityToUrl(e);
-              return (
-                <button key={e.title_id} className="text-left text-blue-600 hover:underline" onClick={() => url ? navigate(url) : undefined}>
-                  {e.display_title}{e.year_start ? ` (${e.year_start})` : ''} — {e.type}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Podcasts (top resolved + up to 3 alternatives as tiles) */}
-      {showPodcastSkeleton ? (
+      )
+    ),
+    podcasts: (
+      showPodcastSkeleton ? (
         <CollapsibleSection {...sectionProps} id="podcasts" title="Podcasts">
           <MediaTileSkeletonRow
             count={6}
@@ -396,7 +377,83 @@ export default function SearchPage() {
             ));
           })()}
         </CollapsibleSection>
+      )
+    ),
+  };
+  const counts = { tv: tv.length, anime: anime.length, movies: movies.length, books: booksList.length,
+    games: games.length, manga: mangaResults.length, podcasts: podcast?.resolved ? 1 : 0 };
+  const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
+  const scores = {
+    games: score(games[0]?.name), books: score(booksList[0]?.title),
+    tv: score(tv[0]?.name), movies: score(movies[0]?.title),
+    anime: score(anime[0]?.title ?? anime[0]?.name),
+    manga: score(mangaResults[0]?.title?.english), podcasts: score(podcast?.resolved?.show?.title),
+  };
+  const pending = { tv: showTvSkeleton, anime: showAnimeSkeleton, movies: showMoviesSkeleton,
+    books: showBookSkeleton, games: showGameSkeleton, manga: showMangaSkeleton, podcasts: showPodcastSkeleton };
+  const failed = { tv: failedTmdb, anime: failedTmdb, movies: failedTmdb, games: failedGames,
+    manga: failedManga, books: failedBooks, podcasts: failedPodcast };
+  const order: Category[] = modern ? [...types].sort((a,b) => scores[b] - scores[a])
+    : ['tv', 'anime', 'movies', 'books', 'games', 'manga', 'podcasts'];
+  const visible = active ? [active] : order;
+  const empty = visible.every(id => !counts[id] && !pending[id]);
+  const label = active ? categories[active] : 'all titles';
+
+  return (
+    <div className="container mx-auto px-4 py-6 max-w-6xl">
+      {modern ? (
+        <div className="mb-6 rounded-2xl bg-[#141631] p-4 text-white">
+          <form role="search" className="flex gap-2" onSubmit={e => {
+            e.preventDefault();
+            search(draft, active);
+          }}>
+            <input type="search" aria-label={`Search ${label}`} placeholder={`Search ${label}…`}
+              value={draft} onChange={e => setDraft(e.target.value)}
+              className="min-w-0 flex-1 rounded-xl border border-white/30 bg-white/5 px-3 focus-visible:outline-amber-300" />
+            <Button className="min-h-11 rounded-xl bg-purple-700 text-white hover:bg-purple-800">Search</Button>
+          </form>
+          <div role="group" aria-label="Filter by media type" className="mt-3 flex flex-wrap gap-2">
+            {[undefined, ...types].map(id => (
+              <button key={id ?? 'all'} aria-pressed={active === id} onClick={() => search(q, id)}
+                className="min-h-11 rounded-full border border-white/30 px-3 text-sm aria-pressed:bg-white aria-pressed:text-slate-950">
+                {id ? categories[id] : 'All'}{id && counts[id] ? ` (${counts[id]})` : ''}
+              </button>
+            ))}
+          </div>
+          {!hasQuery ? <p className="mt-4">Enter a title to search {label}.</p> :
+            empty && <p role="status" className="mt-4">{visible.some(id => failed[id])
+              ? 'Some results could not load. Refresh to retry or try another title.'
+              : 'No matches here. Try a shorter title or another category.'}</p>}
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2 mb-6">
+          {order.filter(id => counts[id]).map(id => (
+            <Button key={id} asChild variant="outline" size="sm">
+              <a href={`#${id}`} onClick={() => { if (collapsedSections.has(id)) toggleSection(id); }}>
+                {categories[id]} ({counts[id]})
+              </a>
+            </Button>
+          ))}
+        </div>
       )}
+      {hasQuery && visible.map(id => <React.Fragment key={id}>{sections[id]}</React.Fragment>)}
+      {/* Did you mean (fuzzy suggestions via Smart Search) */}
+      {!modern && totalCount === 0 && smartResolved && (
+        <div className="space-y-2">
+          <div className="text-sm text-gray-600">Did you mean:</div>
+          <div className="flex flex-col gap-2">
+            {[smartResolved.primary, ...smartResolved.alternatives].slice(0,3).map((e) => {
+              const url = entityToUrl(e);
+              return (
+                <button key={e.title_id} className="text-left text-blue-600 hover:underline" onClick={() => url ? navigate(url) : undefined}>
+                  {e.display_title}{e.year_start ? ` (${e.year_start})` : ''} — {e.type}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
