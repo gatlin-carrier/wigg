@@ -10,6 +10,7 @@ import { usePodcastSearch } from "@/integrations/podcast-search/hooks";
 import { useTmdbSearch } from "@/integrations/tmdb/hooks";
 import { useOpenLibrarySearch } from "@/integrations/openlibrary/searchHooks";
 import { type MediaType } from "../wigg/MomentCapture";
+import { CoverImage } from "@/components/media/CoverImage";
 
 // Helper function to safely parse year from date strings
 function parseYear(dateStr?: string): number | undefined {
@@ -223,7 +224,7 @@ export function MediaSearch({ onMediaSelect, className = "" }: MediaSearchProps)
                     }}
                   >
                     {media.coverImage && (
-                      <img
+                      <CoverImage
                         src={media.coverImage}
                         alt={media.title}
                         className="w-12 h-16 object-cover rounded"
