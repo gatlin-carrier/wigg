@@ -159,12 +159,12 @@ export default function SearchResultsV2() {
     (isTmdbEnabled && tmdbQuery.isLoading) ||
     (isBooksEnabled && booksQuery.isLoading);
 
-  const activeQueries = [
-    ...(isGamesEnabled ? [gamesQuery] : []),
-    ...(isTmdbEnabled ? [tmdbQuery] : []),
-    ...(isBooksEnabled ? [booksQuery] : []),
-  ];
-  const failedCount = activeQueries.filter((query) => query.isError).length;
+  const unavailable = [
+    isGamesEnabled && gamesQuery.isError && 'Games',
+    isTmdbEnabled && tmdbQuery.isError && 'TV and movies',
+    isBooksEnabled && booksQuery.isError && 'Books',
+  ].filter(Boolean);
+  const failedCount = unavailable.length;
 
   const handleRetry = () => {
     if (isGamesEnabled && gamesQuery.isError) void gamesQuery.refetch();
@@ -284,6 +284,17 @@ export default function SearchResultsV2() {
             </Link>
           </div>
         </section>
+      )}
+
+      {bestMatch && failedCount > 0 && (
+        <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
+          <p role="status" className="text-sm text-foreground">
+            {unavailable.join(', ')} unavailable. Showing partial results.
+          </p>
+          <Button type="button" variant="outline" className="min-h-11 rounded-xl" onClick={handleRetry}>
+            Retry missing results
+          </Button>
+        </Card>
       )}
 
       {bestMatch && (
