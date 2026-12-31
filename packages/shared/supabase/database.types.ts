@@ -80,6 +80,13 @@ export type Database = {
             | "pct-40-60"
             | "pct-60-80"
             | "pct-80+"
+            | "ch-1"
+            | "ch-2-5"
+            | "ch-6-10"
+            | "ch-11-25"
+            | "ch-26-50"
+            | "ch-51-100"
+            | "ch-101+"
             | null
           note: string | null
           spoiler: Database["public"]["Enums"]["spoiler_level"]
@@ -121,6 +128,13 @@ export type Database = {
             | "pct-40-60"
             | "pct-60-80"
             | "pct-80+"
+            | "ch-1"
+            | "ch-2-5"
+            | "ch-6-10"
+            | "ch-11-25"
+            | "ch-26-50"
+            | "ch-51-100"
+            | "ch-101+"
             | null
           note?: string | null
           spoiler?: Database["public"]["Enums"]["spoiler_level"]
@@ -162,6 +176,13 @@ export type Database = {
             | "pct-40-60"
             | "pct-60-80"
             | "pct-80+"
+            | "ch-1"
+            | "ch-2-5"
+            | "ch-6-10"
+            | "ch-11-25"
+            | "ch-26-50"
+            | "ch-51-100"
+            | "ch-101+"
             | null
           note?: string | null
           spoiler?: Database["public"]["Enums"]["spoiler_level"]
@@ -1170,7 +1191,7 @@ export type Database = {
       }
     }
     Enums: {
-      media_type: "movie" | "tv" | "anime" | "game" | "book" | "podcast"
+      media_type: "movie" | "tv" | "anime" | "game" | "book" | "podcast" | "manga"
       pos_type: "sec" | "page" | "percent"
       spoiler_level: "0" | "1" | "2"
     }
@@ -1300,7 +1321,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      media_type: ["movie", "tv", "anime", "game", "book", "podcast"],
+      media_type: ["movie", "tv", "anime", "game", "book", "podcast", "manga"],
       pos_type: ["sec", "page", "percent"],
       spoiler_level: ["0", "1", "2"],
     },

@@ -28,3 +28,6 @@ verify_jwt = false
 
 [functions.tmdb]
 verify_jwt = false
+
+[functions.catalog]
+verify_jwt = false

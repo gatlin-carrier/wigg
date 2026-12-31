@@ -12,16 +12,16 @@ import { NotificationProvider } from "@/contexts/NotificationContext";
 import ReturnAfterSignIn from "@/components/layout/ReturnAfterSignIn";
 import Wigg2ThemeSync from "@/components/layout/Wigg2ThemeSync";
 import Index from "./pages/Index";
-import Dashboard from "./pages/Dashboard";
+import DashboardRoute from "./pages/dashboard/DashboardRoute";
 import AuthRoute from "./pages/auth/AuthRoute";
 import NotFound from "./pages/NotFound";
 import TmdbDemo from "./pages/TmdbDemo";
 import WiggDemo from "./pages/WiggDemo";
-import Feed from "./pages/Feed";
+import FeedRoute from "./pages/feed/FeedRoute";
 import SearchPage from "./pages/Search";
 import TestNavigation from "./pages/TestNavigation";
 import MediaDetailsRoute from "./pages/media/MediaDetailsRoute";
-import Profile from "./pages/Profile";
+import ProfileRoute from "./pages/profile/ProfileRoute";
 import AddWiggRoute from "./pages/add-wigg/AddWiggRoute";
 import AddWigg from "./pages/AddWigg";
 
@@ -46,17 +46,17 @@ const App = () => (
               <main id="main-content" tabIndex={-1} className="focus:outline-none">
                 <Routes>
                   <Route path="/" element={<Index />} />
-                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/dashboard" element={<DashboardRoute />} />
                   <Route path="/auth" element={<AuthRoute />} />
                   <Route path="/wigg-demo" element={<WiggDemo />} />
                   <Route path="/add-wigg" element={<AddWiggRoute />} />
                   <Route path="/add-wigg/:mode" element={<AddWigg />} />
                   <Route path="/tmdb" element={<TmdbDemo />} />
                   <Route path="/search" element={<SearchPage />} />
-                  <Route path="/feed" element={<Feed />} />
+                  <Route path="/feed" element={<FeedRoute />} />
                   <Route path="/test-nav" element={<TestNavigation />} />
                   <Route path="/media/:source/:id" element={<MediaDetailsRoute />} />
-                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/profile" element={<ProfileRoute />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </main>

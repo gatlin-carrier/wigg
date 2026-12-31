@@ -1,10 +1,12 @@
-export type SearchResultType = 'game' | 'tv' | 'movie' | 'book';
+export type SearchResultType = 'game' | 'tv' | 'movie' | 'book' | 'manga' | 'podcast';
 
 export const TYPE_LABELS: Record<SearchResultType, string> = {
   game: 'Game',
   tv: 'TV',
   movie: 'Movie',
   book: 'Book',
+  manga: 'Manga',
+  podcast: 'Podcast',
 };
 
 export interface SearchResultItem {
@@ -23,9 +25,10 @@ const STOP_WORDS = new Set(['the', 'a', 'an', 'of', 'and', 'in', 'on', 'at', 'to
 export function normalizeTitle(value: string): string {
   return value
     .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim();
 }
 
@@ -55,6 +58,12 @@ function editDistanceAtMost(a: string, b: string, maxDistance: number): number |
   return prev[cols - 1] <= maxDistance ? prev[cols - 1] : null;
 }
 
+export function isCloseGameTitle(query: string, title: string): boolean {
+  const normalized = normalizeTitle(query);
+  return normalized.length >= 6 && normalized.length <= 100 &&
+    editDistanceAtMost(normalized, normalizeTitle(title), 2) !== null;
+}
+
 export function scoreTitleMatch(query: string, title: string): number {
   const nq = normalizeTitle(query);
   const nt = normalizeTitle(title);
@@ -72,17 +81,17 @@ export function scoreTitleMatch(query: string, title: string): number {
     return Math.round(480 + coverage * 400);
   }
 
+  if (nq.length >= 5 && nq.length <= 256) {
+    const distance = editDistanceAtMost(nq, nt, 2);
+    if (distance !== null) return 480 - distance * 40;
+  }
+
   const qTokens = contentTokens(nq);
   const tTokens = new Set(contentTokens(nt));
   const overlap = qTokens.filter((token) => tTokens.has(token)).length;
   if (overlap > 0 && qTokens.length > 0) {
     const ratio = overlap / qTokens.length;
     return Math.round(ratio * 350);
-  }
-
-  if (nq.length >= 5) {
-    const distance = editDistanceAtMost(nq, nt, 2);
-    if (distance !== null) return 480 - distance * 40;
   }
 
   return 0;
@@ -96,7 +105,9 @@ export function rankSearchResults(items: SearchResultItem[], query: string): Sea
     const baseScore = scoreTitleMatch(query, item.title);
     if (baseScore <= 0) continue;
     const popularityBonus = Math.min(Math.max(item.popularity, 0), 100) * 0.15;
-    const score = baseScore + popularityBonus;
+    // Prefer games only for equally exact titles. Popularity still orders games.
+    const exactGameBonus = baseScore === 1000 && item.type === 'game' ? 16 : 0;
+    const score = baseScore + exactGameBonus + popularityBonus;
     const existing = byUrl.get(item.url);
     if (!existing || score > existing.score) {
       byUrl.set(item.url, { item, score });
