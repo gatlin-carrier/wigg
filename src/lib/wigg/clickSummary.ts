@@ -295,3 +295,11 @@ export function summarizeClicks({
 export function summarizeClickPoints(points: readonly ClickPoint[], totalCount: number): ClickSummary {
   return summarizeClicks({ points, pointCount: totalCount });
 }
+
+/** The range an older rating falls in on a scale, or undefined when it can't be placed. */
+export function clickBucketOfPoint(scaleId: ClickScaleId, point: ClickPoint): AnyClickBucketId | undefined {
+  const scale = SCALES[scaleId];
+  const value = scale.valueOf(point);
+  if (value === undefined) return undefined;
+  return (scale.buckets.find(bucket => value < bucket.below) ?? scale.buckets[scale.buckets.length - 1]).id;
+}

@@ -17,7 +17,7 @@ import AuthRoute from "./pages/auth/AuthRoute";
 import NotFound from "./pages/NotFound";
 import TmdbDemo from "./pages/TmdbDemo";
 import WiggDemo from "./pages/WiggDemo";
-import Feed from "./pages/Feed";
+import FeedRoute from "./pages/feed/FeedRoute";
 import SearchPage from "./pages/Search";
 import TestNavigation from "./pages/TestNavigation";
 import MediaDetailsRoute from "./pages/media/MediaDetailsRoute";
@@ -53,7 +53,7 @@ const App = () => (
                   <Route path="/add-wigg/:mode" element={<AddWigg />} />
                   <Route path="/tmdb" element={<TmdbDemo />} />
                   <Route path="/search" element={<SearchPage />} />
-                  <Route path="/feed" element={<Feed />} />
+                  <Route path="/feed" element={<FeedRoute />} />
                   <Route path="/test-nav" element={<TestNavigation />} />
                   <Route path="/media/:source/:id" element={<MediaDetailsRoute />} />
                   <Route path="/profile" element={<Profile />} />

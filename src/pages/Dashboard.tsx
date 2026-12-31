@@ -11,7 +11,7 @@ import { MediaTileSkeletonRow } from "@/components/media/MediaTileSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Credits } from "@/components/layout/Credits";
 import { Plus, List } from "lucide-react";
-import Feed from "./Feed";
+import FeedRoute from "./feed/FeedRoute";
 import TmdbPopular from "@/components/tmdb/TmdbPopular";
 import TmdbPopularTv from "@/components/tmdb/TmdbPopularTv";
 import TmdbAnime from "@/components/tmdb/TmdbAnime";
@@ -272,7 +272,7 @@ function DashboardTabs({
             <h2 className="text-3xl font-bold">Community Feed</h2>
             <p className="text-muted-foreground">Recent WIGG points from other users (prototype)</p>
           </div>
-          <Feed embedded />
+          <FeedRoute embedded />
         </TabsContent>
       </Tabs>
     </div>
