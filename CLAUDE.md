@@ -20,7 +20,8 @@ This is a React + TypeScript application using Vite as build tool and Supabase a
 - **Root**: Main web application (Vite + React + TypeScript)
 - **`apps/web/`**: Web-specific components (WiggMap visualization)
 - **`apps/native/`**: React Native components (WiggMap.native)
-- **`packages/shared/`**: Cross-platform shared code
+- **`packages/shared/`**: Cross-platform shared code, used by the website and the planned Expo app. It may not import from `src/` (`@/`) or use browser-only globals; `packages/shared/__tests__/boundary.test.ts` checks this.
+  - `packages/shared/supabase/`: `resolveSupabaseConfig`, `createWiggClient` (the app passes its own session storage) and the generated database types (`database.types.ts`; regenerate them there, `src/integrations/supabase/types.ts` re-exports them)
 - **`src/`**: Main application source with pages, components, hooks
 - **`supabase/`**: Database migrations and functions
 
