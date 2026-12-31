@@ -3,7 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Chip } from '@/components/wigg2/Chip';
+import { Highlight } from '@/components/wigg2/Highlight';
+import { ToggleChip } from '@/components/wigg2/ToggleChip';
 import { CoverImage } from '@/components/media/CoverImage';
 import type { MediaSearchResult } from '@/components/media/MediaSearch';
 import { usePageHeader } from '@/contexts/HeaderContext';
@@ -69,14 +73,14 @@ function ClickRanges({ summary }: { summary: ClickSummary }) {
             <span
               aria-hidden="true"
               className={`block w-full rounded-t-lg rounded-b-sm transition-[height] duration-500 ease-out ${
-                bucket.count === 0 ? 'bg-muted' : isAnswer ? 'bg-[var(--wz-pink)]' : 'bg-[var(--wz-ink)]'
+                bucket.count === 0 ? 'bg-muted' : isAnswer ? 'bg-wz-pink' : 'bg-wz-ink'
               }`}
               style={{ height: bucket.count === 0 ? '6px' : `${height}%` }}
             />
             <span
               aria-hidden="true"
               data-tick
-              className={`font-mono text-[10px] ${isAnswer ? 'font-bold text-foreground' : 'text-muted-foreground'}`}
+              className={`font-mono text-2xs ${isAnswer ? 'font-bold text-foreground' : 'text-muted-foreground'}`}
             >
               {bucket.short}
             </span>
@@ -163,7 +167,7 @@ function AnswerBody({
   return (
     <div className="mt-2">
       <p className="font-display text-4xl leading-tight sm:text-5xl">
-        <mark className="wz-highlight">{clickHeadline(summary.bucketId!)}</mark>
+        <Highlight>{clickHeadline(summary.bucketId!)}</Highlight>
       </p>
       <p className="mt-2 text-sm text-muted-foreground">{detail}</p>
       <ClickRanges summary={summary} />
@@ -271,7 +275,7 @@ export default function GameDetailsV2() {
         <CoverImage
           src={game.cover}
           alt={`${title} cover`}
-          className="h-32 w-24 shrink-0 rounded-xl border-2 border-[var(--wz-ink)] object-cover shadow-[4px_4px_0_var(--wz-ink)]"
+          className="h-32 w-24 shrink-0 rounded-xl border-2 border-wz-ink object-cover shadow-pop-ink"
           width="80"
           height="112"
           decoding="async"
@@ -283,52 +287,46 @@ export default function GameDetailsV2() {
         </div>
       </header>
 
-      <section
-        aria-labelledby="game-answer-heading"
-        className="wz-card mt-6 p-5"
-      >
-        <h2
-          id="game-answer-heading"
-          className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
-        >
-          When does it get good?
-        </h2>
-        {hasAspectData && !communityQuery.isError && (
-          <div role="group" aria-label="Show answers for" className="mt-3 inline-flex rounded-full border-2 border-[var(--wz-ink)] p-0.5">
-            {VIEWS.map(option => {
-              const selected = option.value === view;
-              return (
-                <button
+      <Card variant="pop" asChild>
+        <section aria-labelledby="game-answer-heading" className="mt-6 p-5">
+          <h2
+            id="game-answer-heading"
+            className="font-mono text-xs uppercase tracking-wider text-muted-foreground"
+          >
+            When does it get good?
+          </h2>
+          {hasAspectData && !communityQuery.isError && (
+            <div role="group" aria-label="Show answers for" className="mt-3 inline-flex rounded-full border-2 border-wz-ink p-0.5">
+              {VIEWS.map(option => (
+                <ToggleChip
                   key={option.value}
-                  type="button"
-                  aria-pressed={selected}
+                  size="sm"
+                  pressed={option.value === view}
                   onClick={() => setView(option.value)}
-                  className={`min-h-9 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    selected ? 'bg-[var(--wz-ink)] text-[var(--wz-navy)]' : 'text-muted-foreground hover:text-foreground'
-                  }`}
                 >
                   {option.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        <AnswerBody
-          summary={summary}
-          isLoading={communityQuery.isLoading}
-          isError={communityQuery.isError}
-          onRetry={() => void communityQuery.refetch()}
-        />
-        <Button
-          type="button"
-          size="lg"
-          disabled={!addWiggMedia}
-          onClick={() => navigate('/add-wigg', { state: { media: addWiggMedia } })}
-          className="wz-cta mt-6 min-h-14 w-full text-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        >
-          When did it click for you?
-        </Button>
-      </section>
+                </ToggleChip>
+              ))}
+            </div>
+          )}
+          <AnswerBody
+            summary={summary}
+            isLoading={communityQuery.isLoading}
+            isError={communityQuery.isError}
+            onRetry={() => void communityQuery.refetch()}
+          />
+          <Button
+            type="button"
+            variant="cta"
+            size="xl"
+            disabled={!addWiggMedia}
+            onClick={() => navigate('/add-wigg', { state: { media: addWiggMedia } })}
+            className="mt-6 w-full"
+          >
+            When did it click for you?
+          </Button>
+        </section>
+      </Card>
 
       <section aria-labelledby="game-about-heading" className="mt-8">
         <h2 id="game-about-heading" className="text-base font-medium text-foreground">
@@ -340,9 +338,9 @@ export default function GameDetailsV2() {
         {(game.genres?.length ?? 0) > 0 && (
           <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-2">
             {game.genres!.map(genre => (
-              <li key={genre} className="rounded-full border-[1.5px] border-[var(--wz-ink)] px-3 py-1 font-mono text-xs text-foreground">
-                {genre}
-              </li>
+              <Chip asChild key={genre}>
+                <li>{genre}</li>
+              </Chip>
             ))}
           </ul>
         )}

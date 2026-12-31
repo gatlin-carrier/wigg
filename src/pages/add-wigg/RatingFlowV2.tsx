@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
@@ -11,6 +11,9 @@ import { wiggPersistenceService } from '@/lib/api/services/wiggPersistence';
 import { buildSignInPath } from '@/lib/authReturn';
 import { CLICK_BUCKETS, type ClickAspect, type ClickBucketId, type ClickOutcome } from '@/lib/wigg/clickSummary';
 import { cn } from '@/lib/utils';
+import { ClickSlider } from '@/components/wigg2/ClickSlider';
+import { SegmentedControl } from '@/components/wigg2/SegmentedControl';
+import { ToggleChip } from '@/components/wigg2/ToggleChip';
 
 /** What the player picked, kept through sign-in. */
 export interface ClickDraft {
@@ -51,70 +54,6 @@ function outcomeOf(answer: NonNullable<ClickDraft['answer']>): ClickOutcome {
   return answer === 'never' || answer === 'still_playing' ? answer : 'clicked';
 }
 
-/** A radio group of buttons: arrow keys move between them, as with native radios. */
-function RadioPills<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  className,
-  pillClassName,
-}: {
-  label: string;
-  options: Array<{ value: T; label: string }>;
-  value: T | undefined;
-  onChange: (value: T) => void;
-  className?: string;
-  pillClassName?: string;
-}) {
-  const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const selectedIndex = options.findIndex(option => option.value === value);
-  const focusIndex = selectedIndex === -1 ? 0 : selectedIndex;
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step =
-      event.key === 'ArrowRight' || event.key === 'ArrowDown'
-        ? 1
-        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-          ? -1
-          : 0;
-    if (!step) return;
-    event.preventDefault();
-    const next = (index + step + options.length) % options.length;
-    onChange(options[next].value);
-    refs.current[next]?.focus();
-  };
-
-  return (
-    <div role="radiogroup" aria-label={label} className={className}>
-      {options.map((option, index) => {
-        const checked = option.value === value;
-        return (
-          <button
-            key={option.value}
-            ref={element => {
-              refs.current[index] = element;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            tabIndex={index === focusIndex ? 0 : -1}
-            onClick={() => onChange(option.value)}
-            onKeyDown={event => handleKeyDown(event, index)}
-            className={cn(
-              'min-h-11 rounded-full px-3 text-[15px] font-bold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-              checked ? 'bg-[var(--wz-ink)] text-[var(--wz-navy)]' : 'bg-transparent text-foreground hover:bg-muted',
-              pillClassName,
-            )}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function RatingFlowV2({ media, draft }: { media: MediaSearchResult; draft?: ClickDraft }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -138,9 +77,7 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
   const pickStop = (index: number) => pickAnswer(CLICK_BUCKETS[index]?.id);
 
   const stop = stopOf(answer);
-  const sliderStop = stop ?? lastStopRef.current;
   if (stop !== undefined) lastStopRef.current = stop;
-  const fill = stop === undefined ? 0 : (stop / (CLICK_BUCKETS.length - 1)) * 100;
   const readout =
     stop !== undefined
       ? { text: CLICK_BUCKETS[stop].label, valueText: CLICK_BUCKETS[stop].label, picked: true }
@@ -194,7 +131,7 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
       <div className="container mx-auto flex max-w-lg flex-col items-center px-4 py-12 text-center font-sans">
         <span
           aria-hidden="true"
-          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[var(--wz-ink)] bg-[var(--wz-yellow)] text-[var(--wz-navy)] shadow-[3px_3px_0_var(--wz-pink)] animate-in zoom-in-50 duration-300"
+          className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-wz-ink bg-wz-yellow text-wz-navy shadow-pop-sm animate-in zoom-in-50 duration-300"
         >
           <Check className="h-7 w-7" strokeWidth={3} />
         </span>
@@ -205,9 +142,10 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
         {gameId && (
           <Button
             type="button"
-            size="lg"
+            variant="cta"
+            size="xl"
             onClick={() => navigate(`/media/game/${gameId}`)}
-            className="wz-cta mt-6 min-h-14 w-full text-lg"
+            className="mt-6 w-full"
           >
             Back to {media.title}
           </Button>
@@ -233,12 +171,12 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
 
       <section className="mt-6">
         <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">What are you rating?</h2>
-        <RadioPills
+        <SegmentedControl
           label="What are you rating?"
           options={ASPECTS}
           value={aspect}
           onChange={setAspect}
-          className="mt-2 grid grid-cols-3 gap-1 rounded-full border-2 border-[var(--wz-ink)] p-1"
+          className="mt-2"
         />
       </section>
 
@@ -255,52 +193,25 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
         >
           {readout.text}
         </p>
-        <div className="relative mt-5 h-12">
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-[17px] h-3.5 rounded-full border-2 border-[var(--wz-ink)]"
-            style={{
-              background: `linear-gradient(90deg, var(--wz-pink) 0%, var(--wz-pink) ${fill}%, transparent ${fill}%)`,
-            }}
-          />
-          <input
-            type="range"
-            min={0}
-            max={CLICK_BUCKETS.length - 1}
-            step={1}
-            value={sliderStop}
-            aria-label="When it clicked"
-            aria-valuetext={readout.valueText}
-            data-picked={stop !== undefined}
-            onChange={event => pickStop(Number(event.target.value))}
-            onClick={event => pickStop(Number(event.currentTarget.value))}
-            className="wz-range relative"
-          />
-        </div>
-        <div aria-hidden="true" className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground">
-          {CLICK_BUCKETS.map(bucket => (
-            <span key={bucket.id}>{bucket.short}</span>
-          ))}
-        </div>
+        <ClickSlider
+          stop={stop}
+          restingStop={lastStopRef.current}
+          valueText={readout.valueText}
+          onPick={pickStop}
+          className="mt-5"
+        />
 
         <div className="mt-6 grid grid-cols-2 gap-2">
           {OTHER_ANSWERS.map(option => {
             const pressed = answer === option.value;
             return (
-              <button
+              <ToggleChip
                 key={option.value}
-                type="button"
-                aria-pressed={pressed}
+                pressed={pressed}
                 onClick={() => pickAnswer(pressed ? undefined : option.value)}
-                className={cn(
-                  'min-h-11 rounded-full border-2 px-3 font-mono text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                  pressed
-                    ? 'border-[var(--wz-ink)] bg-[var(--wz-yellow)] text-[var(--wz-navy)]'
-                    : 'border-[var(--wz-ink)] bg-transparent text-foreground hover:bg-muted',
-                )}
               >
                 {option.label}
-              </button>
+              </ToggleChip>
             );
           })}
         </div>
@@ -318,7 +229,7 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
               maxLength={280}
               rows={2}
               onChange={event => setNote(event.target.value)}
-              className="mt-2 w-full resize-none rounded-xl border-2 border-[var(--wz-ink)] bg-card px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-2 w-full resize-none rounded-xl border-2 border-wz-ink bg-card px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
@@ -326,7 +237,7 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
               type="checkbox"
               checked={spoiler}
               onChange={event => setSpoiler(event.target.checked)}
-              className="h-5 w-5 accent-[var(--wz-pink)]"
+              className="h-5 w-5 accent-wz-pink"
             />
             Contains spoilers
           </label>
@@ -345,10 +256,11 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
         )}
         <Button
           type="button"
-          size="lg"
+          variant="cta"
+          size="xl"
           disabled={!answer || status === 'saving'}
           onClick={() => void handleSave()}
-          className="wz-cta min-h-14 w-full text-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="w-full"
         >
           {status === 'saving' ? 'Saving…' : 'Save'}
         </Button>

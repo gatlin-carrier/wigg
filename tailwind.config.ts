@@ -24,6 +24,14 @@ export default {
 				mono: ['var(--font-mono, "Geist Mono")', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 			},
 			colors: {
+				// WIGG 2.0 (Memphis × Zine). Set under .wigg2 in src/index.css.
+				wz: {
+					ink: 'rgb(var(--wz-ink) / <alpha-value>)',
+					navy: 'rgb(var(--wz-navy) / <alpha-value>)',
+					field: 'rgb(var(--wz-field) / <alpha-value>)',
+					pink: 'rgb(var(--wz-pink) / <alpha-value>)',
+					yellow: 'rgb(var(--wz-yellow) / <alpha-value>)',
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
@@ -77,7 +85,16 @@ export default {
 			boxShadow: {
 				'soft': 'var(--shadow-soft)',
 				'medium': 'var(--shadow-medium)',
-				'strong': 'var(--shadow-strong)'
+				'strong': 'var(--shadow-strong)',
+				// 2.0: a small, sharp offset shadow instead of a blur
+				'pop': '4px 4px 0 rgb(var(--wz-pink))',
+				'pop-hover': '5px 5px 0 rgb(var(--wz-pink))',
+				'pop-pressed': '1px 1px 0 rgb(var(--wz-pink))',
+				'pop-sm': '3px 3px 0 rgb(var(--wz-pink))',
+				'pop-ink': '4px 4px 0 rgb(var(--wz-ink))'
+			},
+			fontSize: {
+				'2xs': ['0.625rem', { lineHeight: '0.875rem' }]
 			},
 			transitionTimingFunction: {
 				'smooth': 'var(--transition-smooth)',

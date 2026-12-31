@@ -1,20 +1,33 @@
 import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "rounded-lg border bg-card text-card-foreground shadow-sm",
-      className
-    )}
-    {...props}
-  />
-))
+const cardVariants = cva("bg-card text-card-foreground", {
+  variants: {
+    variant: {
+      default: "rounded-lg border shadow-sm",
+      // WIGG 2.0: thin ink border and a small offset shadow
+      pop: "rounded-2xl border-2 border-wz-ink shadow-pop",
+    },
+  },
+  defaultVariants: { variant: "default" },
+})
+
+export interface CardProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof cardVariants> {
+  /** Render as the single child element, such as a <section>, keeping the card's look. */
+  asChild?: boolean
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "div"
+    return <Comp ref={ref} className={cn(cardVariants({ variant }), className)} {...props} />
+  }
+)
 Card.displayName = "Card"
 
 const CardHeader = React.forwardRef<

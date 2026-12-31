@@ -8,6 +8,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { useHeader } from '@/contexts/HeaderContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useWigg2Enabled } from '@/hooks/useWigg2Enabled';
+import { Wordmark } from '@/components/wigg2/Wordmark';
 
 export default function GlobalHeader() {
   const navigate = useNavigate();
@@ -102,13 +103,11 @@ export default function GlobalHeader() {
                 <Link
                   to="/"
                   aria-label="WIGG home"
-                  className={`shrink-0 rounded-md px-1 py-2 font-mono text-sm font-medium tracking-[0.3em] transition-opacity duration-300 ease-out hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`shrink-0 rounded-md px-1 py-2 transition-opacity duration-300 ease-out hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     isMobileSearchExpanded ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  <span aria-hidden="true" className="text-foreground">
-                    WIGG<span className="text-[var(--wz-pink)]">.</span>
-                  </span>
+                  <Wordmark aria-hidden />
                 </Link>
               )}
               {showHomeButton && !isWigg2 && (
