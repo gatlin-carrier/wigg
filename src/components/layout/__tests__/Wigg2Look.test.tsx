@@ -48,7 +48,7 @@ describe('one WIGG 2.0 look across pages', () => {
   });
 
   it('leaves the theme alone when 2.0 is off', () => {
-    renderShell('/search?q=elden');
+    renderShell('/search?q=elden&ff=-wigg-2-0');
 
     expect(document.documentElement).not.toHaveClass('wigg2');
   });
@@ -73,7 +73,7 @@ describe('one WIGG 2.0 look across pages', () => {
   });
 
   it('keeps the current header when 2.0 is off', () => {
-    renderShell('/search?q=elden');
+    renderShell('/search?q=elden&ff=-wigg-2-0');
 
     expect(screen.getByRole('button', { name: 'Go to dashboard' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'WIGG home' })).not.toBeInTheDocument();

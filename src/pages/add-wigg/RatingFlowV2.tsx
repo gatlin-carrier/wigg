@@ -50,6 +50,8 @@ const SCALE_WORDS: Record<ClickScaleId, { still: string; stillShort: string; aud
   movie: { still: "I'm still watching", stillShort: 'Still watching', audience: 'viewer' },
   tv: { still: "I'm still watching", stillShort: 'Still watching', audience: 'viewer' },
   book: { still: "I'm still reading", stillShort: 'Still reading', audience: 'reader' },
+  podcast: { still: "I'm still listening", stillShort: 'Still listening', audience: 'listener' },
+  manga: { still: "I'm still reading", stillShort: 'Still reading', audience: 'reader' },
 };
 
 /** The title's 2.0 page, from the catalog id the page sent ("game:239060" → /media/game/239060). */
@@ -58,7 +60,7 @@ function titlePagePath(mediaId: string): string | undefined {
   if (at <= 0) return undefined;
   const source = mediaId.slice(0, at);
   const id = mediaId.slice(at + 1);
-  const known = ['game', 'tmdb', 'tmdb-movie', 'tmdb-tv', 'openlibrary'];
+  const known = ['game', 'tmdb', 'tmdb-movie', 'tmdb-tv', 'openlibrary', 'podcast', 'mangadex'];
   return id && known.includes(source) ? `/media/${source}/${encodeURIComponent(id)}` : undefined;
 }
 

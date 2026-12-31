@@ -4,6 +4,7 @@ import {
   MIN_RATINGS_FOR_ANSWER,
   clickHeadline,
   clickScale,
+  clickScaleFor,
   isAnyClickBucketId,
   summarizeClickPoints,
   summarizeClicks,
@@ -215,5 +216,41 @@ describe('click scales for movies, TV and books', () => {
     expect(clickScale('game').buckets.map(bucket => bucket.id)).toEqual(CLICK_BUCKETS.map(bucket => bucket.id));
     expect(isAnyClickBucketId('ep-21+')).toBe(true);
     expect(isAnyClickBucketId('nope')).toBe(false);
+  });
+});
+
+describe('click scales for manga and podcasts', () => {
+  it('reads a manga by chapter, with 2.0 answers on chapter ranges', () => {
+    const summary = summarizeClicks({
+      scale: 'manga',
+      reports: [
+        { aspect: 'both', outcome: 'clicked', click_range: 'ch-6-10' },
+        { aspect: 'both', outcome: 'clicked', click_range: 'ch-6-10' },
+        { aspect: 'both', outcome: 'clicked', click_range: 'ch-26-50' },
+        { aspect: 'both', outcome: 'clicked', click_range: 'ep-3-4' },
+      ],
+    });
+    expect(summary.status).toBe('answer');
+    expect(summary.timedCount).toBe(3);
+    expect(summary.bucketId).toBe('ch-6-10');
+    expect(clickHeadline(summary.bucketId!, 'manga')).toBe('By chapters 6–10');
+    expect(summary.buckets.map(bucket => bucket.short)).toEqual([
+      'ch 1', '2–5', '6–10', '11–25', '26–50', '51–100', '101+',
+    ]);
+  });
+
+  it('places older manga ratings by the chapter they were logged on', () => {
+    const chapter = (unit: number) => ({ pos_kind: 'percent' as const, pos_value: 50, unit_kind: 'chapter', unit_number: unit });
+    const summary = summarizeClicks({ scale: 'manga', points: [chapter(1), chapter(12), chapter(15)], pointCount: 3 });
+    expect(summary.bucketId).toBe('ch-11-25');
+    expect(summary.halfwayText).toBe('chapter 12');
+  });
+
+  it('reads a podcast by episode, on the same ranges as TV', () => {
+    expect(clickScale('podcast').buckets.map(bucket => bucket.id)).toEqual(clickScale('tv').buckets.map(bucket => bucket.id));
+    expect(clickScaleFor('podcast')).toBe('podcast');
+    expect(clickScaleFor('manga')).toBe('manga');
+    expect(clickScaleFor('webtoon')).toBeUndefined();
+    expect(isAnyClickBucketId('ch-101+')).toBe(true);
   });
 });

@@ -6,6 +6,8 @@ export const CLICK_AUDIENCE: Record<ClickScaleId, { noun: string; still: string 
   movie: { noun: 'viewer', still: 'still watching' },
   tv: { noun: 'viewer', still: 'still watching' },
   book: { noun: 'reader', still: 'still reading' },
+  podcast: { noun: 'listener', still: 'still listening' },
+  manga: { noun: 'reader', still: 'still reading' },
 };
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;

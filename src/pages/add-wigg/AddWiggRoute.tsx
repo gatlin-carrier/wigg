@@ -5,8 +5,8 @@ import AddWigg from '../AddWigg';
 import RatingFlowV2, { type RatingFlowState } from './RatingFlowV2';
 
 /**
- * Games, movies, TV and books get the quick 2.0 flow behind wigg-2-0; "Advanced options"
- * and other media (anime, manga, podcasts) keep the current page.
+ * Games, movies, TV, books, manga and podcasts get the quick 2.0 flow behind wigg-2-0;
+ * "Advanced options" and other media (like webtoons) keep the current page.
  */
 export default function AddWiggRoute() {
   const [searchParams] = useSearchParams();
