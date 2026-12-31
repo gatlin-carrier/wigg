@@ -4,11 +4,13 @@ interface FeatureFlagConfig {
 }
 
 /**
- * Flags that stay on once a link turns them on, so a tester who opens
- * `?ff=wigg-2-0` keeps the 2.0 screens on every page they reach from there.
- * `?ff=-wigg-2-0` turns one off again.
+ * Flags a link can turn on or off for good in this browser: `?ff=wigg-2-0` keeps the
+ * 2.0 screens on every page from there, and `?ff=-wigg-2-0` keeps the old screens.
  */
 const STICKY_FLAGS = new Set(['wigg-2-0']);
+
+/** Flags that are on for everyone unless a link turned them off. WIGG 2.0 is the site now. */
+const ON_BY_DEFAULT = new Set(['wigg-2-0']);
 const STICKY_STORAGE_KEY = 'wigg:feature-flags:v1';
 
 function readStickyFlags(): Set<string> {
@@ -58,22 +60,27 @@ export function isFeatureFlagEnabled(flag: string, config: FeatureFlagConfig = {
   const turnedOn = !turnedOff && entries.includes(flag);
   const isSticky = STICKY_FLAGS.has(flag) && typeof window !== 'undefined';
 
+  const optOut = `-${flag}`;
   if (isSticky && (turnedOn || turnedOff)) {
     const stored = readStickyFlags();
-    if (turnedOn && !stored.has(flag)) {
-      stored.add(flag);
-      writeStickyFlags(stored);
-    } else if (turnedOff && stored.has(flag)) {
-      stored.delete(flag);
+    const keep = turnedOn ? flag : optOut;
+    const drop = turnedOn ? optOut : flag;
+    if (!stored.has(keep) || stored.has(drop)) {
+      stored.add(keep);
+      stored.delete(drop);
       writeStickyFlags(stored);
     }
   }
 
   if (turnedOff) return false;
   if (turnedOn) return true;
-  if (isSticky && readStickyFlags().has(flag)) return true;
+  if (isSticky) {
+    const stored = readStickyFlags();
+    if (stored.has(optOut)) return false;
+    if (stored.has(flag)) return true;
+  }
 
-  return defaultValue;
+  return ON_BY_DEFAULT.has(flag) || defaultValue;
 }
 
 export const useFeatureFlag = (flag: string, config: FeatureFlagConfig = {}): boolean =>

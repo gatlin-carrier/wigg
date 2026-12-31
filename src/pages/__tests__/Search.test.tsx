@@ -15,7 +15,7 @@ vi.mock('@/contexts/HeaderContext', () => ({ usePageHeader: () => undefined }));
 const searchFor = (query: string) => {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={[`/search?q=${query}`]}>
+      <MemoryRouter initialEntries={[`/search?q=${query}&ff=-wigg-2-0`]}>
         <Routes>
           <Route path="/search" element={<Search />} />
           <Route path="/media/tmdb/603" element={<p>Film page</p>} />
