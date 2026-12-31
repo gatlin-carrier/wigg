@@ -11,6 +11,8 @@ export const WIGG2_FILES = [
   "src/pages/media/ClickAnswer.tsx",
   "src/pages/add-wigg/RatingFlowV2.tsx",
   "src/pages/feed/FeedV2.tsx",
+  "src/pages/feed/AnswerCard.tsx",
+  "src/pages/profile/ProfileV2.tsx",
 ];
 
 const PALETTE =
