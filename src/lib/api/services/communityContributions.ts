@@ -67,7 +67,9 @@ function matchesMediaIdentity(
 
 export async function fetchCommunityContributions(
   identity: CommunityContributionIdentity,
+  options: { limit?: number } = {},
 ): Promise<CommunityContributionsResult> {
+  const { limit = 50 } = options;
   const { data: mediaRows, error: mediaError } = await supabase
     .from('media')
     .select('id,external_ids')
@@ -86,7 +88,7 @@ export async function fetchCommunityContributions(
     .select('id,pos_kind,pos_value', { count: 'exact' })
     .in('media_id', mediaIds)
     .order('pos_value', { ascending: true })
-    .limit(50);
+    .limit(limit);
 
   if (error) throw error;
 
