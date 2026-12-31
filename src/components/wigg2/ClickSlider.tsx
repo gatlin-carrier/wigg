@@ -1,4 +1,4 @@
-import { CLICK_BUCKETS } from '@/lib/wigg/clickSummary';
+import { CLICK_BUCKETS } from '@shared/wigg/clickSummary';
 import { cn } from '@/lib/utils';
 
 /**

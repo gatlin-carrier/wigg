@@ -11,6 +11,8 @@ import { colors, space } from '@/theme';
 
 interface Props {
   search: SearchTitles;
+  /** Opens a result's title page. */
+  onOpen?: (item: SearchResultItem) => void;
   initialQuery?: string;
   initialFilter?: TitleFilter;
 }
@@ -18,12 +20,22 @@ interface Props {
 const describeItem = (item: SearchResultItem) =>
   [item.title, TYPE_LABELS[item.type], item.year].filter(Boolean).join(', ');
 
-function ResultRow({ item, featured = false }: { item: SearchResultItem; featured?: boolean }) {
+function ResultRow({
+  item,
+  featured = false,
+  onOpen,
+}: {
+  item: SearchResultItem;
+  featured?: boolean;
+  onOpen?: (item: SearchResultItem) => void;
+}) {
   return (
-    <View
-      accessible
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={featured ? `Best match: ${describeItem(item)}` : describeItem(item)}
-      style={[styles.row, featured && styles.featured]}
+      disabled={!onOpen}
+      onPress={() => onOpen?.(item)}
+      style={({ pressed }) => [styles.row, featured && styles.featured, pressed && styles.pressed]}
     >
       {item.imageUrl ? (
         <Image source={{ uri: item.imageUrl }} style={featured ? styles.coverLarge : styles.cover} />
@@ -38,11 +50,11 @@ function ResultRow({ item, featured = false }: { item: SearchResultItem; feature
           {[TYPE_LABELS[item.type], item.year, item.providerLabel].filter(Boolean).join(' · ')}
         </Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
-export function SearchScreen({ search, initialQuery = '', initialFilter = 'all' }: Props) {
+export function SearchScreen({ search, onOpen, initialQuery = '', initialFilter = 'all' }: Props) {
   const [input, setInput] = useState(initialQuery);
   const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState<TitleFilter>(initialFilter);
@@ -65,7 +77,7 @@ export function SearchScreen({ search, initialQuery = '', initialFilter = 'all' 
         keyExtractor={(item) => item.url}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
-        renderItem={({ item }) => <ResultRow item={item} />}
+        renderItem={({ item }) => <ResultRow item={item} onOpen={onOpen} />}
         ItemSeparatorComponent={() => <View style={{ height: space.sm }} />}
         ListHeaderComponent={
           <View style={styles.header}>
@@ -110,7 +122,7 @@ export function SearchScreen({ search, initialQuery = '', initialFilter = 'all' 
             {best && (
               <View style={styles.section}>
                 <Text style={styles.sectionLabel}>BEST MATCH</Text>
-                <ResultRow item={best} featured />
+                <ResultRow item={best} featured onOpen={onOpen} />
               </View>
             )}
             {others.length > 0 && <Text style={styles.moreLabel}>More results</Text>}
@@ -146,6 +158,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(247, 242, 232, 0.15)',
     backgroundColor: colors.field,
   },
+  pressed: { opacity: 0.85 },
   featured: { borderColor: colors.ink, borderRightWidth: 4, borderBottomWidth: 4, borderRightColor: colors.pink, borderBottomColor: colors.pink, padding: space.md },
   cover: { width: 48, height: 64, borderRadius: 4 },
   coverLarge: { width: 80, height: 112, borderRadius: 8 },

@@ -12,8 +12,8 @@ import { getMovieDetails, getTvDetails, getImageUrl } from '@/integrations/tmdb/
 import { fetchAnimeDetails, fetchMangaDetails } from '@/integrations/anilist/client';
 import { fetchWorkDetails } from '@/integrations/openlibrary/client';
 import { useTmdbMovieGenres } from '@/integrations/tmdb/hooks';
-import { normalizeRatingTo10, formatRating10 } from '@/lib/ratings';
-import { formatRuntime, formatT2G } from '@/lib/wigg/format';
+import { normalizeRatingTo10, formatRating10 } from '@shared/ratings/ratings';
+import { formatRuntime, formatT2G } from '@shared/wigg/format';
 import { classifyPeakFromSegments, resampleSegments } from '@/lib/wigg/analysis';
 import { supabase } from '@/integrations/supabase/client';
 import { usePageHeader } from '@/contexts/HeaderContext';

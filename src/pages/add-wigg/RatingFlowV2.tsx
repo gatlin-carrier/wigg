@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { saveClickReport } from '@/lib/api/services/clickReports';
 import { wiggPersistenceService } from '@/lib/api/services/wiggPersistence';
 import { buildSignInPath } from '@/lib/authReturn';
-import { CLICK_BUCKETS, type ClickAspect, type ClickBucketId, type ClickOutcome } from '@/lib/wigg/clickSummary';
+import { CLICK_BUCKETS, type ClickAspect, type ClickBucketId, type ClickOutcome } from '@shared/wigg/clickSummary';
 import { cn } from '@/lib/utils';
 import { ClickSlider } from '@/components/wigg2/ClickSlider';
 import { SegmentedControl } from '@/components/wigg2/SegmentedControl';

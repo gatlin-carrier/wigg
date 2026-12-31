@@ -12,8 +12,8 @@ import type { MediaSearchResult } from '@/components/media/MediaSearch';
 import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchCommunityContributions } from '@/lib/api/services/communityContributions';
-import { formatRating10, normalizeRatingTo10 } from '@/lib/ratings';
-import { summarizeClicks, type ClickView } from '@/lib/wigg/clickSummary';
+import { formatRating10, normalizeRatingTo10 } from '@shared/ratings/ratings';
+import { summarizeClicks, type ClickView } from '@shared/wigg/clickSummary';
 import { ClickAnswer } from './ClickAnswer';
 
 /** What fetch-game-details returns for one IGDB game. */

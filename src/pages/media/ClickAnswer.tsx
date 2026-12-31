@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Highlight } from '@/components/wigg2/Highlight';
-import { clickHeadline, type ClickScaleId, type ClickSummary } from '@/lib/wigg/clickSummary';
+import { clickHeadline, type ClickScaleId, type ClickSummary } from '@shared/wigg/clickSummary';
 
 /** Who rates on each scale, for the words around the answer. */
 const AUDIENCE: Record<ClickScaleId, { noun: string; still: string }> = {

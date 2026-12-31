@@ -15,7 +15,7 @@ import { useWiggLikesDataLayer } from '@/hooks/social/useWiggLikesDataLayer';
 import { useWiggComments } from '@/hooks/social/useWiggComments';
 import { useWiggCommentsDataLayer } from '@/hooks/social/useWiggCommentsDataLayer';
 import { useFeatureFlag } from '@/lib/featureFlags';
-import { formatDuration, formatRuntime, isGeneratedNote, ratingWordFromTags, withoutRatingTags } from '@/lib/wigg/format';
+import { formatDuration, formatRuntime, isGeneratedNote, ratingWordFromTags, withoutRatingTags } from '@shared/wigg/format';
 
 interface WiggPoint {
   id: string;
