@@ -10,14 +10,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { searchMulti } from '@/integrations/tmdb/client';
 import { searchBooks } from '@/integrations/openlibrary/client';
 import { searchManga, searchPodcastShows } from '@/integrations/catalog/client';
-import { isCloseGameTitle, normalizeTitle, rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@/lib/search/rankSearchResults';
-import {
-  mapBookResults,
-  mapGameResults,
-  mapMangaResults,
-  mapPodcastResults,
-  mapTmdbResults,
-} from '@/lib/search/mapProviderResults';
+import { isCloseGameTitle, normalizeTitle, rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@shared/search/rankSearchResults';
+import { mapBookResults, mapGameResults, mapTmdbResults } from '@shared/search/mapProviderResults';
+import { mapMangaResults, mapPodcastResults } from '@/lib/search/mapCatalogResults';
 
 type FilterType = 'all' | 'games' | 'tv' | 'movies' | 'books' | 'manga' | 'podcasts';
 

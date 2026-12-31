@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthProvider';
 import { colors, space } from '@/theme';
@@ -16,6 +16,17 @@ export default function ProfileTab() {
         <Pressable accessibilityRole="button" onPress={signOut} style={styles.button}>
           <Text style={styles.buttonText}>Sign out</Text>
         </Pressable>
+
+        <View style={styles.credits}>
+          <Text accessibilityRole="header" style={styles.creditsTitle}>
+            Credits
+          </Text>
+          <Text style={styles.creditsText}>This product uses the TMDB API but is not endorsed or certified by TMDB.</Text>
+          <Text accessibilityRole="link" onPress={() => Linking.openURL('https://www.themoviedb.org')} style={styles.link}>
+            themoviedb.org
+          </Text>
+          <Text style={styles.creditsText}>Game data from IGDB. Book data from Open Library.</Text>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -34,4 +45,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: { color: colors.ink, fontSize: 16, fontWeight: '600' },
+  credits: { marginTop: space.lg, gap: space.sm },
+  creditsTitle: { color: colors.ink, fontSize: 16, fontWeight: '600' },
+  creditsText: { color: colors.ink, opacity: 0.75, fontSize: 14, lineHeight: 20 },
+  link: { color: colors.yellow, fontSize: 14, textDecorationLine: 'underline' },
 });

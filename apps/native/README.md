@@ -28,6 +28,11 @@ CI runs all three in the "Phone app types, tests and bundle" job.
 - Anything in `packages/shared` must work on both platforms; its boundary test fails
   on imports from `src/` or browser-only globals.
 
-Still to come: Google, GitHub and Sign in with Apple, the real Home, Search and title
-screens, WIGG rating, account deletion and the Credits screen. The app ID (bundle
-identifier) isn't set yet, because it can't be changed after the first store upload.
+Built so far: email sign-in, the 2.0 Home (question, search box, category shortcuts),
+Search (games, TV, movies and books, ranked together by the same shared code as
+wigg.app's 2.0 search) and Profile with sign-out and credits.
+
+Still to come: title screens (search results don't open yet), Google, GitHub and
+Sign in with Apple, WIGG rating, account deletion and the TMDB logo on the credits.
+The app ID (bundle identifier) isn't set yet, because it can't be changed after the
+first store upload.
