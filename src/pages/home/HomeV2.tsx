@@ -109,8 +109,10 @@ export default function HomeV2() {
             id="hero-heading"
             className="font-display text-[2.85rem] font-normal leading-[1.03] tracking-[-0.02em] text-foreground sm:text-6xl md:text-7xl"
           >
-            <span className="block sm:inline">When does it</span>{" "}
-            <Highlight className="whitespace-nowrap">get good?</Highlight>
+            <span className="block sm:inline-block">When does it</span>{" "}
+            <Highlight className="mt-1 inline-block whitespace-nowrap pb-[0.18em]">
+              get good?
+            </Highlight>
           </h1>
           <p className="mx-auto mt-2.5 max-w-md text-sm text-muted-foreground sm:text-base">
             Find out when a game, show, movie, or book starts to click.

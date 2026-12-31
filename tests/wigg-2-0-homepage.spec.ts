@@ -102,6 +102,22 @@ function contrastRatio(a: [number, number, number], b: [number, number, number])
   return (hi + 0.05) / (lo + 0.05);
 }
 
+for (const width of [640, 1024]) {
+  test(`wrapped title stays clear of the highlight at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await mockExternalBoundaries(page);
+    await page.goto('/');
+    const heading = page.getByRole('heading', { level: 1, name: 'When does it get good?' });
+    await expect(heading).toBeVisible();
+    await page.evaluate(async () => { await document.fonts.ready; });
+    const first = await heading.getByText('When does it', { exact: true }).boundingBox();
+    const mark = await heading.getByText('get good?', { exact: true }).boundingBox();
+    if (mark!.x < first!.x + first!.width) {
+      expect(mark!.y).toBeGreaterThanOrEqual(first!.y + first!.height + 3);
+    }
+  });
+}
+
 for (const width of [320, 390]) {
   test.describe(`WIGG 2.0 homepage at ${width}px`, () => {
     test.use({ viewport: { width, height: 700 }, hasTouch: true, isMobile: true });
@@ -120,6 +136,10 @@ for (const width of [320, 390]) {
       );
 
       await expect(heading).toBeVisible();
+      await page.evaluate(async () => { await document.fonts.ready; });
+      const firstLine = await heading.getByText('When does it', { exact: true }).boundingBox();
+      const highlight = await heading.getByText('get good?', { exact: true }).boundingBox();
+      expect(highlight!.y).toBeGreaterThanOrEqual(firstLine!.y + firstLine!.height + 3);
       await expect(searchInput).toBeVisible();
       await expect(page.getByRole('dialog')).toHaveCount(0);
 
