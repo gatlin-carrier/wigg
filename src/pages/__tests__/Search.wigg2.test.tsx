@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -593,5 +593,33 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(probeUrl.pathname).toBe('/search');
     expect(probeUrl.searchParams.get('q')).toBe('Elden Ring');
     expect(probeUrl.searchParams.get('ff')).toBe('wigg-2-0');
+  });
+
+  it('shows the 2.0 results on a later URL with no ff once 2.0 was turned on', async () => {
+    mockProviders();
+    renderSearch('/search?q=Elden%20Ring&ff=wigg-2-0');
+    await screen.findByRole('heading', { level: 1, name: 'Results for "Elden Ring"' });
+    cleanup();
+
+    renderSearch('/search?q=Silksong');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Results for "Silksong"' }),
+    ).toBeInTheDocument();
+  });
+
+  it('goes back to the old search after ff=-wigg-2-0', async () => {
+    mockProviders();
+    renderSearch('/search?q=Elden%20Ring&ff=wigg-2-0');
+    await screen.findByRole('heading', { level: 1, name: 'Results for "Elden Ring"' });
+    cleanup();
+
+    renderSearch('/search?q=Elden%20Ring&ff=-wigg-2-0');
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('heading', { level: 1, name: 'Results for "Elden Ring"' }),
+      ).not.toBeInTheDocument(),
+    );
   });
 });
