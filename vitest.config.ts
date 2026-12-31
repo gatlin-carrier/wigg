@@ -22,6 +22,8 @@ export default defineConfig({
       'src/**/__tests__/**/*.test.ts',
       'src/**/__tests__/**/*.test.tsx',
     ],
+    // The Expo app runs its own tests with Jest (apps/native/jest.config.js).
+    exclude: ['**/node_modules/**', 'apps/native/**'],
     reporters: [
       'default',
       new VitestReporter(path.resolve(__dirname, '.')),

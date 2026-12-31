@@ -16,7 +16,6 @@ export function WiggMapNative({
   onSeek,
   onPeek,
   formatTick,
-  className
 }: Props) {
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
@@ -75,7 +74,8 @@ export function WiggMapNative({
   }
 
   return (
-    <View className={className}
+    // className is for the web's Tailwind; React Native views take no className.
+    <View
       onLayout={onLayout}
       onStartShouldSetResponder={() => true}
       onResponderMove={handleTouch}
