@@ -231,6 +231,24 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(within(bestMatch).getByRole('link')).toHaveAttribute('href', '/media/game/1942');
   });
 
+  it('recovers a typo from a shorter provider query without showing unrelated games', async () => {
+    mockProviders();
+    server.use(
+      http.post(`${FUNCTIONS}/search-games`, async ({ request }) => {
+        const { q } = await request.json() as { q: string };
+        const games = q === 'Eldan Ring' ? [] : [
+          { id: 99, name: 'Ring of Fire' },
+          { id: 1942, name: 'Elden Ring' },
+        ];
+        return HttpResponse.json({ games });
+      }),
+    );
+    renderSearch('/search?q=Eldan%20Ring');
+    const best = await screen.findByRole('region', { name: 'Best match' });
+    expect(within(best).getByRole('link')).toHaveAttribute('href', '/media/game/1942');
+    expect(screen.queryByText('Ring of Fire')).not.toBeInTheDocument();
+  });
+
   it('offers Games-first type filters and restricts results and provider calls when type=games', async () => {
     const counts = mockProviders({
       games: [{ id: 1942, name: 'Elden Ring', cover: null, rating: 96, releaseDate: 2022 }],
