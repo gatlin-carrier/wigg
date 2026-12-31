@@ -10,6 +10,7 @@ export const WIGG2_FILES = [
   "src/pages/media/MediaDetailsV2.tsx",
   "src/pages/media/ClickAnswer.tsx",
   "src/pages/add-wigg/RatingFlowV2.tsx",
+  "src/pages/auth/AuthV2.tsx",
 ];
 
 const PALETTE =
