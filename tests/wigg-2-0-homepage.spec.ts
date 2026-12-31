@@ -120,6 +120,10 @@ for (const width of [320, 390]) {
       );
 
       await expect(heading).toBeVisible();
+      await page.evaluate(async () => { await document.fonts.ready; });
+      const firstLine = await heading.getByText('When does it', { exact: true }).boundingBox();
+      const highlight = await heading.getByText('get good?', { exact: true }).boundingBox();
+      expect(highlight!.y).toBeGreaterThanOrEqual(firstLine!.y + firstLine!.height + 3);
       await expect(searchInput).toBeVisible();
       await expect(page.getByRole('dialog')).toHaveCount(0);
 
