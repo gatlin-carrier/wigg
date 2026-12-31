@@ -69,6 +69,20 @@ function plainDescription(value: string | undefined): string | undefined {
   return text ? text.slice(0, 1200) : undefined;
 }
 
+// MangaDex's "Doujinshi" format tag, which marks fan-made works.
+const DOUJINSHI_TAG = "b13b2a48-c720-44a9-9c77-39c9979373fb";
+
+/**
+ * Search leaves out fan-made works (doujinshi). MangaDex drops the ones it has tagged; some are
+ * only marked in the title, like "One Piece - Return to Innocence (Doujinshi)", so drop those too.
+ */
+function isFanWork(entry: Rec): boolean {
+  const attributes = rec(entry.attributes);
+  const tags = Array.isArray(attributes.tags) ? attributes.tags.map(rec) : [];
+  const tagged = tags.some((tag) => tag.id === DOUJINSHI_TAG);
+  return tagged || /\(doujinshi\)\s*$/i.test(pickTitle(attributes));
+}
+
 function mapManga(entry: Rec) {
   const id = str(entry.id) ?? "";
   const attributes = rec(entry.attributes);
@@ -114,8 +128,8 @@ function mapPodcast(entry: Rec) {
 }
 
 const MANGA_INCLUDES = "includes[]=cover_art&includes[]=author";
-// Search leaves out erotica and pornographic titles; MangaDex includes them only when asked.
-const MANGA_SEARCH = `${MANGA_INCLUDES}&contentRating[]=safe&contentRating[]=suggestive`;
+// Search leaves out erotica and pornographic titles (MangaDex includes them only when asked) and fan works.
+const MANGA_SEARCH = `${MANGA_INCLUDES}&contentRating[]=safe&contentRating[]=suggestive&excludedTags[]=${DOUJINSHI_TAG}`;
 
 async function route(path: string, params: URLSearchParams): Promise<Response> {
   // The path arrives as /catalog/... (or /functions/v1/catalog/... when called directly).
@@ -127,10 +141,15 @@ async function route(path: string, params: URLSearchParams): Promise<Response> {
     if (!q) return json({ results: [] });
     const data = rec(
       await getJson(
-        `${MANGADEX_API}/manga?title=${encodeURIComponent(q)}&limit=20&order[relevance]=desc&${MANGA_SEARCH}`,
+        `${MANGADEX_API}/manga?title=${encodeURIComponent(q)}&limit=40&order[relevance]=desc&${MANGA_SEARCH}`,
       ),
     );
-    const results = (Array.isArray(data.data) ? data.data : []).map((entry) => mapManga(rec(entry)));
+    // Ask for extra so 20 are left once fan works are dropped.
+    const results = (Array.isArray(data.data) ? data.data : [])
+      .map(rec)
+      .filter((entry) => !isFanWork(entry))
+      .slice(0, 20)
+      .map(mapManga);
     return json({ results });
   }
 
