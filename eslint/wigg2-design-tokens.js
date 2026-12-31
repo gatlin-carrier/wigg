@@ -7,6 +7,8 @@ export const WIGG2_FILES = [
   "src/pages/home/HomeV2.tsx",
   "src/pages/search/SearchResultsV2.tsx",
   "src/pages/media/GameDetailsV2.tsx",
+  "src/pages/media/MediaDetailsV2.tsx",
+  "src/pages/media/ClickAnswer.tsx",
   "src/pages/add-wigg/RatingFlowV2.tsx",
 ];
 
