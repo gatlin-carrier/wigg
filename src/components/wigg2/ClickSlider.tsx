@@ -1,8 +1,10 @@
 import { CLICK_BUCKETS } from '@/lib/wigg/clickSummary';
+
+type SliderBucket = { id: string; short: string };
 import { cn } from '@/lib/utils';
 
 /**
- * The slider over the seven "when it clicked" ranges. `stop` is the picked range's index,
+ * The slider over the seven "when it clicked" ranges (a game's hours by default). `stop` is the picked range's index,
  * or undefined when nothing is picked yet; the thumb then rests at `restingStop`.
  * Dragging, arrow keys, or a tap where the thumb rests all pick a range.
  */
@@ -12,14 +14,17 @@ export function ClickSlider({
   valueText,
   onPick,
   className,
+  buckets = CLICK_BUCKETS,
 }: {
   stop: number | undefined;
   restingStop: number;
   valueText: string;
   onPick: (index: number) => void;
   className?: string;
+  /** The ranges on the title's own scale. */
+  buckets?: readonly SliderBucket[];
 }) {
-  const last = CLICK_BUCKETS.length - 1;
+  const last = buckets.length - 1;
   const fill = stop === undefined ? 0 : (stop / last) * 100;
   return (
     <div className={className}>
@@ -44,8 +49,8 @@ export function ClickSlider({
           className="wz-range relative"
         />
       </div>
-      <div aria-hidden="true" className={cn('mt-1 flex justify-between font-mono text-2xs text-muted-foreground')}>
-        {CLICK_BUCKETS.map(bucket => (
+      <div aria-hidden="true" data-slider-ticks className={cn('mt-1 flex justify-between font-mono text-2xs text-muted-foreground')}>
+        {buckets.map(bucket => (
           <span key={bucket.id}>{bucket.short}</span>
         ))}
       </div>
