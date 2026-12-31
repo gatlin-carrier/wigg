@@ -44,6 +44,60 @@ export type Database = {
         }
         Relationships: []
       }
+      click_reports: {
+        Row: {
+          id: string
+          user_id: string
+          media_id: string
+          aspect: "gameplay" | "story" | "both"
+          outcome: "clicked" | "never" | "still_playing"
+          click_range: "immediately" | "first-hour" | "1-3h" | "3-5h" | "5-10h" | "10-20h" | "20h+" | null
+          note: string | null
+          spoiler: Database["public"]["Enums"]["spoiler_level"]
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          media_id: string
+          aspect: "gameplay" | "story" | "both"
+          outcome: "clicked" | "never" | "still_playing"
+          click_range?: "immediately" | "first-hour" | "1-3h" | "3-5h" | "5-10h" | "10-20h" | "20h+" | null
+          note?: string | null
+          spoiler?: Database["public"]["Enums"]["spoiler_level"]
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          media_id?: string
+          aspect?: "gameplay" | "story" | "both"
+          outcome?: "clicked" | "never" | "still_playing"
+          click_range?: "immediately" | "first-hour" | "1-3h" | "3-5h" | "5-10h" | "10-20h" | "20h+" | null
+          note?: string | null
+          spoiler?: Database["public"]["Enums"]["spoiler_level"]
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "click_reports_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "click_reports_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_first_good: {
         Row: {
           id: string

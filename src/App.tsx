@@ -21,6 +21,7 @@ import SearchPage from "./pages/Search";
 import TestNavigation from "./pages/TestNavigation";
 import MediaDetailsRoute from "./pages/media/MediaDetailsRoute";
 import Profile from "./pages/Profile";
+import AddWiggRoute from "./pages/add-wigg/AddWiggRoute";
 import AddWigg from "./pages/AddWigg";
 
 const App = () => (
@@ -46,7 +47,7 @@ const App = () => (
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/wigg-demo" element={<WiggDemo />} />
-                  <Route path="/add-wigg" element={<AddWigg />} />
+                  <Route path="/add-wigg" element={<AddWiggRoute />} />
                   <Route path="/add-wigg/:mode" element={<AddWigg />} />
                   <Route path="/tmdb" element={<TmdbDemo />} />
                   <Route path="/search" element={<SearchPage />} />

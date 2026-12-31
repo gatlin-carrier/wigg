@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink } from 'lucide-react';
@@ -10,7 +10,7 @@ import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchCommunityContributions } from '@/lib/api/services/communityContributions';
 import { formatRating10, normalizeRatingTo10 } from '@/lib/ratings';
-import { clickHeadline, summarizeClickPoints, type ClickSummary } from '@/lib/wigg/clickSummary';
+import { clickHeadline, summarizeClicks, type ClickSummary, type ClickView } from '@/lib/wigg/clickSummary';
 import { formatDuration } from '@/lib/wigg/format';
 
 /** What fetch-game-details returns for one IGDB game. */
@@ -28,6 +28,12 @@ interface GameDetailsPayload {
 
 /** Enough ratings to read the shape, without loading every row of a popular game. */
 const RATINGS_TO_READ = 1000;
+
+const VIEWS: Array<{ value: ClickView; label: string }> = [
+  { value: 'overall', label: 'Overall' },
+  { value: 'gameplay', label: 'Gameplay' },
+  { value: 'story', label: 'Story' },
+];
 
 function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -77,6 +83,15 @@ function ClickRanges({ summary }: { summary: ClickSummary }) {
       })}
     </ol>
   );
+}
+
+function OtherAnswers({ summary }: { summary: ClickSummary }) {
+  const parts = [
+    summary.neverCount > 0 ? `${summary.neverCount} say it never clicked` : null,
+    summary.stillPlayingCount > 0 ? `${summary.stillPlayingCount} still playing` : null,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return <p className="mt-3 text-sm text-muted-foreground">{parts.join(' · ')}</p>;
 }
 
 function AnswerBody({
@@ -131,21 +146,25 @@ function AnswerBody({
           {plural(summary.count, 'rating')} so far. A few more and there&apos;s an answer.
         </p>
         {summary.timedCount > 0 && <ClickRanges summary={summary} />}
+        <OtherAnswers summary={summary} />
       </div>
     );
   }
 
   const timedNote =
     summary.timedCount < summary.count ? ` (${summary.timedCount} with a play time)` : '';
+  const detail =
+    summary.halfwaySec !== undefined
+      ? `Half of ${plural(summary.count, 'rating')}${timedNote} say it clicked by ${formatDuration(summary.halfwaySec)}.`
+      : `Half of ${plural(summary.timedCount, 'player')} who said when it clicked put it here or sooner.`;
   return (
     <div className="mt-2">
       <p className="bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] bg-clip-text font-display text-4xl italic text-transparent sm:text-5xl">
         {clickHeadline(summary.bucketId!)}
       </p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {`Half of ${plural(summary.count, 'rating')}${timedNote} say it clicked by ${formatDuration(summary.halfwaySec!)}.`}
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">{detail}</p>
       <ClickRanges summary={summary} />
+      <OtherAnswers summary={summary} />
     </div>
   );
 }
@@ -170,15 +189,28 @@ export default function GameDetailsV2() {
   const title = game?.name ?? game?.id?.toString() ?? '';
 
   const communityQuery = useQuery({
-    queryKey: ['community-contributions', 'game', title, id, RATINGS_TO_READ],
+    queryKey: ['community-contributions', 'game', title, id, RATINGS_TO_READ, 'with-reports'],
     queryFn: () =>
-      fetchCommunityContributions({ type: 'game', title, externalId: id }, { limit: RATINGS_TO_READ }),
+      fetchCommunityContributions(
+        { type: 'game', title, externalId: id },
+        { limit: RATINGS_TO_READ, includeReports: true },
+      ),
     enabled: Boolean(game && title && id),
   });
 
+  const [view, setView] = useState<ClickView>('overall');
+  const reports = communityQuery.data?.reports ?? [];
+  // Story and Gameplay views only once 2.0 answers say which one they are about.
+  const hasAspectData = reports.length > 0;
   const summary = useMemo(
-    () => summarizeClickPoints(communityQuery.data?.points ?? [], communityQuery.data?.count ?? 0),
-    [communityQuery.data],
+    () =>
+      summarizeClicks({
+        points: communityQuery.data?.points ?? [],
+        pointCount: communityQuery.data?.count ?? 0,
+        reports: communityQuery.data?.reports ?? [],
+        view: hasAspectData ? view : 'overall',
+      }),
+    [communityQuery.data, view, hasAspectData],
   );
 
   const year = game?.releaseDate ? String(game.releaseDate).slice(0, 4) : undefined;
@@ -258,6 +290,26 @@ export default function GameDetailsV2() {
         >
           When does it get good?
         </h2>
+        {hasAspectData && !communityQuery.isError && (
+          <div role="group" aria-label="Show answers for" className="mt-3 inline-flex rounded-full bg-muted/60 p-1">
+            {VIEWS.map(option => {
+              const selected = option.value === view;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setView(option.value)}
+                  className={`min-h-9 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 ${
+                    selected ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <AnswerBody
           summary={summary}
           isLoading={communityQuery.isLoading}
