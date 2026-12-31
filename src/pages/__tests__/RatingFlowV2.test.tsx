@@ -144,6 +144,16 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     expect(saved[0]).toMatchObject({ outcome, click_range: null, aspect: 'both' });
   });
 
+  it('asks how the game is going when the player is still playing', async () => {
+    const user = userEvent.setup();
+    renderFlow();
+
+    await user.click(screen.getByRole('radio', { name: "I'm still playing" }));
+
+    expect(screen.getByRole('textbox', { name: 'How is it going? (optional)' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Why did it click? (optional)' })).not.toBeInTheDocument();
+  });
+
   it('keeps an optional note and spoiler warning', async () => {
     const { saved } = mockSaves();
     const user = userEvent.setup();

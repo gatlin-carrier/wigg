@@ -194,7 +194,12 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
   }
 
   const outcome = answer ? outcomeOf(answer) : undefined;
-  const noteLabel = outcome === 'never' ? 'Why not? (optional)' : 'Why did it click? (optional)';
+  const noteLabel =
+    outcome === 'never'
+      ? 'Why not? (optional)'
+      : outcome === 'still_playing'
+        ? 'How is it going? (optional)'
+        : 'Why did it click? (optional)';
 
   return (
     <div className="container mx-auto max-w-lg px-4 py-5 font-sans">
