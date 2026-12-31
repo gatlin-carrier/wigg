@@ -300,7 +300,7 @@ export default function GameDetailsV2() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setView(option.value)}
-                  className={`min-h-9 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 ${
+                  className={`min-h-9 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     selected ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -358,7 +358,7 @@ export default function GameDetailsV2() {
                   href={game.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   View on IGDB
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

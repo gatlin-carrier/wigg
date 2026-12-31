@@ -10,6 +10,7 @@ import { HeaderProvider } from "@/contexts/HeaderContext";
 import { OnboardingProvider } from "@/contexts/OnboardingContext";
 import { NotificationProvider } from "@/contexts/NotificationContext";
 import ReturnAfterSignIn from "@/components/layout/ReturnAfterSignIn";
+import Wigg2ThemeSync from "@/components/layout/Wigg2ThemeSync";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
@@ -40,6 +41,7 @@ const App = () => (
                 Skip to main content
               </a>
               <ReturnAfterSignIn />
+              <Wigg2ThemeSync />
               <GlobalHeader />
               <main id="main-content" tabIndex={-1} className="focus:outline-none">
                 <Routes>

@@ -84,9 +84,22 @@ const Index = () => {
           <span className="bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] bg-clip-text font-mono text-sm font-medium tracking-[0.3em] text-transparent">
             WIGG
           </span>
-          <div className="[&_button]:min-h-11 [&_button]:min-w-11 [&_button]:border-white/15 [&_button]:bg-white/5 [&_button]:text-slate-200 hover:[&_button]:bg-white/15 hover:[&_button]:text-white [&_button]:focus-visible:ring-[#f3c13a] [&_button]:focus-visible:ring-offset-0">
-            <ThemeToggle />
-          </div>
+          {user ? (
+            <Link
+              to="/profile"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-white/15 px-3 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3c13a]"
+            >
+              <User className="h-4 w-4" aria-hidden="true" />
+              <span>Profile</span>
+            </Link>
+          ) : (
+            <Link
+              to="/auth"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 px-4 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3c13a]"
+            >
+              Log in
+            </Link>
+          )}
         </header>
         <section
           className="flex flex-1 flex-col items-center justify-center px-4 py-5 text-center sm:py-8"

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, User, LogIn } from 'lucide-react';
 import HeaderSearch from '@/components/search/HeaderSearch';
@@ -7,6 +7,7 @@ import NotificationBell from '@/components/notifications/NotificationBell';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useHeader } from '@/contexts/HeaderContext';
 import { useAuth } from '@/hooks/useAuth';
+import { useWigg2Enabled } from '@/hooks/useWigg2Enabled';
 
 export default function GlobalHeader() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function GlobalHeader() {
   const [isMobileSearchExpanded, setIsMobileSearchExpanded] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const searchInputId = useId();
+  const isWigg2 = useWigg2Enabled();
 
   const {
     title,
@@ -96,7 +98,20 @@ export default function GlobalHeader() {
                   : 'flex w-auto opacity-100 scale-x-100'
               }`}
             >
-              {showHomeButton && (
+              {showHomeButton && isWigg2 && (
+                <Link
+                  to="/"
+                  aria-label="WIGG home"
+                  className={`shrink-0 rounded-md px-1 py-2 font-mono text-sm font-medium tracking-[0.3em] transition-opacity duration-300 ease-out hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    isMobileSearchExpanded ? 'opacity-0' : 'opacity-100'
+                  }`}
+                >
+                  <span aria-hidden="true" className="bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] bg-clip-text text-transparent">
+                    WIGG
+                  </span>
+                </Link>
+              )}
+              {showHomeButton && !isWigg2 && (
                 <button
                   onClick={handleHome}
                   data-onboarding-target="home-button"
@@ -194,9 +209,12 @@ export default function GlobalHeader() {
               </Button>
             )}
 
-            <div className="hidden sm:block">
-              <ThemeToggle />
-            </div>
+            {/* 2.0 has one look, so there is no theme to switch */}
+            {!isWigg2 && (
+              <div className="hidden sm:block">
+                <ThemeToggle />
+              </div>
+            )}
           </div>
         </div>
       </div>
