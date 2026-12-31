@@ -69,7 +69,8 @@ this month (15, shared with Tomestead) and a $0 bill (`scripts/expoFreePlan.mjs`
 It runs on GitHub's Linux runner, free for a public repo. It doesn't use a
 self-hosted Mac: WIGG's repo is public, so anyone's pull request could run code on it.
 
-Start it from the Actions tab on `main`, or on `claude/phone-test` to try changes
+GitHub shows the Actions tab's Run workflow button only once this file is on `main`.
+Then start it on `main`, or on `claude/phone-test` to try changes
 before they merge (Tomestead's phone test branch works the same way), or push a
 tag like `testflight-2027-01-02` on one of those branches.
 
@@ -86,5 +87,6 @@ One-time setup before the first build:
    (or a new one with the App Manager role).
 5. In the repo's Settings > Secrets and variables > Actions, add `EXPO_TOKEN`
    (an access token from expo.dev/settings/access-tokens; Tomestead's works).
+
 The first build may need to run by hand (`npx eas-cli@28.5.0 build --platform ios
 --profile production` here) so Expo can set up the Sign in with Apple capability.
