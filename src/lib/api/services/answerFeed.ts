@@ -66,6 +66,14 @@ export function titlePagePathFor(type: string, externalIds: unknown): string | u
   return undefined;
 }
 
+/** Older ratings saved a made-up note like "Gets good at 1h 0m - Rating: 0"; it repeats the answer. */
+const GENERATED_NOTE = /^Gets good at .+ - Rating: \d+$/;
+
+function realNote(note: string | null | undefined): string | undefined {
+  const trimmed = note?.trim();
+  return trimmed && !GENERATED_NOTE.test(trimmed) ? trimmed : undefined;
+}
+
 function reportAnswer(type: string, outcome: ClickOutcome, range: unknown): { answer: string; clicked: boolean } {
   if (outcome === 'never') return { answer: 'Never clicked', clicked: false };
   if (outcome === 'still_playing') return { answer: STILL[type] ?? 'Still going', clicked: false };
@@ -148,7 +156,7 @@ export async function fetchAnswerFeed(
         unit_number: row.unit_number,
       }),
       clicked: true,
-      note: row.reason_short ?? undefined,
+      note: realNote(row.reason_short),
       spoiler: row.spoiler !== '0',
     };
   });
