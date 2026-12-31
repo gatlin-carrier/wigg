@@ -106,8 +106,8 @@ export default function GlobalHeader() {
                     isMobileSearchExpanded ? 'opacity-0' : 'opacity-100'
                   }`}
                 >
-                  <span aria-hidden="true" className="bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] bg-clip-text text-transparent">
-                    WIGG
+                  <span aria-hidden="true" className="text-foreground">
+                    WIGG<span className="text-[var(--wz-pink)]">.</span>
                   </span>
                 </Link>
               )}

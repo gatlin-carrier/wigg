@@ -139,6 +139,25 @@ describe('2.0 game page (/media/game/:id behind wigg-2-0)', () => {
     expect(firstHour).toHaveAttribute('aria-current', 'true');
   });
 
+  it('marks the answer like a highlighter and gives each range a short mark under its column', async () => {
+    mockGame([
+      point('a', GAME_MEDIA_ID, 3600),
+      point('b', GAME_MEDIA_ID, 1800),
+      point('c', GAME_MEDIA_ID, 3600),
+      point('d', GAME_MEDIA_ID, 2160),
+    ]);
+    renderGame();
+
+    const answer = await screen.findByRole('region', { name: 'When does it get good?' });
+    const headline = await within(answer).findByText('In the first hour');
+    expect(headline.tagName).toBe('MARK');
+    const ranges = within(answer).getByRole('list', { name: 'When it clicked for players' });
+    const marks = within(ranges)
+      .getAllByRole('listitem')
+      .map(item => item.querySelector('[aria-hidden="true"][data-tick]')?.textContent);
+    expect(marks).toEqual(['now', '<1h', '1–3', '3–5', '5–10', '10–20', '20+']);
+  });
+
   it('says it is too early to call with only two ratings, and never makes up an answer', async () => {
     mockGame([point('a', GAME_MEDIA_ID, 7200), point('b', GAME_MEDIA_ID, 14400)]);
     renderGame();

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -29,6 +29,20 @@ function Probe({ label }: { label: string }) {
       <pre data-testid={`${label}-state`}>{JSON.stringify(location.state ?? null)}</pre>
     </div>
   );
+}
+
+const RANGES = ['Immediately', 'Within the first hour', '1–3 hours', '3–5 hours', '5–10 hours', '10–20 hours', '20+ hours'];
+
+function clickSlider() {
+  return screen.getByRole('slider', { name: 'When it clicked' });
+}
+
+/** Drag the slider to a time range, as a player would; if the thumb already rests there, tap it. */
+function slideTo(label: string) {
+  const slider = clickSlider() as HTMLInputElement;
+  const value = String(RANGES.indexOf(label));
+  if (slider.value === value) fireEvent.click(slider);
+  else fireEvent.change(slider, { target: { value } });
 }
 
 function mockSaves() {
@@ -70,35 +84,43 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     auth.user = { id: 'user-1' };
   });
 
-  it('asks when the game clicked, with the three aspects and nine answers', () => {
+  it('asks when the game clicked with three aspects, one slider over the seven ranges and two other answers', () => {
     renderFlow();
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'When did Hollow Knight: Silksong click for you?' }),
     ).toBeInTheDocument();
     const aspects = screen.getByRole('radiogroup', { name: 'What are you rating?' });
-    expect(within(aspects).getAllByRole('radio').map(r => r.getAttribute('aria-label') ?? r.textContent)).toEqual([
-      'Gameplay',
-      'Story',
-      'Both',
-    ]);
+    expect(within(aspects).getAllByRole('radio').map(r => r.textContent)).toEqual(['Gameplay', 'Story', 'Both']);
     expect(within(aspects).getByRole('radio', { name: 'Both' })).toBeChecked();
 
-    const times = screen.getByRole('radiogroup', { name: 'When did it happen?' });
-    expect(within(times).getAllByRole('radio').map(r => r.textContent)).toEqual([
-      'Immediately',
-      'Within the first hour',
-      '1–3 hours',
-      '3–5 hours',
-      '5–10 hours',
-      '10–20 hours',
-      '20+ hours',
-      'It never clicked',
-      "I'm still playing",
-    ]);
+    const slider = clickSlider();
+    expect(slider).toHaveAttribute('min', '0');
+    expect(slider).toHaveAttribute('max', '6');
+    expect(slider).toHaveAttribute('aria-valuetext', 'Not picked yet');
+    expect(screen.getByText('Slide to pick')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'It never clicked' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: "I'm still playing" })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     // No units, tags or modes on the main path
     expect(screen.queryByText(/minutes|seconds|percent/i)).not.toBeInTheDocument();
+  });
+
+  it('shows the range under the slider as it moves, and a tap where it rests picks that range', async () => {
+    const user = userEvent.setup();
+    renderFlow();
+
+    slideTo('10–20 hours');
+    expect(clickSlider()).toHaveAttribute('aria-valuetext', '10–20 hours');
+    expect(screen.getByText('10–20 hours', { selector: '[aria-live]' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+
+    // A fresh page: tapping the slider without dragging picks where the thumb sits.
+    await user.click(screen.getByRole('button', { name: 'It never clicked' }));
+    expect(clickSlider()).toHaveAttribute('aria-valuetext', 'It never clicked');
+    await user.click(clickSlider());
+    expect(clickSlider()).toHaveAttribute('aria-valuetext', '10–20 hours');
+    expect(screen.getByRole('button', { name: 'It never clicked' })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('saves a time range in three taps, on the same catalog row the game page reads', async () => {
@@ -107,7 +129,7 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     renderFlow();
 
     await user.click(screen.getByRole('radio', { name: 'Gameplay' }));
-    await user.click(screen.getByRole('radio', { name: '3–5 hours' }));
+    slideTo('3–5 hours');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('heading', { name: /saved/i })).toBeInTheDocument();
@@ -137,7 +159,8 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     const user = userEvent.setup();
     renderFlow();
 
-    await user.click(screen.getByRole('radio', { name: label }));
+    await user.click(screen.getByRole('button', { name: label }));
+    expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await screen.findByRole('heading', { name: /saved/i });
@@ -148,7 +171,7 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     const user = userEvent.setup();
     renderFlow();
 
-    await user.click(screen.getByRole('radio', { name: "I'm still playing" }));
+    await user.click(screen.getByRole('button', { name: "I'm still playing" }));
 
     expect(screen.getByRole('textbox', { name: 'How is it going? (optional)' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Why did it click? (optional)' })).not.toBeInTheDocument();
@@ -160,7 +183,7 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     renderFlow();
 
     await user.click(screen.getByRole('radio', { name: 'Story' }));
-    await user.click(screen.getByRole('radio', { name: '10–20 hours' }));
+    slideTo('10–20 hours');
     await user.type(screen.getByRole('textbox', { name: /why/i }), 'The second act opens up.');
     await user.click(screen.getByRole('checkbox', { name: 'Contains spoilers' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -175,7 +198,7 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     const { unmount } = renderFlow();
 
     await user.click(screen.getByRole('radio', { name: 'Story' }));
-    await user.click(screen.getByRole('radio', { name: '1–3 hours' }));
+    slideTo('1–3 hours');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     const authUrl = new URL(screen.getByTestId('auth').firstChild!.textContent!, 'http://localhost');
@@ -188,7 +211,8 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     auth.user = { id: 'user-1' };
     renderFlow(returnState);
     expect(screen.getByRole('radio', { name: 'Story' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: '1–3 hours' })).toBeChecked();
+    expect(clickSlider()).toHaveAttribute('aria-valuetext', '1–3 hours');
+    expect(clickSlider()).toHaveValue('2');
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
   });
 
@@ -202,11 +226,11 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     const user = userEvent.setup();
     renderFlow();
 
-    await user.click(screen.getByRole('radio', { name: '5–10 hours' }));
+    slideTo('5–10 hours');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/couldn.t save/i);
-    expect(screen.getByRole('radio', { name: '5–10 hours' })).toBeChecked();
+    expect(clickSlider()).toHaveAttribute('aria-valuetext', '5–10 hours');
   });
 
   it('goes back to the game page after saving', async () => {
@@ -214,7 +238,7 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     const user = userEvent.setup();
     renderFlow();
 
-    await user.click(screen.getByRole('radio', { name: 'Immediately' }));
+    slideTo('Immediately');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await user.click(await screen.findByRole('button', { name: 'Back to Hollow Knight: Silksong' }));
 
@@ -244,7 +268,7 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
     expect(saveArea).toHaveClass('sticky', 'bottom-0');
     expect(within(saveArea).getByRole('button', { name: 'Save' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('radio', { name: '1–3 hours' }));
+    slideTo('1–3 hours');
     await user.click(within(saveArea).getByRole('button', { name: 'Save' }));
     expect(await within(saveArea).findByRole('alert')).toHaveTextContent(/couldn.t save/i);
   });

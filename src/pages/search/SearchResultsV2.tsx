@@ -230,7 +230,7 @@ export default function SearchResultsV2() {
         <Button
           type="submit"
           size="lg"
-          className="min-h-11 shrink-0 rounded-xl bg-purple-600 px-5 font-semibold text-white hover:bg-purple-500"
+          className="wz-cta min-h-11 shrink-0 rounded-xl px-5"
         >
           Search
         </Button>
@@ -246,8 +246,8 @@ export default function SearchResultsV2() {
               aria-current={active ? 'page' : undefined}
               className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 font-mono text-xs font-medium transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 active
-                  ? 'border-purple-600 bg-purple-600 text-white'
-                  : 'border-border bg-background text-foreground hover:bg-muted'
+                  ? 'border-[var(--wz-ink)] bg-[var(--wz-ink)] text-[var(--wz-navy)]'
+                  : 'border-[var(--wz-ink)] bg-transparent text-foreground hover:bg-muted'
               }`}
             >{option.label}</Link>
           );
@@ -282,7 +282,7 @@ export default function SearchResultsV2() {
           <Button
             type="button"
             onClick={handleRetry}
-            className="mt-4 min-h-11 bg-purple-600 text-white hover:bg-purple-500"
+            className="wz-cta mt-4 min-h-11 rounded-xl"
           >
             Try again
           </Button>
@@ -314,10 +314,10 @@ export default function SearchResultsV2() {
       {bestMatch && (
         <section aria-label="Best match" className="mt-6">
           <h2 className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#f3c13a]" />
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--wz-yellow)]" />
             Best match
           </h2>
-          <div className="mt-2 rounded-2xl bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] p-px shadow-[0_18px_40px_-24px_rgba(192,132,252,0.7)]">
+          <div className="wz-card mt-2 overflow-hidden">
             <ResultCard item={bestMatch} featured />
           </div>
         </section>
