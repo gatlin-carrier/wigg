@@ -6,7 +6,8 @@ import { formatRuntime } from '../wigg/format';
 import type { ClickScaleId } from '../wigg/clickSummary';
 
 /** The kinds of title with a 2.0 page. Each is rated on its own scale. */
-export type TitleKind = ClickScaleId;
+/** The kinds the phone app's title pages read so far (manga and podcasts are web-only for now). */
+export type TitleKind = Extract<ClickScaleId, 'game' | 'movie' | 'tv' | 'book'>;
 
 /** One title's details, the same shape whatever the source. */
 export interface TitleDetails {

@@ -9,10 +9,12 @@ import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
 import { searchMulti } from '@/integrations/tmdb/client';
 import { searchBooks } from '@/integrations/openlibrary/client';
-import { rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@shared/search/rankSearchResults';
+import { searchManga, searchPodcastShows } from '@/integrations/catalog/client';
+import { isCloseGameTitle, normalizeTitle, rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@shared/search/rankSearchResults';
 import { mapBookResults, mapGameResults, mapTmdbResults } from '@shared/search/mapProviderResults';
+import { mapMangaResults, mapPodcastResults } from '@/lib/search/mapCatalogResults';
 
-type FilterType = 'all' | 'games' | 'tv' | 'movies' | 'books';
+type FilterType = 'all' | 'games' | 'tv' | 'movies' | 'books' | 'manga' | 'podcasts';
 
 const CATEGORY_COPY: Record<Exclude<FilterType, 'all'>, { heading: string; placeholder: string; prompt: string }> = {
   games: {
@@ -35,6 +37,16 @@ const CATEGORY_COPY: Record<Exclude<FilterType, 'all'>, { heading: string; place
     placeholder: 'Search books…',
     prompt: "Type a book's title to see when readers say it gets good.",
   },
+  manga: {
+    heading: 'Search manga',
+    placeholder: 'Search manga…',
+    prompt: "Type a manga's title to see when readers say it gets good.",
+  },
+  podcasts: {
+    heading: 'Search podcasts',
+    placeholder: 'Search podcasts…',
+    prompt: "Type a podcast's name to see when listeners say it gets good.",
+  },
 };
 
 const FILTER_OPTIONS: Array<{ value: FilterType; label: string }> = [
@@ -43,6 +55,8 @@ const FILTER_OPTIONS: Array<{ value: FilterType; label: string }> = [
   { value: 'tv', label: 'TV' },
   { value: 'movies', label: 'Movies' },
   { value: 'books', label: 'Books' },
+  { value: 'manga', label: 'Manga' },
+  { value: 'podcasts', label: 'Podcasts' },
 ];
 
 function ResultCard({ item, featured = false }: { item: SearchResultItem; featured?: boolean }) {
@@ -94,8 +108,8 @@ export default function SearchResultsV2() {
   const hasQuery = trimmedQuery.length > 0;
   const rawType = searchParams.get('type');
   const activeType: FilterType =
-    rawType === 'games' || rawType === 'tv' || rawType === 'movies' || rawType === 'books'
-      ? rawType
+    rawType && FILTER_OPTIONS.some(option => option.value === rawType && rawType !== 'all')
+      ? (rawType as FilterType)
       : 'all';
 
   const category = activeType === 'all' ? undefined : CATEGORY_COPY[activeType];
@@ -103,6 +117,8 @@ export default function SearchResultsV2() {
   const isGamesEnabled = hasQuery && (activeType === 'all' || activeType === 'games');
   const isTmdbEnabled = hasQuery && (activeType === 'all' || activeType === 'tv' || activeType === 'movies');
   const isBooksEnabled = hasQuery && (activeType === 'all' || activeType === 'books');
+  const isMangaEnabled = hasQuery && (activeType === 'all' || activeType === 'manga');
+  const isPodcastsEnabled = hasQuery && (activeType === 'all' || activeType === 'podcasts');
 
   const filterHref = (value: FilterType): string => {
     const next = new URLSearchParams(searchParams);
@@ -132,7 +148,23 @@ export default function SearchResultsV2() {
         body: { q: trimmedQuery, limit: 20 },
       });
       if (error) throw error;
-      return Array.isArray(data?.games) ? data.games : [];
+      const games: Array<{ name?: string }> = Array.isArray(data?.games) ? data.games : [];
+      if (games.length) return games;
+
+      // A typo can leave the ranker with no candidates. Try at most two
+      // shorter searches, then keep only close matches to the full title.
+      const title = normalizeTitle(trimmedQuery);
+      const words = title.split(' ');
+      if (words.length < 2 || title.length < 6 || title.length > 100) return [];
+      const prefix = words.length === 2 ? words[0].slice(0, 3) : words[0];
+      const suffix = words.slice(-Math.min(2, words.length - 1)).join(' ');
+      const queries = [...new Set([prefix, suffix])].filter(part => part.length >= 3);
+      const candidates = await Promise.all(queries.map(async q => {
+        const response = await supabase.functions.invoke('search-games', { body: { q, limit: 25 } });
+        if (response.error || !Array.isArray(response.data?.games)) return [];
+        return response.data.games as Array<{ name?: string }>;
+      }));
+      return candidates.flat().filter(game => game?.name && isCloseGameTitle(title, game.name));
     },
     staleTime: 1000 * 60 * 5,
     retry: false,
@@ -154,22 +186,44 @@ export default function SearchResultsV2() {
     retry: false,
   });
 
+  const mangaQuery = useQuery({
+    queryKey: ['search-v2', 'manga', trimmedQuery],
+    enabled: isMangaEnabled,
+    queryFn: () => searchManga(trimmedQuery),
+    staleTime: 1000 * 60 * 5,
+    retry: false,
+  });
+
+  const podcastsQuery = useQuery({
+    queryKey: ['search-v2', 'podcasts', trimmedQuery],
+    enabled: isPodcastsEnabled,
+    queryFn: () => searchPodcastShows(trimmedQuery),
+    staleTime: 1000 * 60 * 5,
+    retry: false,
+  });
+
   const isInitialLoading =
     (isGamesEnabled && gamesQuery.isLoading) ||
     (isTmdbEnabled && tmdbQuery.isLoading) ||
-    (isBooksEnabled && booksQuery.isLoading);
+    (isBooksEnabled && booksQuery.isLoading) ||
+    (isMangaEnabled && mangaQuery.isLoading) ||
+    (isPodcastsEnabled && podcastsQuery.isLoading);
 
-  const activeQueries = [
-    ...(isGamesEnabled ? [gamesQuery] : []),
-    ...(isTmdbEnabled ? [tmdbQuery] : []),
-    ...(isBooksEnabled ? [booksQuery] : []),
-  ];
-  const failedCount = activeQueries.filter((query) => query.isError).length;
+  const unavailable = [
+    isGamesEnabled && gamesQuery.isError && 'Games',
+    isTmdbEnabled && tmdbQuery.isError && 'TV and movies',
+    isBooksEnabled && booksQuery.isError && 'Books',
+    isMangaEnabled && mangaQuery.isError && 'Manga',
+    isPodcastsEnabled && podcastsQuery.isError && 'Podcasts',
+  ].filter(Boolean);
+  const failedCount = unavailable.length;
 
   const handleRetry = () => {
     if (isGamesEnabled && gamesQuery.isError) void gamesQuery.refetch();
     if (isTmdbEnabled && tmdbQuery.isError) void tmdbQuery.refetch();
     if (isBooksEnabled && booksQuery.isError) void booksQuery.refetch();
+    if (isMangaEnabled && mangaQuery.isError) void mangaQuery.refetch();
+    if (isPodcastsEnabled && podcastsQuery.isError) void podcastsQuery.refetch();
   };
 
   const rankedItems = useMemo(() => {
@@ -179,18 +233,27 @@ export default function SearchResultsV2() {
     const tmdbFilter = activeType === 'tv' ? 'tv' : activeType === 'movies' ? 'movies' : 'all';
     const tmdbItems = isTmdbEnabled ? mapTmdbResults(tmdbQuery.data?.results, tmdbFilter) : [];
     const bookItems = isBooksEnabled ? mapBookResults(booksQuery.data) : [];
+    const mangaItems = isMangaEnabled ? mapMangaResults(mangaQuery.data) : [];
+    const podcastItems = isPodcastsEnabled ? mapPodcastResults(podcastsQuery.data) : [];
 
-    return rankSearchResults([...gameItems, ...tmdbItems, ...bookItems], trimmedQuery);
+    return rankSearchResults(
+      [...gameItems, ...tmdbItems, ...bookItems, ...mangaItems, ...podcastItems],
+      trimmedQuery,
+    );
   }, [
     gamesQuery.data,
     tmdbQuery.data,
     booksQuery.data,
+    mangaQuery.data,
+    podcastsQuery.data,
     hasQuery,
     isInitialLoading,
     trimmedQuery,
     isGamesEnabled,
     isTmdbEnabled,
     isBooksEnabled,
+    isMangaEnabled,
+    isPodcastsEnabled,
     activeType,
   ]);
 
@@ -236,7 +299,7 @@ export default function SearchResultsV2() {
       {!hasQuery && (
         <section aria-label="Start a search" className="mt-6 rounded-2xl border border-border bg-card p-5">
           <p className="text-base text-foreground">
-            {category?.prompt ?? 'Type a game, show, movie, or book title to see when players say it gets good.'}
+            {category?.prompt ?? 'Type the title of a game, show, movie, book, manga or podcast to see when people say it gets good.'}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             Enter a specific title above, or pick a category filter to narrow what you browse.
@@ -284,6 +347,17 @@ export default function SearchResultsV2() {
             </Link>
           </div>
         </section>
+      )}
+
+      {bestMatch && failedCount > 0 && (
+        <Card className="mt-6 flex flex-wrap items-center justify-between gap-3 p-4">
+          <p role="status" className="text-sm text-foreground">
+            {unavailable.join(', ')} unavailable. Showing partial results.
+          </p>
+          <Button type="button" variant="outline" className="min-h-11 rounded-xl" onClick={handleRetry}>
+            Retry missing results
+          </Button>
+        </Card>
       )}
 
       {bestMatch && (

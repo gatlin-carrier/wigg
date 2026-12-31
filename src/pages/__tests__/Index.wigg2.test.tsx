@@ -45,7 +45,7 @@ describe('2.0 homepage', () => {
   });
 
   it('keeps the legacy landing experience when the 2.0 flag is off', () => {
-    renderHome('/');
+    renderHome('/?ff=-wigg-2-0');
 
     expect(
       screen.getByRole('button', { name: /Explore Dashboard/i }),
