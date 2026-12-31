@@ -36,9 +36,9 @@ it click for you?", saved to the same tables as wigg.app's 2.0 rating) and Profi
 with sign-out and credits.
 
 Still to come: account deletion and the TMDB logo on the credits.
-The app ID (bundle identifier) is proposed as `app.wigg` in `app.json` (the reverse
-of wigg.app, like Tomestead's `app.tomestead`). It can't be changed after the first
-TestFlight upload, so confirm it before the first build.
+The app ID (bundle identifier) is `app.wigg` (the reverse of wigg.app, like Tomestead's
+`app.tomestead`), confirmed by Gat on Dec 31, 2026. It can't be changed after the first
+TestFlight upload.
 
 ## Sign-in setup
 
@@ -76,16 +76,15 @@ tag like `testflight-2027-01-02` on one of those branches.
 
 One-time setup before the first build:
 
-1. Confirm the app ID (`app.wigg` now) in `app.json`.
-2. In this folder, run `npx eas-cli@28.5.0 init` signed in as `gcarrier`. It makes the
+1. In this folder, run `npx eas-cli@28.5.0 init` signed in as `gcarrier`. It makes the
    Expo project and writes `extra.eas.projectId` into `app.json`: commit that.
-3. In App Store Connect, make the app (New App, bundle ID from step 1, name WIGG).
+2. In App Store Connect, make the app (New App, bundle ID `app.wigg`, name WIGG).
    Register the bundle ID with Sign in with Apple turned on, under
    Certificates, Identifiers & Profiles, if App Store Connect doesn't offer it yet.
-4. Run `npx eas-cli@28.5.0 credentials` here once: iOS, production, let Expo make the
+3. Run `npx eas-cli@28.5.0 credentials` here once: iOS, production, let Expo make the
    signing files, then add the App Store Connect API key Tomestead already uses
    (or a new one with the App Manager role).
-5. In the repo's Settings > Secrets and variables > Actions, add `EXPO_TOKEN`
+4. In the repo's Settings > Secrets and variables > Actions, add `EXPO_TOKEN`
    (an access token from expo.dev/settings/access-tokens; Tomestead's works).
 
 The first build may need to run by hand (`npx eas-cli@28.5.0 build --platform ios
