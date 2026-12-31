@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { PillLink } from '@/components/wigg2/PillLink';
+import { SearchBox } from '@/components/wigg2/SearchBox';
 import { useQuery } from '@tanstack/react-query';
 import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,8 +49,8 @@ function ResultCard({ item, featured = false }: { item: SearchResultItem; featur
   return (
     <Link
       to={item.url}
-      className={`flex items-center rounded-xl border border-border bg-card transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-        featured ? 'gap-4 rounded-2xl p-4' : 'h-full gap-3 p-3'
+      className={`flex items-center bg-card transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+        featured ? 'gap-4 rounded-2xl p-4' : 'h-full gap-3 rounded-xl border border-border p-3'
       }`}
     >
       {item.imageUrl && (
@@ -208,48 +211,24 @@ export default function SearchResultsV2() {
       <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
         {trimmedQuery ? `Results for "${q}"` : (category?.heading ?? 'Search WIGG')}
       </h1>
-      <form
-        role="search"
-        aria-label="Title search"
+      <SearchBox
+        id="wigg2-results-search"
+        value={inputValue}
+        onChange={setInputValue}
         onSubmit={handleSubmit}
-        className="mt-4 flex items-center gap-1 rounded-2xl border border-border bg-card p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors focus-within:border-transparent focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
-      >
-        <label htmlFor="wigg2-results-search" className="sr-only">
-          Search for a title
-        </label>
-        <input
-          id="wigg2-results-search"
-          type="search"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          placeholder={category?.placeholder ?? 'Search titles…'}
-          // Arriving from a category shortcut with nothing typed: open the keyboard right away.
-          autoFocus={!hasQuery}
-          className="h-11 min-w-0 flex-1 rounded-lg bg-transparent px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
-        />
-        <Button
-          type="submit"
-          size="lg"
-          className="wz-cta min-h-11 shrink-0 rounded-xl px-5"
-        >
-          Search
-        </Button>
-      </form>
+        placeholder={category?.placeholder ?? 'Search titles…'}
+        // Arriving from a category shortcut with nothing typed: open the keyboard right away.
+        autoFocus={!hasQuery}
+        className="mt-4"
+      />
 
       <nav aria-label="Filter by type" className="mt-4 flex flex-wrap items-center gap-2">
         {FILTER_OPTIONS.map((option) => {
           const active = option.value === activeType;
           return (
-            <Link
-              key={option.value}
-              to={filterHref(option.value)}
-              aria-current={active ? 'page' : undefined}
-              className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 font-mono text-xs font-medium transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                active
-                  ? 'border-[var(--wz-ink)] bg-[var(--wz-ink)] text-[var(--wz-navy)]'
-                  : 'border-[var(--wz-ink)] bg-transparent text-foreground hover:bg-muted'
-              }`}
-            >{option.label}</Link>
+            <PillLink key={option.value} to={filterHref(option.value)} active={active}>
+              {option.label}
+            </PillLink>
           );
         })}
       </nav>
@@ -279,11 +258,7 @@ export default function SearchResultsV2() {
           <p className="mt-1 text-sm text-muted-foreground">
             A search source didn&apos;t respond. Check your connection and try again.
           </p>
-          <Button
-            type="button"
-            onClick={handleRetry}
-            className="wz-cta mt-4 min-h-11 rounded-xl"
-          >
+          <Button type="button" variant="cta" onClick={handleRetry} className="mt-4 min-h-11 rounded-xl">
             Try again
           </Button>
         </div>
@@ -314,12 +289,12 @@ export default function SearchResultsV2() {
       {bestMatch && (
         <section aria-label="Best match" className="mt-6">
           <h2 className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--wz-yellow)]" />
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-wz-yellow" />
             Best match
           </h2>
-          <div className="wz-card mt-2 overflow-hidden">
+          <Card variant="pop" className="mt-2 overflow-hidden">
             <ResultCard item={bestMatch} featured />
-          </div>
+          </Card>
         </section>
       )}
 

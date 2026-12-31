@@ -20,12 +20,15 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         gradient: "bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-soft transition-all duration-300",
         hero: "bg-gradient-hero text-primary-foreground hover:shadow-medium hover:-translate-y-0.5 transition-all duration-300 shadow-soft",
+        // WIGG 2.0: the one main action on a screen
+        cta: "rounded-2xl border-2 border-wz-ink bg-wz-yellow font-bold text-wz-navy shadow-pop transition-[transform,box-shadow] duration-100 ease-out hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-hover active:translate-x-[3px] active:translate-y-[3px] active:shadow-pop-pressed disabled:opacity-45 disabled:shadow-none",
       },
       size: {
         default: "h-10 px-4 py-2",
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
+        xl: "min-h-14 px-6 text-lg",
       },
     },
     defaultVariants: {
