@@ -34,6 +34,7 @@ describe('loadTitleDetails', () => {
       cover: 'https://image.tmdb.org/t/p/w342/inception.jpg',
       genres: ['Action', 'Sci-Fi'],
       length: '2h 28m',
+      durationSec: 8880,
       score: { label: 'TMDB user score', value10: 8.4 },
       link: { label: 'View on TMDB', url: 'https://www.themoviedb.org/movie/27205' },
       community: { type: 'movie', title: 'Inception', externalId: '27205' },
@@ -42,7 +43,7 @@ describe('loadTitleDetails', () => {
 
   it('reads a show from TMDB, with its seasons', async () => {
     const show = await loadTitleDetails(sources(), 'tv', '1399');
-    expect(show).toMatchObject({ title: 'Game of Thrones', year: '2011', length: '8 seasons', community: { type: 'tv' } });
+    expect(show).toMatchObject({ title: 'Game of Thrones', year: '2011', length: '8 seasons', durationSec: 3420, community: { type: 'tv' } });
   });
 
   it('reads a game from IGDB through WIGG', async () => {

@@ -31,10 +31,11 @@ CI runs all three in the "Phone app types, tests and bundle" job.
 Built so far: email sign-in, the 2.0 Home (question, search box, category shortcuts),
 Search (games, TV, movies and books, ranked together by the same shared code as
 wigg.app's 2.0 search), title pages (when it gets good first, with the seven ranges,
-then what it is; the same answer as the title's page on wigg.app) and Profile with
-sign-out and credits.
+then what it is; the same answer as the title's page on wigg.app), rating ("When did
+it click for you?", saved to the same tables as wigg.app's 2.0 rating) and Profile
+with sign-out and credits.
 
-Still to come: rating a title from the app ("When did it click for you?"), Google,
-GitHub and Sign in with Apple, account deletion and the TMDB logo on the credits.
+Still to come: Google, GitHub and Sign in with Apple, account deletion and the TMDB
+logo on the credits.
 The app ID (bundle identifier) isn't set yet, because it can't be changed after the
 first store upload.

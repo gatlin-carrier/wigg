@@ -11,6 +11,10 @@ import { colors, space } from '@/theme';
 interface Props {
   loadDetails: () => Promise<TitleDetails>;
   loadSummary: (details: TitleDetails) => Promise<ClickSummary>;
+  /** Opens "When did it click for you?". */
+  onRate?: (details: TitleDetails) => void;
+  /** Changes when the screen comes back into view, to read the answer again. */
+  refreshKey?: number;
 }
 
 const KIND_WORDS: Record<TitleDetails['kind'], { label: string; about: string; noun: string }> = {
@@ -70,10 +74,11 @@ function Answer({ summary }: { summary: ClickSummary }) {
 }
 
 /** A title's 2.0 page: when it gets good first, then what it is. */
-export function TitleScreen({ loadDetails, loadSummary }: Props) {
+export function TitleScreen({ loadDetails, loadSummary, onRate, refreshKey = 0 }: Props) {
   const details = useLoad(loadDetails);
   const loaded = details.state.status === 'done' ? details.state.value : null;
-  const summaryLoader = useCallback(() => loadSummary(loaded!), [loadSummary, loaded]);
+  // refreshKey reads the answer again after rating, so a new answer shows on return.
+  const summaryLoader = useCallback(() => loadSummary(loaded!), [loadSummary, loaded, refreshKey]);
   const summary = useLoad(loaded ? summaryLoader : null);
 
   if (details.state.status === 'loading') {
@@ -121,6 +126,11 @@ export function TitleScreen({ loadDetails, loadSummary }: Props) {
           <RetryPanel message={`We couldn't load what ${CLICK_AUDIENCE[loaded.kind].noun}s said.`} onRetry={summary.retry} />
         )}
         {summary.state.status === 'done' && <Answer summary={summary.state.value} />}
+        {onRate && (
+          <Pressable accessibilityRole="button" onPress={() => onRate(loaded)} style={styles.cta}>
+            <Text style={styles.ctaText}>When did it click for you?</Text>
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.about}>
@@ -198,5 +208,7 @@ const styles = StyleSheet.create({
   },
   scoreLabel: { color: colors.ink, opacity: 0.7, fontSize: 12 },
   score: { color: colors.ink, fontSize: 16, fontWeight: '600' },
+  cta: { backgroundColor: colors.yellow, borderRadius: 10, paddingVertical: 16, alignItems: 'center', marginTop: space.md },
+  ctaText: { color: colors.navy, fontSize: 17, fontWeight: '700' },
   link: { color: colors.yellow, fontSize: 15, textDecorationLine: 'underline', paddingVertical: 8 },
 });

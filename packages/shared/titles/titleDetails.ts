@@ -19,6 +19,8 @@ export interface TitleDetails {
   genres: string[];
   /** Runtime for a movie, seasons for a show. */
   length?: string;
+  /** Seconds, saved with a rating as wigg.app does (per episode for a show). */
+  durationSec?: number;
   score?: { label: string; value10: number };
   link?: { label: string; url: string };
   /** How the community's ratings for this title are found. */
@@ -64,6 +66,8 @@ async function loadTmdb(sources: TitleDetailsSources, kind: 'movie' | 'tv', id: 
   const p = record(await sources.tmdb(`/${kind}/${id}`));
   const title = text(kind === 'tv' ? p.name : p.title) ?? 'Untitled';
   const runtime = kind === 'movie' ? p.runtime : undefined;
+  const episodeMinutes = Array.isArray(p.episode_run_time) ? p.episode_run_time[0] : undefined;
+  const minutes = kind === 'movie' ? runtime : episodeMinutes;
   const seasons = p.number_of_seasons;
   const score = normalizeRatingTo10(p.vote_average, { source: 'tmdb' });
   return {
@@ -81,6 +85,7 @@ async function loadTmdb(sources: TitleDetailsSources, kind: 'movie' | 'tv', id: 
         : typeof runtime === 'number' && runtime > 0
           ? formatRuntime(runtime)
           : undefined,
+    durationSec: typeof minutes === 'number' && minutes > 0 ? Math.round(minutes * 60) : undefined,
     score: score !== undefined && score > 0 ? { label: 'TMDB user score', value10: score } : undefined,
     link: { label: 'View on TMDB', url: `https://www.themoviedb.org/${kind}/${id}` },
     community: { type: kind, title, externalId: id },
