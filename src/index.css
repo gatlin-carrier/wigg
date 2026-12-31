@@ -429,3 +429,29 @@ All colors MUST be HSL.
     animation: wigg-dot-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 }
+
+/*
+ * WIGG 2.0's one look: the 2.0 homepage's navy and purple for every screen while the
+ * wigg-2-0 flag is on (Wigg2ThemeSync puts the class on <html>). Unlayered on purpose,
+ * so it wins over the light, dark and system theme tokens above.
+ */
+.wigg2 {
+  color-scheme: dark !important;
+  --background: 235 42% 14%;
+  --foreground: 220 30% 96%;
+  --card: 235 40% 18%;
+  --card-foreground: 220 30% 96%;
+  --popover: 235 40% 18%;
+  --popover-foreground: 220 30% 96%;
+  --primary: 271 81% 56%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 235 30% 24%;
+  --secondary-foreground: 220 30% 96%;
+  --muted: 235 30% 22%;
+  --muted-foreground: 222 18% 70%;
+  --accent: 235 30% 24%;
+  --accent-foreground: 220 30% 96%;
+  --border: 235 24% 28%;
+  --input: 235 24% 28%;
+  --ring: 44 89% 59%;
+}

@@ -246,7 +246,7 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
               maxLength={280}
               rows={2}
               onChange={event => setNote(event.target.value)}
-              className="mt-2 w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+              className="mt-2 w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
           <label className="flex min-h-11 items-center gap-3 text-sm text-foreground">
@@ -261,23 +261,28 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
         </section>
       )}
 
-      {status === 'error' && (
-        <p role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-card p-3 text-sm text-foreground">
-          We couldn&apos;t save your answer. Check your connection and try again.
-        </p>
-      )}
-
-      <Button
-        type="button"
-        size="lg"
-        disabled={!answer || status === 'saving'}
-        onClick={() => void handleSave()}
-        className="mt-6 min-h-12 w-full rounded-xl bg-purple-600 text-base font-semibold text-white hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-[#f3c13a] focus-visible:ring-offset-2"
+      {/* Stays at the bottom of the screen, so Save is in reach on short phones once the note opens */}
+      <section
+        aria-label="Save your answer"
+        className="sticky bottom-0 z-10 -mx-4 mt-6 bg-gradient-to-t from-background via-background/95 to-background/0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4"
       >
-        {status === 'saving' ? 'Saving…' : 'Save'}
-      </Button>
+        {status === 'error' && (
+          <p role="alert" className="mb-3 rounded-xl border border-destructive/40 bg-card p-3 text-sm text-foreground">
+            We couldn&apos;t save your answer. Check your connection and try again.
+          </p>
+        )}
+        <Button
+          type="button"
+          size="lg"
+          disabled={!answer || status === 'saving'}
+          onClick={() => void handleSave()}
+          className="min-h-12 w-full rounded-xl bg-purple-600 text-base font-semibold text-white shadow-[0_12px_28px_-12px_rgba(147,51,234,0.9)] hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-[#f3c13a] focus-visible:ring-offset-2"
+        >
+          {status === 'saving' ? 'Saving…' : 'Save'}
+        </Button>
+      </section>
 
-      <div className="mt-4 text-center">
+      <div className="mt-1 text-center">
         <button
           type="button"
           onClick={() =>
@@ -286,7 +291,7 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
               state: { media, advanced: true } satisfies RatingFlowState,
             })
           }
-          className="inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+          className="inline-flex min-h-11 items-center px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Advanced options
         </button>

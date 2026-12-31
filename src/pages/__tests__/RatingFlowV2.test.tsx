@@ -231,4 +231,21 @@ describe('2.0 rating flow (/add-wigg for a game behind wigg-2-0)', () => {
       screen.queryByRole('heading', { level: 1, name: /When did Hollow Knight: Silksong click/ }),
     ).not.toBeInTheDocument();
   });
+
+  it('keeps Save pinned to the bottom of the screen, with any save error beside it', async () => {
+    server.use(
+      http.post('*/rest/v1/rpc/upsert_media', () => HttpResponse.json(MEDIA_ID)),
+      http.post('*/rest/v1/click_reports', () => HttpResponse.json({ message: 'nope' }, { status: 500 })),
+    );
+    const user = userEvent.setup();
+    renderFlow();
+
+    const saveArea = screen.getByRole('region', { name: 'Save your answer' });
+    expect(saveArea).toHaveClass('sticky', 'bottom-0');
+    expect(within(saveArea).getByRole('button', { name: 'Save' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: '1–3 hours' }));
+    await user.click(within(saveArea).getByRole('button', { name: 'Save' }));
+    expect(await within(saveArea).findByRole('alert')).toHaveTextContent(/couldn.t save/i);
+  });
 });

@@ -46,7 +46,7 @@ function ResultCard({ item, featured = false }: { item: SearchResultItem; featur
   return (
     <Link
       to={item.url}
-      className={`flex items-center rounded-xl border border-border bg-card transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 ${
+      className={`flex items-center rounded-xl border border-border bg-card transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         featured ? 'gap-4 rounded-2xl p-4' : 'h-full gap-3 p-3'
       }`}
     >
@@ -212,7 +212,7 @@ export default function SearchResultsV2() {
         role="search"
         aria-label="Title search"
         onSubmit={handleSubmit}
-        className="mt-4 flex items-center gap-2"
+        className="mt-4 flex items-center gap-1 rounded-2xl border border-border bg-card p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors focus-within:border-transparent focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background"
       >
         <label htmlFor="wigg2-results-search" className="sr-only">
           Search for a title
@@ -225,12 +225,12 @@ export default function SearchResultsV2() {
           placeholder={category?.placeholder ?? 'Search titles…'}
           // Arriving from a category shortcut with nothing typed: open the keyboard right away.
           autoFocus={!hasQuery}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+          className="h-11 min-w-0 flex-1 rounded-lg bg-transparent px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         <Button
           type="submit"
           size="lg"
-          className="min-h-11 shrink-0 bg-purple-600 text-white hover:bg-purple-500"
+          className="min-h-11 shrink-0 rounded-xl bg-purple-600 px-5 font-semibold text-white hover:bg-purple-500"
         >
           Search
         </Button>
@@ -244,7 +244,7 @@ export default function SearchResultsV2() {
               key={option.value}
               to={filterHref(option.value)}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 font-mono text-xs font-medium transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 ${
+              className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 font-mono text-xs font-medium transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 active
                   ? 'border-purple-600 bg-purple-600 text-white'
                   : 'border-border bg-background text-foreground hover:bg-muted'
@@ -303,7 +303,7 @@ export default function SearchResultsV2() {
                 const qs = next.toString();
                 return qs ? `/search?${qs}` : '/search';
               })()}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Clear search
             </Link>
@@ -313,8 +313,11 @@ export default function SearchResultsV2() {
 
       {bestMatch && (
         <section aria-label="Best match" className="mt-6">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Best match</h2>
-          <div className="mt-2">
+          <h2 className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#f3c13a]" />
+            Best match
+          </h2>
+          <div className="mt-2 rounded-2xl bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] p-px shadow-[0_18px_40px_-24px_rgba(192,132,252,0.7)]">
             <ResultCard item={bestMatch} featured />
           </div>
         </section>

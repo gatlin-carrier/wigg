@@ -232,4 +232,11 @@ describe('2.0 homepage', () => {
     expect(new URLSearchParams(search).get('type')).toBe('games');
     expect(new URLSearchParams(search).get('ff')).toBe('wigg-2-0');
   });
+
+  it('offers a way to log in on the 2.0 homepage instead of a theme switch that does nothing there', () => {
+    renderHome('/?ff=wigg-2-0');
+
+    expect(screen.queryByRole('button', { name: /toggle theme/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/auth');
+  });
 });
