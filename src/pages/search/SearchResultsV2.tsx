@@ -9,7 +9,7 @@ import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
 import { searchMulti } from '@/integrations/tmdb/client';
 import { searchBooks } from '@/integrations/openlibrary/client';
-import { rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@/lib/search/rankSearchResults';
+import { isCloseGameTitle, normalizeTitle, rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@/lib/search/rankSearchResults';
 import { mapBookResults, mapGameResults, mapTmdbResults } from '@/lib/search/mapProviderResults';
 
 type FilterType = 'all' | 'games' | 'tv' | 'movies' | 'books';
@@ -132,7 +132,23 @@ export default function SearchResultsV2() {
         body: { q: trimmedQuery, limit: 20 },
       });
       if (error) throw error;
-      return Array.isArray(data?.games) ? data.games : [];
+      const games: Array<{ name?: string }> = Array.isArray(data?.games) ? data.games : [];
+      if (games.length) return games;
+
+      // A typo can leave the ranker with no candidates. Try at most two
+      // shorter searches, then keep only close matches to the full title.
+      const title = normalizeTitle(trimmedQuery);
+      const words = title.split(' ');
+      if (words.length < 2 || title.length < 6 || title.length > 100) return [];
+      const prefix = words.length === 2 ? words[0].slice(0, 3) : words[0];
+      const suffix = words.slice(-Math.min(2, words.length - 1)).join(' ');
+      const queries = [...new Set([prefix, suffix])].filter(part => part.length >= 3);
+      const candidates = await Promise.all(queries.map(async q => {
+        const response = await supabase.functions.invoke('search-games', { body: { q, limit: 25 } });
+        if (response.error || !Array.isArray(response.data?.games)) return [];
+        return response.data.games as Array<{ name?: string }>;
+      }));
+      return candidates.flat().filter(game => game?.name && isCloseGameTitle(title, game.name));
     },
     staleTime: 1000 * 60 * 5,
     retry: false,
