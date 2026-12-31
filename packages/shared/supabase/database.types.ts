@@ -1117,6 +1117,10 @@ export type Database = {
         }
         Returns: string
       }
+      delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_follower_count: {
         Args: { user_id: string }
         Returns: number

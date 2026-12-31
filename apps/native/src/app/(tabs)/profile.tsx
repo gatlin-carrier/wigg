@@ -1,10 +1,12 @@
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useAuth } from '@/auth/AuthProvider';
 import { colors, space } from '@/theme';
 
 export default function ProfileTab() {
   const { session, signOut } = useAuth();
+  const router = useRouter();
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
@@ -15,6 +17,9 @@ export default function ProfileTab() {
         <Text style={styles.text}>Signed in as {session?.user.email}</Text>
         <Pressable accessibilityRole="button" onPress={signOut} style={styles.button}>
           <Text style={styles.buttonText}>Sign out</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/delete-account')} style={styles.deleteLink}>
+          <Text style={styles.deleteText}>Delete account</Text>
         </Pressable>
 
         <View style={styles.credits}>
@@ -45,6 +50,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: { color: colors.ink, fontSize: 16, fontWeight: '600' },
+  deleteLink: { alignItems: 'center', paddingVertical: space.sm },
+  deleteText: { color: colors.pink, fontSize: 15, fontWeight: '600' },
   credits: { marginTop: space.lg, gap: space.sm },
   creditsTitle: { color: colors.ink, fontSize: 16, fontWeight: '600' },
   creditsText: { color: colors.ink, opacity: 0.75, fontSize: 14, lineHeight: 20 },
