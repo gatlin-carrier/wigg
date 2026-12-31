@@ -9,6 +9,8 @@ const AUDIENCE: Record<ClickScaleId, { noun: string; still: string }> = {
   movie: { noun: 'viewer', still: 'still watching' },
   tv: { noun: 'viewer', still: 'still watching' },
   book: { noun: 'reader', still: 'still reading' },
+  podcast: { noun: 'listener', still: 'still listening' },
+  manga: { noun: 'reader', still: 'still reading' },
 };
 
 function plural(count: number, word: string) {

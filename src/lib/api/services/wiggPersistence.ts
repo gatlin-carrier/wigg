@@ -81,7 +81,7 @@ export const wiggPersistenceService = {
   },
 
   saveMediaToDatabase: async (params: SaveMediaParams) => {
-    // The database has no manga or webtoon type yet, so it would refuse these.
+    // The database has no webtoon type yet, so it would refuse these.
     if (!isStoredMediaType(params.type)) {
       return createApiError(`WIGG can't save ${params.type} titles yet.`);
     }

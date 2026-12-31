@@ -270,19 +270,114 @@ describe('2.0 movie, TV and book pages (behind wigg-2-0)', () => {
     expect(media).toMatchObject({ type: 'book', externalIds: { openlibrary_id: 'OL27448W' } });
   });
 
-  it('keeps the current page for anime opened from TMDB', async () => {
+  it('keeps the current page when 2.0 is off', async () => {
     mockCatalog([]);
-    renderAt('/media/tmdb-tv/224377?ff=wigg-2-0', { mediaType: 'anime' });
+    renderAt('/media/tmdb/617126?ff=-wigg-2-0');
 
     expect(await screen.findByRole('heading', { name: 'Community WIGG Curve' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'When does it get good?' })).not.toBeInTheDocument();
   });
+});
 
-  it('keeps the current page when 2.0 is off', async () => {
+describe('2.0 manga and podcast pages', () => {
+  const MANGA_ID = 'a1c7c817-4e59-43b7-9365-09675a149a6f';
+  const MANGA_MEDIA_ID = '44444444-4444-4444-8444-444444444444';
+  const PODCAST_MEDIA_ID = '55555555-5555-4555-8555-555555555555';
+
+  function mockMangaAndPodcast(reports: Report[] = []) {
+    server.use(
+      http.get(`*/functions/v1/catalog/manga/${MANGA_ID}`, () =>
+        HttpResponse.json({
+          manga: {
+            id: MANGA_ID,
+            title: 'One Piece',
+            year: 1997,
+            status: 'ongoing',
+            description: 'A pirate crew searches for treasure.',
+            coverFile: '0ee9b2a1-2b30-4f3c-8a79-8c1b3b4a3e11.jpg',
+            authors: ['Oda Eiichiro'],
+            genres: ['Action', 'Adventure'],
+            lastChapter: 1130,
+          },
+        }),
+      ),
+      http.get('*/functions/v1/catalog/podcasts/1200361736', () =>
+        HttpResponse.json({
+          podcast: {
+            id: '1200361736',
+            title: 'The Daily',
+            publisher: 'The New York Times',
+            artwork: 'https://example.com/daily.jpg',
+            genres: ['News'],
+            episodeCount: 300,
+            url: 'https://podcasts.apple.com/us/podcast/the-daily/id1200361736',
+          },
+        }),
+      ),
+      http.get('*/rest/v1/media', ({ request }) => {
+        const type = new URL(request.url).searchParams.get('type');
+        if (type === 'eq.manga') return HttpResponse.json([{ id: MANGA_MEDIA_ID, external_ids: { mangadex_id: MANGA_ID } }]);
+        if (type === 'eq.podcast') return HttpResponse.json([{ id: PODCAST_MEDIA_ID, external_ids: { itunes_id: 1200361736 } }]);
+        return HttpResponse.json([]);
+      }),
+      http.get('*/rest/v1/click_reports', () => HttpResponse.json(reports)),
+      http.get('*/rest/v1/wigg_points', () =>
+        HttpResponse.json([], { headers: { 'Content-Range': '*/0' } }),
+      ),
+    );
+  }
+
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('answers when a manga gets good by chapter and credits MangaDex', async () => {
+    const clicked = (range: string): Report => ({ aspect: 'both', outcome: 'clicked', click_range: range });
+    mockMangaAndPodcast([clicked('ch-6-10'), clicked('ch-6-10'), clicked('ch-26-50')]);
+    renderAt(`/media/mangadex/${MANGA_ID}`);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'One Piece' })).toBeInTheDocument();
+    expect(screen.getByText('Manga · 1997 · 1130 chapters, Ongoing')).toBeInTheDocument();
+    expect(screen.getByText('Oda Eiichiro')).toBeInTheDocument();
+    const cover = screen.getByRole('img', { name: 'One Piece cover' });
+    expect(cover.getAttribute('src')).toContain(`/functions/v1/catalog/manga-cover/${MANGA_ID}/`);
+
+    const answer = screen.getByRole('region', { name: 'When does it get good?' });
+    expect(await within(answer).findByText('By chapters 6–10')).toBeInTheDocument();
+    expect(within(answer).getByRole('list', { name: 'When it clicked for readers' })).toBeInTheDocument();
+
+    const about = screen.getByRole('region', { name: 'About this manga' });
+    expect(within(about).getByText('Manga details from MangaDex.')).toBeInTheDocument();
+    expect(within(about).getByRole('link', { name: /View on MangaDex/ })).toHaveAttribute(
+      'href',
+      `https://mangadex.org/title/${MANGA_ID}`,
+    );
+
+    await userEvent.click(within(answer).getByRole('button', { name: 'When did it click for you?' }));
+    const sent = JSON.parse((await screen.findByTestId('add-wigg-probe')).textContent ?? 'null');
+    expect(sent).toMatchObject({ title: 'One Piece', type: 'manga', externalIds: { mangadex_id: MANGA_ID } });
+  });
+
+  it('shows a podcast with its publisher and rates it by episode', async () => {
+    mockMangaAndPodcast();
+    renderAt('/media/podcast/1200361736');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'The Daily' })).toBeInTheDocument();
+    expect(screen.getByText('Podcast · 300 episodes')).toBeInTheDocument();
+    expect(screen.getByText('The New York Times')).toBeInTheDocument();
+    const about = screen.getByRole('region', { name: 'About this podcast' });
+    expect(within(about).getByRole('link', { name: /View on Apple Podcasts/ })).toBeInTheDocument();
+
+    const answer = screen.getByRole('region', { name: 'When does it get good?' });
+    await userEvent.click(within(answer).getByRole('button', { name: 'When did it click for you?' }));
+    const sent = JSON.parse((await screen.findByTestId('add-wigg-probe')).textContent ?? 'null');
+    expect(sent).toMatchObject({ title: 'The Daily', type: 'podcast', externalIds: { itunes_id: 1200361736 } });
+  });
+
+  it('opens an anime from TMDB on the 2.0 show page', async () => {
     mockCatalog([]);
-    renderAt('/media/tmdb/617126');
-
-    expect(await screen.findByRole('heading', { name: 'Community WIGG Curve' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'When does it get good?' })).not.toBeInTheDocument();
+    renderAt('/media/tmdb-tv/224377', { mediaType: 'anime' });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Harry Potter' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'When does it get good?' })).toBeInTheDocument();
   });
 });

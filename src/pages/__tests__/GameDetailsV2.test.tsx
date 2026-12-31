@@ -210,7 +210,7 @@ describe('2.0 game page (/media/game/:id behind wigg-2-0)', () => {
 
   it('keeps the current page when 2.0 is off', async () => {
     mockGame([]);
-    renderGame('/media/game/239060');
+    renderGame('/media/game/239060?ff=-wigg-2-0');
 
     expect(await screen.findByRole('heading', { name: 'Community WIGG Curve' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'When does it get good?' })).not.toBeInTheDocument();

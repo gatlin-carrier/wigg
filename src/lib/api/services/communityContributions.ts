@@ -59,7 +59,8 @@ const PRIMARY_EXTERNAL_KEYS: Record<Enums<'media_type'>, string> = {
   tv: 'tmdb_id',
   anime: 'anilist_id',
   book: 'openlibrary_id',
-  podcast: 'podcast_guid',
+  podcast: 'itunes_id',
+  manga: 'mangadex_id',
 };
 
 const EXTERNAL_ID_KEYS = new Set([
@@ -68,6 +69,8 @@ const EXTERNAL_ID_KEYS = new Set([
   'anilist_id',
   'openlibrary_id',
   'podcast_guid',
+  'itunes_id',
+  'mangadex_id',
 ]);
 
 function externalIdsOf(value: unknown): Record<string, unknown> {
