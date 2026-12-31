@@ -120,7 +120,7 @@ describe('2.0 sign-in page (/auth behind wigg-2-0)', () => {
   });
 
   it('keeps the current page when 2.0 is off', async () => {
-    renderAuth('/auth');
+    renderAuth('/auth?ff=-wigg-2-0');
 
     expect(await screen.findByRole('button', { name: 'Sign In' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: 'Sign in to WIGG' })).not.toBeInTheDocument();
