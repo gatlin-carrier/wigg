@@ -16,11 +16,13 @@ type ProviderFixtures = {
   games?: Array<Record<string, unknown>>;
   tmdbResults?: Array<Record<string, unknown>>;
   docs?: Array<Record<string, unknown>>;
+  manga?: Array<Record<string, unknown>>;
+  podcasts?: Array<Record<string, unknown>>;
 };
 
 function mockProviders(fixtures: ProviderFixtures = {}) {
-  const { games = [], tmdbResults = [], docs = [] } = fixtures;
-  const counts = { games: 0, tmdb: 0, books: 0, smart: 0, manga: 0 };
+  const { games = [], tmdbResults = [], docs = [], manga = [], podcasts = [] } = fixtures;
+  const counts = { games: 0, tmdb: 0, books: 0, smart: 0, manga: 0, mangadex: 0, podcasts: 0 };
 
   server.use(
     http.get(`${FUNCTIONS}/tmdb/genre/:kind/list`, () =>
@@ -50,6 +52,14 @@ function mockProviders(fixtures: ProviderFixtures = {}) {
         },
         alternatives: [],
       });
+    }),
+    http.get(`${FUNCTIONS}/catalog/manga/search`, () => {
+      counts.mangadex += 1;
+      return HttpResponse.json({ results: manga });
+    }),
+    http.get(`${FUNCTIONS}/catalog/podcasts/search`, () => {
+      counts.podcasts += 1;
+      return HttpResponse.json({ results: podcasts });
     }),
     http.post('https://graphql.anilist.co', () => {
       counts.manga += 1;
@@ -268,6 +278,8 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
       'TV',
       'Movies',
       'Books',
+      'Manga',
+      'Podcasts',
     ]);
 
     const bestMatch = await screen.findByRole('region', { name: 'Best match' });
@@ -277,6 +289,8 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(counts.games).toBeGreaterThan(0);
     expect(counts.tmdb).toBe(0);
     expect(counts.books).toBe(0);
+    expect(counts.mangadex).toBe(0);
+    expect(counts.podcasts).toBe(0);
 
     expect(within(filters).getByRole('link', { name: 'Games' })).toHaveAttribute('aria-current', 'page');
     const tvHref = within(filters).getByRole('link', { name: 'TV' }).getAttribute('href')!;
@@ -455,12 +469,12 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search for a title' })).toBeEnabled();
     expect(
-      screen.getByText(/type a game, show, movie, or book title to see when players say it gets good/i),
+      screen.getByText(/type the title of a game, show, movie, book, manga or podcast to see when people say it gets good/i),
     ).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
     await waitFor(() => {
-      expect(counts).toEqual({ games: 0, tmdb: 0, books: 0, smart: 0, manga: 0 });
+      expect(counts).toEqual({ games: 0, tmdb: 0, books: 0, smart: 0, manga: 0, mangadex: 0, podcasts: 0 });
     });
   });
 
@@ -486,7 +500,7 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
       expect(probeUrl.searchParams.get('ff')).toBe('wigg-2-0');
     });
     expect(
-      screen.getByText(/type a game, show, movie, or book title to see when players say it gets good/i),
+      screen.getByText(/type the title of a game, show, movie, book, manga or podcast to see when people say it gets good/i),
     ).toBeInTheDocument();
   });
 
@@ -594,7 +608,7 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(screen.getByRole('button', { name: 'Search' })).toHaveFocus();
 
     const filters = screen.getByRole('navigation', { name: 'Filter by type' });
-    for (const label of ['All', 'Games', 'TV', 'Movies', 'Books']) {
+    for (const label of ['All', 'Games', 'TV', 'Movies', 'Books', 'Manga', 'Podcasts']) {
       await user.tab();
       expect(within(filters).getByRole('link', { name: label })).toHaveFocus();
     }
@@ -607,6 +621,38 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     bestLink.focus();
     await user.keyboard('{Enter}');
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/media/game/1942');
+  });
+
+  it('finds manga from MangaDex and podcasts, linking to their 2.0 pages', async () => {
+    const counts = mockProviders({
+      manga: [{ id: 'a1c7c817-4e59-43b7-9365-09675a149a6f', title: 'One Piece', year: 1997, authors: [], genres: [] }],
+      podcasts: [{ id: '1435522024', title: 'One Piece Podcast', genres: [], latestEpisodeAt: '2026-12-01T00:00:00Z' }],
+    });
+    renderSearch('/search?q=One%20Piece&ff=wigg-2-0');
+
+    const bestMatch = await screen.findByRole('region', { name: 'Best match' });
+    expect(within(bestMatch).getByRole('link')).toHaveAttribute(
+      'href',
+      '/media/mangadex/a1c7c817-4e59-43b7-9365-09675a149a6f',
+    );
+    expect(within(bestMatch).getByText('Manga')).toBeInTheDocument();
+    expect(within(bestMatch).getByText('MangaDex')).toBeInTheDocument();
+    const more = screen.getByRole('region', { name: 'More results' });
+    expect(within(more).getByRole('link', { name: /One Piece Podcast/ })).toHaveAttribute('href', '/media/podcast/1435522024');
+    expect(counts.mangadex).toBe(1);
+    expect(counts.podcasts).toBe(1);
+  });
+
+  it('searches only MangaDex for type=manga', async () => {
+    const counts = mockProviders({
+      manga: [{ id: 'a1c7c817-4e59-43b7-9365-09675a149a6f', title: 'One Piece', authors: [], genres: [] }],
+    });
+    renderSearch('/search?q=One%20Piece&type=manga&ff=wigg-2-0');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Results for "One Piece"' })).toBeInTheDocument();
+    await screen.findByRole('region', { name: 'Best match' });
+    expect(counts.mangadex).toBe(1);
+    expect(counts.games + counts.tmdb + counts.books + counts.podcasts).toBe(0);
   });
 
   it('labels cards with both provider and media type', async () => {

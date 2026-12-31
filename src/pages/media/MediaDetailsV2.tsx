@@ -11,6 +11,7 @@ import type { MediaSearchResult } from '@/components/media/MediaSearch';
 import { usePageHeader } from '@/contexts/HeaderContext';
 import { getImageUrl, getMovieDetails, getTvDetails } from '@/integrations/tmdb/client';
 import { fetchWorkDetails } from '@/integrations/openlibrary/client';
+import { getManga, getPodcast, mangaCoverUrl } from '@/integrations/catalog/client';
 import { fetchCommunityContributions } from '@/lib/api/services/communityContributions';
 import { formatRating10, normalizeRatingTo10 } from '@/lib/ratings';
 import { summarizeClicks } from '@/lib/wigg/clickSummary';
@@ -18,12 +19,14 @@ import { formatRuntime } from '@/lib/wigg/format';
 import { ClickAnswer } from './ClickAnswer';
 import type { MediaDetailsV2Source } from './mediaDetailsV2Sources';
 
-type Kind = 'movie' | 'tv' | 'book';
+type Kind = 'movie' | 'tv' | 'book' | 'manga' | 'podcast';
 
 const KIND_WORDS: Record<Kind, { label: string; about: string; noun: string }> = {
   movie: { label: 'Movie', about: 'About this movie', noun: 'movie' },
   tv: { label: 'TV', about: 'About this show', noun: 'show' },
   book: { label: 'Book', about: 'About this book', noun: 'book' },
+  manga: { label: 'Manga', about: 'About this manga', noun: 'manga' },
+  podcast: { label: 'Podcast', about: 'About this podcast', noun: 'podcast' },
 };
 
 /** One title's details, the same shape whatever the source. */
@@ -39,6 +42,10 @@ interface TitleDetails {
   durationSec?: number;
   score?: { label: string; value10: number };
   link?: { label: string; url: string };
+  /** Who made it, shown under the title (a manga's author, a podcast's publisher). */
+  byline?: string;
+  /** A line crediting the data source, where its terms ask for one. */
+  credit?: string;
 }
 
 /** Loosely typed TMDB and Open Library payloads; only the fields read here. */
@@ -69,6 +76,8 @@ interface OpenLibraryWorkPayload {
 function kindOf(source: MediaDetailsV2Source): Kind {
   if (source === 'tmdb-tv') return 'tv';
   if (source === 'openlibrary') return 'book';
+  if (source === 'mangadex') return 'manga';
+  if (source === 'podcast') return 'podcast';
   return 'movie';
 }
 
@@ -76,7 +85,40 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
+const MANGA_STATUS: Record<string, string> = {
+  ongoing: 'Ongoing',
+  completed: 'Finished',
+  hiatus: 'On hiatus',
+  cancelled: 'Cancelled',
+};
+
 async function fetchTitle(kind: Kind, id: string): Promise<TitleDetails> {
+  if (kind === 'manga') {
+    const manga = await getManga(id);
+    const chapters = manga.lastChapter ? plural(manga.lastChapter, 'chapter') : undefined;
+    return {
+      title: manga.title,
+      year: manga.year ? String(manga.year) : undefined,
+      cover: mangaCoverUrl(manga),
+      overview: manga.description,
+      genres: manga.genres,
+      length: [chapters, manga.status ? MANGA_STATUS[manga.status] : undefined].filter(Boolean).join(', ') || undefined,
+      byline: manga.authors.length ? manga.authors.join(', ') : undefined,
+      link: { label: 'View on MangaDex', url: `https://mangadex.org/title/${encodeURIComponent(manga.id)}` },
+      credit: 'Manga details from MangaDex.',
+    };
+  }
+  if (kind === 'podcast') {
+    const show = await getPodcast(id);
+    return {
+      title: show.title,
+      cover: show.artwork,
+      genres: show.genres,
+      length: show.episodeCount ? plural(show.episodeCount, 'episode') : undefined,
+      byline: show.publisher,
+      link: show.url ? { label: 'View on Apple Podcasts', url: show.url } : undefined,
+    };
+  }
   if (kind === 'book') {
     const work = (await fetchWorkDetails(id)) as OpenLibraryWorkPayload;
     return {
@@ -118,7 +160,7 @@ async function fetchTitle(kind: Kind, id: string): Promise<TitleDetails> {
   };
 }
 
-/** The 2.0 page for a movie, show or book: when it gets good first, then what it is. */
+/** The 2.0 page for a movie, show, book, manga or podcast: when it gets good first, then what it is. */
 export default function MediaDetailsV2() {
   const { source, id = '' } = useParams<{ source: MediaDetailsV2Source; id: string }>();
   const navigate = useNavigate();
@@ -164,6 +206,10 @@ export default function MediaDetailsV2() {
     const externalIds: NonNullable<MediaSearchResult['externalIds']> = {};
     if (kind === 'book') {
       externalIds.openlibrary_id = id;
+    } else if (kind === 'manga') {
+      externalIds.mangadex_id = id;
+    } else if (kind === 'podcast') {
+      externalIds.itunes_id = Number(id);
     } else if (!Number.isNaN(Number(id))) {
       externalIds.tmdb_id = Number(id);
       if (kind === 'movie') externalIds.tmdb_media_type = 'movie';
@@ -225,6 +271,7 @@ export default function MediaDetailsV2() {
         <div className="min-w-0 pt-1">
           <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{meta}</p>
           <h1 className="mt-1 font-display text-3xl leading-tight text-foreground sm:text-4xl">{title}</h1>
+          {details.byline && <p className="mt-1 text-sm text-muted-foreground">{details.byline}</p>}
         </div>
       </header>
 
@@ -295,6 +342,7 @@ export default function MediaDetailsV2() {
             </div>
           )}
         </dl>
+        {details.credit && <p className="mt-4 text-xs text-muted-foreground">{details.credit}</p>}
       </section>
     </article>
   );
