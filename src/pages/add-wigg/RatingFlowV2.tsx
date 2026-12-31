@@ -9,7 +9,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { saveClickReport } from '@/lib/api/services/clickReports';
 import { wiggPersistenceService } from '@/lib/api/services/wiggPersistence';
 import { buildSignInPath } from '@/lib/authReturn';
-import { CLICK_BUCKETS, type ClickAspect, type ClickBucketId, type ClickOutcome } from '@shared/wigg/clickSummary';
+import {
+  clickScale,
+  clickScaleFor,
+  type AnyClickBucketId,
+  type ClickAspect,
+  type ClickOutcome,
+  type ClickScaleId,
+} from '@shared/wigg/clickSummary';
 import { cn } from '@/lib/utils';
 import { ClickSlider } from '@/components/wigg2/ClickSlider';
 import { SegmentedControl } from '@/components/wigg2/SegmentedControl';
@@ -19,7 +26,7 @@ import { ToggleChip } from '@/components/wigg2/ToggleChip';
 export interface ClickDraft {
   aspect: ClickAspect;
   /** A range id, or 'never' / 'still_playing'. */
-  answer?: ClickBucketId | 'never' | 'still_playing';
+  answer?: AnyClickBucketId | 'never' | 'still_playing';
   note?: string;
   spoiler?: boolean;
 }
@@ -37,18 +44,27 @@ const ASPECTS: Array<{ value: ClickAspect; label: string }> = [
   { value: 'both', label: 'Both' },
 ];
 
-const OTHER_ANSWERS: Array<{ value: 'never' | 'still_playing'; label: string }> = [
-  { value: 'never', label: 'It never clicked' },
-  { value: 'still_playing', label: "I'm still playing" },
-];
+/** The words that change with the medium. Only games ask about gameplay or story. */
+const SCALE_WORDS: Record<ClickScaleId, { still: string; stillShort: string; audience: string }> = {
+  game: { still: "I'm still playing", stillShort: 'Still playing', audience: 'player' },
+  movie: { still: "I'm still watching", stillShort: 'Still watching', audience: 'viewer' },
+  tv: { still: "I'm still watching", stillShort: 'Still watching', audience: 'viewer' },
+  book: { still: "I'm still reading", stillShort: 'Still reading', audience: 'reader' },
+};
+
+/** The title's 2.0 page, from the catalog id the page sent ("game:239060" → /media/game/239060). */
+function titlePagePath(mediaId: string): string | undefined {
+  const at = mediaId.indexOf(':');
+  if (at <= 0) return undefined;
+  const source = mediaId.slice(0, at);
+  const id = mediaId.slice(at + 1);
+  const known = ['game', 'tmdb', 'tmdb-movie', 'tmdb-tv', 'openlibrary'];
+  return id && known.includes(source) ? `/media/${source}/${encodeURIComponent(id)}` : undefined;
+}
 
 /** Where the thumb rests before anyone moves it: the middle of the seven ranges. */
 const RESTING_STOP = 3;
 
-function stopOf(answer: ClickDraft['answer']): number | undefined {
-  const index = CLICK_BUCKETS.findIndex(bucket => bucket.id === answer);
-  return index === -1 ? undefined : index;
-}
 
 function outcomeOf(answer: NonNullable<ClickDraft['answer']>): ClickOutcome {
   return answer === 'never' || answer === 'still_playing' ? answer : 'clicked';
@@ -59,10 +75,24 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
   const location = useLocation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const scaleId = clickScaleFor(media.type) ?? 'game';
+  const buckets = clickScale(scaleId).buckets;
+  const words = SCALE_WORDS[scaleId];
+  const isGame = scaleId === 'game';
+  const otherAnswers: Array<{ value: 'never' | 'still_playing'; label: string }> = [
+    { value: 'never', label: 'It never clicked' },
+    { value: 'still_playing', label: words.still },
+  ];
+  const stopOf = (value: ClickDraft['answer']): number | undefined => {
+    const index = buckets.findIndex(bucket => bucket.id === value);
+    return index === -1 ? undefined : index;
+  };
 
   usePageHeader({ title: undefined, subtitle: undefined, showBackButton: true, showHomeButton: true });
 
-  const [aspect, setAspect] = useState<ClickAspect>(draft?.aspect ?? 'both');
+  const [aspectChoice, setAspect] = useState<ClickAspect>(draft?.aspect ?? 'both');
+  // Movies, shows and books are rated as a whole.
+  const aspect: ClickAspect = isGame ? aspectChoice : 'both';
   const [answer, setAnswer] = useState<ClickDraft['answer']>(draft?.answer);
   const [note, setNote] = useState(draft?.note ?? '');
   const [spoiler, setSpoiler] = useState(Boolean(draft?.spoiler));
@@ -74,18 +104,22 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
     setAnswer(next);
     if (status === 'error') setStatus('idle');
   };
-  const pickStop = (index: number) => pickAnswer(CLICK_BUCKETS[index]?.id);
+  const pickStop = (index: number) => pickAnswer(buckets[index]?.id);
 
   const stop = stopOf(answer);
   if (stop !== undefined) lastStopRef.current = stop;
   const readout =
     stop !== undefined
-      ? { text: CLICK_BUCKETS[stop].label, valueText: CLICK_BUCKETS[stop].label, picked: true }
+      ? { text: buckets[stop].label, valueText: buckets[stop].label, picked: true }
       : answer
-        ? { text: answer === 'never' ? 'Never did' : 'Still playing', valueText: OTHER_ANSWERS.find(o => o.value === answer)!.label, picked: true }
+        ? {
+            text: answer === 'never' ? 'Never did' : words.stillShort,
+            valueText: otherAnswers.find(o => o.value === answer)!.label,
+            picked: true,
+          }
         : { text: 'Slide to pick', valueText: 'Not picked yet', picked: false };
 
-  const gameId = media.id.startsWith('game:') ? media.id.slice('game:'.length) : undefined;
+  const backPath = titlePagePath(media.id);
 
   const handleSave = async () => {
     if (!answer) return;
@@ -115,7 +149,7 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
         mediaId: mediaResult.data,
         aspect,
         outcome,
-        range: outcome === 'clicked' ? (answer as ClickBucketId) : null,
+        range: outcome === 'clicked' ? (answer as AnyClickBucketId) : null,
         note,
         spoiler: spoiler ? '1' : '0',
       });
@@ -137,14 +171,14 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
         </span>
         <h1 className="mt-5 font-display text-3xl text-foreground">Saved. Thanks!</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Your answer helps the next player know when {media.title} gets good.
+          Your answer helps the next {words.audience} know when {media.title} gets good.
         </p>
-        {gameId && (
+        {backPath && (
           <Button
             type="button"
             variant="cta"
             size="xl"
-            onClick={() => navigate(`/media/game/${gameId}`)}
+            onClick={() => navigate(backPath)}
             className="mt-6 w-full"
           >
             Back to {media.title}
@@ -169,16 +203,18 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
         When did {media.title} click for you?
       </h1>
 
-      <section className="mt-6">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">What are you rating?</h2>
-        <SegmentedControl
-          label="What are you rating?"
-          options={ASPECTS}
-          value={aspect}
-          onChange={setAspect}
-          className="mt-2"
-        />
-      </section>
+      {isGame && (
+        <section className="mt-6">
+          <h2 className="font-mono text-xs uppercase tracking-wider text-muted-foreground">What are you rating?</h2>
+          <SegmentedControl
+            label="What are you rating?"
+            options={ASPECTS}
+            value={aspectChoice}
+            onChange={setAspect}
+            className="mt-2"
+          />
+        </section>
+      )}
 
       <section className="mt-8" aria-labelledby="click-heading">
         <h2 id="click-heading" className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
@@ -198,11 +234,12 @@ export default function RatingFlowV2({ media, draft }: { media: MediaSearchResul
           restingStop={lastStopRef.current}
           valueText={readout.valueText}
           onPick={pickStop}
+          buckets={buckets}
           className="mt-5"
         />
 
         <div className="mt-6 grid grid-cols-2 gap-2">
-          {OTHER_ANSWERS.map(option => {
+          {otherAnswers.map(option => {
             const pressed = answer === option.value;
             return (
               <ToggleChip
