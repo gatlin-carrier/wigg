@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "WIGG",
+    "slug": "wigg",
+    "scheme": "wigg",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#141631",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {},
+    "plugins": ["expo-router", "expo-status-bar", "expo-web-browser"],
+    "experiments": {
+      "typedRoutes": true,
+      "tsconfigPaths": true
+    }
+  }
+}

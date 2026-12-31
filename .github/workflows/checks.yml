@@ -28,3 +28,34 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  native:
+    name: Phone app types, tests and bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/native
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/native/package-lock.json
+
+      - run: npm ci
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test -- --ci
+
+      # Builds the JavaScript for iPhone and Android with Metro. No Expo account,
+      # no Apple or Google account, and no paid build service is used.
+      - name: Bundle for iPhone and Android
+        run: npm run bundle:check
+        env:
+          EXPO_OFFLINE: '1'

@@ -1,0 +1,30 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { supabase } from '@/lib/supabase';
+import { colors } from '@/theme';
+
+function RootStack() {
+  const { status } = useAuth();
+  if (status === 'loading') return null; // the splash screen stays up until the saved session is read
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.navy } }}>
+      <Stack.Protected guard={status === 'signedIn'}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'signedOut'}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AuthProvider client={supabase}>
+      <StatusBar style="light" />
+      <RootStack />
+    </AuthProvider>
+  );
+}
