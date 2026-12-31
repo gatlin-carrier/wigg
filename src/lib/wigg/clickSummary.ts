@@ -18,6 +18,8 @@ interface ClickBucketDefinition {
   label: string;
   /** Headline when this range is the answer. */
   headline: string;
+  /** A few characters for a chart's axis or a slider's ticks. */
+  short: string;
   /** Upper bound in seconds, exclusive. */
   below: number;
 }
@@ -25,13 +27,13 @@ interface ClickBucketDefinition {
 const HOUR = 3600;
 
 export const CLICK_BUCKETS: readonly ClickBucketDefinition[] = [
-  { id: 'immediately', label: 'Immediately', headline: 'Right away', below: 10 * 60 },
-  { id: 'first-hour', label: 'Within the first hour', headline: 'In the first hour', below: HOUR },
-  { id: '1-3h', label: '1–3 hours', headline: '1–3 hours in', below: 3 * HOUR },
-  { id: '3-5h', label: '3–5 hours', headline: '3–5 hours in', below: 5 * HOUR },
-  { id: '5-10h', label: '5–10 hours', headline: '5–10 hours in', below: 10 * HOUR },
-  { id: '10-20h', label: '10–20 hours', headline: '10–20 hours in', below: 20 * HOUR },
-  { id: '20h+', label: '20+ hours', headline: 'After 20+ hours', below: Number.POSITIVE_INFINITY },
+  { id: 'immediately', short: 'now', label: 'Immediately', headline: 'Right away', below: 10 * 60 },
+  { id: 'first-hour', short: '<1h', label: 'Within the first hour', headline: 'In the first hour', below: HOUR },
+  { id: '1-3h', short: '1–3', label: '1–3 hours', headline: '1–3 hours in', below: 3 * HOUR },
+  { id: '3-5h', short: '3–5', label: '3–5 hours', headline: '3–5 hours in', below: 5 * HOUR },
+  { id: '5-10h', short: '5–10', label: '5–10 hours', headline: '5–10 hours in', below: 10 * HOUR },
+  { id: '10-20h', short: '10–20', label: '10–20 hours', headline: '10–20 hours in', below: 20 * HOUR },
+  { id: '20h+', short: '20+', label: '20+ hours', headline: 'After 20+ hours', below: Number.POSITIVE_INFINITY },
 ];
 
 export interface ClickPoint {
@@ -72,7 +74,7 @@ export interface ClickSummary {
   halfwaySec?: number;
   /** The range by which half of the timed ratings say it clicked. Only with an answer. */
   bucketId?: ClickBucketId;
-  buckets: Array<{ id: ClickBucketId; label: string; count: number }>;
+  buckets: Array<{ id: ClickBucketId; label: string; short: string; count: number }>;
 }
 
 function bucketFor(seconds: number): ClickBucketDefinition {
@@ -133,6 +135,7 @@ export function summarizeClicks({
   const buckets = CLICK_BUCKETS.map(bucket => ({
     id: bucket.id,
     label: bucket.label,
+    short: bucket.short,
     count: counts.get(bucket.id) ?? 0,
   }));
 

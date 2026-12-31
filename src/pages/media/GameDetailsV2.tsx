@@ -52,32 +52,35 @@ async function fetchGame(id: string): Promise<GameDetailsPayload> {
 function ClickRanges({ summary }: { summary: ClickSummary }) {
   const most = Math.max(1, ...summary.buckets.map(bucket => bucket.count));
   return (
-    <ol aria-label="When it clicked for players" className="mt-5 space-y-1.5">
+    <ol aria-label="When it clicked for players" className="mt-5 grid h-40 grid-cols-7 items-end gap-2">
       {summary.buckets.map(bucket => {
         const isAnswer = bucket.id === summary.bucketId;
-        const width = bucket.count === 0 ? 0 : Math.max(6, Math.round((bucket.count / most) * 100));
+        const height = bucket.count === 0 ? 0 : Math.max(10, Math.round((bucket.count / most) * 100));
         return (
           <li
             key={bucket.id}
             aria-current={isAnswer ? 'true' : undefined}
-            className="grid grid-cols-[minmax(0,8.5rem)_1fr_2rem] items-center gap-3 text-sm"
+            className="flex h-full flex-col items-center justify-end gap-1.5"
           >
-            <span className={isAnswer ? 'font-medium text-foreground' : 'text-muted-foreground'}>
-              {bucket.label}
+            <span className="sr-only">{`${bucket.label}: `}</span>
+            {bucket.count > 0 && (
+              <span className="font-mono text-xs font-bold tabular-nums text-foreground">{bucket.count}</span>
+            )}
+            <span
+              aria-hidden="true"
+              className={`block w-full rounded-t-lg rounded-b-sm transition-[height] duration-500 ease-out ${
+                bucket.count === 0 ? 'bg-muted' : isAnswer ? 'bg-[var(--wz-pink)]' : 'bg-[var(--wz-ink)]'
+              }`}
+              style={{ height: bucket.count === 0 ? '6px' : `${height}%` }}
+            />
+            <span
+              aria-hidden="true"
+              data-tick
+              className={`font-mono text-[10px] ${isAnswer ? 'font-bold text-foreground' : 'text-muted-foreground'}`}
+            >
+              {bucket.short}
             </span>
-            <span className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-              <span
-                className={`block h-full rounded-full transition-[width] duration-500 ease-out ${
-                  isAnswer
-                    ? 'bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9]'
-                    : 'bg-purple-500/40'
-                }`}
-                style={{ width: `${width}%` }}
-              />
-            </span>
-            <span className="text-right font-mono text-xs tabular-nums text-muted-foreground">
-              {bucket.count}
-            </span>
+            {bucket.count === 0 && <span className="sr-only">0</span>}
           </li>
         );
       })}
@@ -159,8 +162,8 @@ function AnswerBody({
       : `Half of ${plural(summary.timedCount, 'player')} who said when it clicked put it here or sooner.`;
   return (
     <div className="mt-2">
-      <p className="bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] bg-clip-text font-display text-4xl italic text-transparent sm:text-5xl">
-        {clickHeadline(summary.bucketId!)}
+      <p className="font-display text-4xl leading-tight sm:text-5xl">
+        <mark className="wz-highlight">{clickHeadline(summary.bucketId!)}</mark>
       </p>
       <p className="mt-2 text-sm text-muted-foreground">{detail}</p>
       <ClickRanges summary={summary} />
@@ -268,7 +271,7 @@ export default function GameDetailsV2() {
         <CoverImage
           src={game.cover}
           alt={`${title} cover`}
-          className="h-28 w-20 shrink-0 rounded-lg object-cover shadow-md"
+          className="h-32 w-24 shrink-0 rounded-xl border-2 border-[var(--wz-ink)] object-cover shadow-[4px_4px_0_var(--wz-ink)]"
           width="80"
           height="112"
           decoding="async"
@@ -282,7 +285,7 @@ export default function GameDetailsV2() {
 
       <section
         aria-labelledby="game-answer-heading"
-        className="mt-5 rounded-2xl border border-border bg-card p-5 shadow-sm"
+        className="wz-card mt-6 p-5"
       >
         <h2
           id="game-answer-heading"
@@ -291,7 +294,7 @@ export default function GameDetailsV2() {
           When does it get good?
         </h2>
         {hasAspectData && !communityQuery.isError && (
-          <div role="group" aria-label="Show answers for" className="mt-3 inline-flex rounded-full bg-muted/60 p-1">
+          <div role="group" aria-label="Show answers for" className="mt-3 inline-flex rounded-full border-2 border-[var(--wz-ink)] p-0.5">
             {VIEWS.map(option => {
               const selected = option.value === view;
               return (
@@ -301,7 +304,7 @@ export default function GameDetailsV2() {
                   aria-pressed={selected}
                   onClick={() => setView(option.value)}
                   className={`min-h-9 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    selected ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                    selected ? 'bg-[var(--wz-ink)] text-[var(--wz-navy)]' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {option.label}
@@ -321,7 +324,7 @@ export default function GameDetailsV2() {
           size="lg"
           disabled={!addWiggMedia}
           onClick={() => navigate('/add-wigg', { state: { media: addWiggMedia } })}
-          className="mt-5 min-h-12 w-full rounded-xl bg-purple-600 text-base font-semibold text-white hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-[#f3c13a] focus-visible:ring-offset-2"
+          className="wz-cta mt-6 min-h-14 w-full text-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           When did it click for you?
         </Button>
@@ -337,7 +340,7 @@ export default function GameDetailsV2() {
         {(game.genres?.length ?? 0) > 0 && (
           <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-2">
             {game.genres!.map(genre => (
-              <li key={genre} className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground">
+              <li key={genre} className="rounded-full border-[1.5px] border-[var(--wz-ink)] px-3 py-1 font-mono text-xs text-foreground">
                 {genre}
               </li>
             ))}

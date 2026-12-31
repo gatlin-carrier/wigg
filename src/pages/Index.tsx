@@ -81,13 +81,13 @@ const Index = () => {
     return (
       <div className="min-h-screen bg-[#141631] font-sans text-white antialiased flex flex-col">
         <header className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-3 sm:px-6">
-          <span className="bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] bg-clip-text font-mono text-sm font-medium tracking-[0.3em] text-transparent">
+          <span className="font-mono text-sm font-bold tracking-[0.3em] text-white">
             WIGG
           </span>
           {user ? (
             <Link
               to="/profile"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-white/15 px-3 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3c13a]"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-white/15 px-3 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wz-yellow)]"
             >
               <User className="h-4 w-4" aria-hidden="true" />
               <span>Profile</span>
@@ -95,7 +95,7 @@ const Index = () => {
           ) : (
             <Link
               to="/auth"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 px-4 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3c13a]"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 px-4 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wz-yellow)]"
             >
               Log in
             </Link>
@@ -109,7 +109,7 @@ const Index = () => {
             <p className="mb-3 flex items-center justify-center gap-2.5 font-mono text-[10px] tracking-[0.2em] text-slate-400 sm:text-[11px]">
               <span
                 aria-hidden="true"
-                className="wigg-pulse-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#f3c13a]"
+                className="wigg-pulse-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--wz-yellow)]"
               />
               COMMUNITY PACING INDEX
             </p>
@@ -118,7 +118,7 @@ const Index = () => {
               className="font-display text-[2.85rem] font-normal leading-[1.03] tracking-[-0.02em] text-white sm:text-6xl md:text-7xl"
             >
               <span className="block sm:inline">When does it</span>{" "}
-              <em className="whitespace-nowrap bg-gradient-to-r from-[#b794f6] via-[#c084fc] to-[#e879f9] bg-clip-text pr-1 font-normal italic text-transparent">
+              <em className="wz-highlight whitespace-nowrap not-italic">
                 get good?
               </em>
             </h1>
@@ -135,8 +135,8 @@ const Index = () => {
                 <defs>
                   <linearGradient id="wigg-curve-stroke" x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor="#6d719f" />
-                    <stop offset="44%" stopColor="#a78bfa" />
-                    <stop offset="100%" stopColor="#e879f9" />
+                    <stop offset="44%" stopColor="#FF4FA3" />
+                    <stop offset="100%" stopColor="#FFD23F" />
                   </linearGradient>
                 </defs>
                 <line
@@ -169,13 +169,13 @@ const Index = () => {
                   strokeLinecap="round"
                 />
                 <g className="wigg-curve-node">
-                  <circle cx="236" cy="41.4" r="7" fill="#141631" stroke="#a78bfa" strokeWidth="1.5" />
-                  <circle cx="236" cy="41.4" r="2.5" fill="#f3c13a" />
+                  <circle cx="236" cy="41.4" r="7" fill="#FFD23F" stroke="#F7F2E8" strokeWidth="2" />
+                  <circle cx="236" cy="41.4" r="2.5" fill="#141631" />
                 </g>
               </svg>
               <div className="relative mt-1 h-3 font-mono text-[10px] tracking-[0.14em] text-slate-400">
                 <span className="absolute left-0 top-0">THE SLOW PART</span>
-                <span className="absolute left-[49%] top-0 -translate-x-1/2 text-purple-200/80">
+                <span className="absolute left-[49%] top-0 -translate-x-1/2 text-[var(--wz-pink)]">
                   THE TURN
                 </span>
               </div>
@@ -185,7 +185,7 @@ const Index = () => {
               role="search"
               aria-label="Title search"
               onSubmit={handleTitleSearch}
-              className="mx-auto flex w-full max-w-xl items-center gap-1 rounded-2xl border border-white/15 bg-[#1b1e40] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_40px_-24px_rgba(0,0,0,0.85)] transition-colors duration-200 ease-out hover:border-white/25 focus-within:border-transparent focus-within:ring-2 focus-within:ring-[#f3c13a] focus-within:ring-offset-2 focus-within:ring-offset-[#141631]"
+              className="mx-auto flex w-full max-w-xl items-center gap-1 rounded-2xl border-2 border-[var(--wz-ink)] bg-[#1b1e40] p-1.5 shadow-[4px_4px_0_var(--wz-pink)] transition-colors duration-200 ease-out hover:border-white/25 focus-within:border-transparent focus-within:ring-2 focus-within:ring-[var(--wz-yellow)] focus-within:ring-offset-2 focus-within:ring-offset-[#141631]"
             >
               <SearchIcon className="ml-3 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
               <label htmlFor="wigg2-title-search" className="sr-only">
@@ -212,7 +212,7 @@ const Index = () => {
               <Button
                 type="submit"
                 size="lg"
-                className="h-11 min-h-11 shrink-0 rounded-xl bg-purple-600 px-4 text-sm font-semibold text-white shadow-none transition-colors duration-200 ease-out hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-[#f3c13a] focus-visible:ring-offset-0 sm:px-6"
+                className="wz-cta h-11 min-h-11 shrink-0 rounded-xl px-4 text-sm focus-visible:ring-2 focus-visible:ring-[var(--wz-yellow)] focus-visible:ring-offset-0 sm:px-6"
               >
                 Search
               </Button>
@@ -221,7 +221,7 @@ const Index = () => {
             {!tipDismissed && (
               <aside
                 aria-label="Getting started tip"
-                className="mx-auto mt-3 flex w-full max-w-xl items-center justify-between gap-3 rounded-r-xl border-l-2 border-[#f3c13a]/70 bg-white/[0.03] px-3.5 py-1 text-left text-xs text-slate-300 sm:text-sm"
+                className="mx-auto mt-3 flex w-full max-w-xl items-center justify-between gap-3 rounded-r-xl border-l-2 border-[var(--wz-yellow)]/70 bg-white/[0.03] px-3.5 py-1 text-left text-xs text-slate-300 sm:text-sm"
               >
                 <p className="leading-snug">
                   Try a title you’re curious about — see where players say it clicks.
@@ -252,7 +252,7 @@ const Index = () => {
                       ? `${shortcut.to}&ff=${encodeURIComponent(searchParams.get("ff")!)}`
                       : shortcut.to
                   }
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 bg-transparent px-3.5 font-mono text-xs tracking-wide text-slate-100 transition-colors duration-200 ease-out hover:border-white hover:bg-white hover:text-[#141631] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3c13a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141631] sm:px-5 sm:text-sm"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/15 bg-transparent px-3.5 font-mono text-xs tracking-wide text-slate-100 transition-colors duration-200 ease-out hover:border-white hover:bg-white hover:text-[#141631] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wz-yellow)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141631] sm:px-5 sm:text-sm"
                 >
                   {shortcut.label}
                 </Link>

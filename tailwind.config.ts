@@ -19,9 +19,9 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				sans: ['Geist', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-				display: ['"Instrument Serif"', 'Georgia', '"Times New Roman"', 'serif'],
-				mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+				sans: ['var(--font-sans, Geist)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+				display: ['var(--font-display, "Instrument Serif")', 'Georgia', '"Times New Roman"', 'serif'],
+				mono: ['var(--font-mono, "Geist Mono")', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
