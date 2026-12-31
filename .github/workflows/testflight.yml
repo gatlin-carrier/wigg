@@ -1,0 +1,110 @@
+name: Phone app to TestFlight
+
+# Sends the phone app (apps/native) to TestFlight at no cost, the way
+# Tomestead's TestFlight Deploy does: Expo's servers build and sign the app,
+# and this workflow stops before building unless Expo shows the Free plan,
+# iOS builds left this month (15, shared with Tomestead) and a $0 bill.
+#
+# It runs on GitHub's Linux runner, which is free for a public repo, because the
+# build itself happens at Expo. WIGG's repo is public, so it never uses a
+# self-hosted runner: anyone's pull request could run code on that machine.
+#
+# Only people who can push to the repo can start it: from the Actions tab
+# (on main, or on claude/phone-test to try changes before they merge), or by
+# pushing a tag such as testflight-2027-01-02 on one of those branches.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "testflight-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phone-testflight
+  cancel-in-progress: false
+
+jobs:
+  build-and-submit:
+    name: Build and submit to TestFlight
+    if: >-
+      github.repository == 'gatlin-carrier/wigg' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/phone-test' ||
+       startsWith(github.ref, 'refs/tags/testflight-'))
+    runs-on: ubuntu-latest
+    # Expo's free builds can wait in a queue.
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: apps/native
+    env:
+      EAS_BUILD_NO_EXPO_GO_WARNING: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A tag can point anywhere, so only build commits on main or the phone test branch.
+      - name: Check the commit is on main or claude/phone-test
+        run: |
+          for branch in main claude/phone-test; do
+            if git rev-parse --verify --quiet "origin/$branch" >/dev/null &&
+               git merge-base --is-ancestor "$GITHUB_SHA" "origin/$branch"; then
+              echo "Building $GITHUB_SHA from $branch."
+              exit 0
+            fi
+          done
+          echo "::error::$GITHUB_REF points at a commit that isn't on main or claude/phone-test"
+          exit 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/native/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test -- --ci && npm run test:scripts
+
+      # Kept in the runner's temporary folder, which is emptied after the job.
+      - name: Get Expo's command line tool
+        run: npm install --prefix "$RUNNER_TEMP/eas" --no-audit --no-fund eas-cli@28.5.0
+
+      - name: Check that Expo can't charge for this build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/eas/node_modules/.bin/eas" account:usage gcarrier --json --non-interactive > "$RUNNER_TEMP/usage.json"
+          node scripts/check-expo-free.mjs "$RUNNER_TEMP/usage.json"
+
+      - name: Build on Expo's servers
+        id: build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/eas/node_modules/.bin/eas" build --platform ios --profile production \
+            --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          node -e '
+            const [build] = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            if (!build?.id) throw new Error("Expo did not return a finished build");
+            console.log(`id=${build.id}`);
+          ' "$RUNNER_TEMP/build.json" >> "$GITHUB_OUTPUT"
+
+      - name: Submit to TestFlight
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_ID: ${{ steps.build.outputs.id }}
+        run: |
+          "$RUNNER_TEMP/eas/node_modules/.bin/eas" submit --platform ios --profile production \
+            --id "$BUILD_ID" --non-interactive --wait

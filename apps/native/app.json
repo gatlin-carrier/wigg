@@ -2,16 +2,24 @@
   "expo": {
     "name": "WIGG",
     "slug": "wigg",
+    "owner": "gcarrier",
     "scheme": "wigg",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#141631",
     "ios": {
       "supportsTablet": false,
-      "usesAppleSignIn": true
+      "bundleIdentifier": "app.wigg",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
-    "android": {},
+    "android": {
+      "package": "app.wigg"
+    },
     "plugins": [
       "expo-router",
       "expo-status-bar",
