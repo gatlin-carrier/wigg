@@ -29,7 +29,12 @@ function AddWiggProbe() {
   return <div data-testid="add-wigg-probe">{`${state?.media?.type}:${state?.media?.title}`}</div>;
 }
 
-function mockGame(points: Array<ReturnType<typeof point>>, options: { pointsFail?: boolean } = {}) {
+type Report = { aspect: string; outcome: string; click_range: string | null; media_id?: string };
+
+function mockGame(
+  points: Array<ReturnType<typeof point>>,
+  options: { pointsFail?: boolean; reports?: Report[]; reportsMissing?: boolean } = {},
+) {
   server.use(
     http.get('*/functions/v1/tmdb/genre/movie/list', () => HttpResponse.json({ genres: [] })),
     http.post('*/functions/v1/fetch-game-details', () =>
@@ -53,6 +58,15 @@ function mockGame(points: Array<ReturnType<typeof point>>, options: { pointsFail
         { id: OTHER_GAME_MEDIA_ID, external_ids: { igdb_id: '999999' } },
       ]),
     ),
+    http.get('*/rest/v1/click_reports', () => {
+      if (options.reportsMissing) {
+        return HttpResponse.json(
+          { code: 'PGRST205', message: "Could not find the table 'public.click_reports' in the schema cache" },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json(options.reports ?? []);
+    }),
     http.get('*/rest/v1/wigg_points', ({ request }) => {
       if (options.pointsFail) {
         return HttpResponse.json({ message: 'database unavailable' }, { status: 500 });
@@ -181,5 +195,45 @@ describe('2.0 game page (/media/game/:id behind wigg-2-0)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Community WIGG Curve' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'When does it get good?' })).not.toBeInTheDocument();
+  });
+
+  it('still answers from older ratings before the 2.0 answers table exists', async () => {
+    mockGame(
+      [point('a', GAME_MEDIA_ID, 3600), point('b', GAME_MEDIA_ID, 1800), point('c', GAME_MEDIA_ID, 2160)],
+      { reportsMissing: true },
+    );
+    renderGame();
+
+    const answer = await screen.findByRole('region', { name: 'When does it get good?' });
+    expect(await within(answer).findByText('In the first hour')).toBeInTheDocument();
+    expect(within(answer).queryByRole('group', { name: 'Show answers for' })).not.toBeInTheDocument();
+  });
+
+  it('adds 2.0 answers, lists never and still playing apart, and offers Story and Gameplay views', async () => {
+    mockGame([point('a', GAME_MEDIA_ID, 1800)], {
+      reports: [
+        { aspect: 'story', outcome: 'clicked', click_range: '20h+' },
+        { aspect: 'story', outcome: 'clicked', click_range: '20h+' },
+        { aspect: 'both', outcome: 'clicked', click_range: '5-10h' },
+        { aspect: 'gameplay', outcome: 'never', click_range: null },
+        { aspect: 'both', outcome: 'still_playing', click_range: null },
+      ],
+    });
+    const user = userEvent.setup();
+    renderGame();
+
+    const answer = await screen.findByRole('region', { name: 'When does it get good?' });
+    expect(await within(answer).findByText('5–10 hours in')).toBeInTheDocument();
+    expect(within(answer).getByText('1 say it never clicked · 1 still playing')).toBeInTheDocument();
+    expect(within(answer).getByText(/Half of 4 players who said when it clicked/)).toBeInTheDocument();
+
+    await user.click(within(answer).getByRole('button', { name: 'Story' }));
+    expect(within(answer).getByRole('button', { name: 'Story' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(answer).getByText('After 20+ hours')).toBeInTheDocument();
+    expect(within(answer).queryByText(/never clicked/)).not.toBeInTheDocument();
+
+    await user.click(within(answer).getByRole('button', { name: 'Gameplay' }));
+    expect(within(answer).getByText('Too early to call')).toBeInTheDocument();
+    expect(within(answer).getByText('1 say it never clicked · 1 still playing')).toBeInTheDocument();
   });
 });

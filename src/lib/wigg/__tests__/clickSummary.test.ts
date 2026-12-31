@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLICK_BUCKETS, MIN_RATINGS_FOR_ANSWER, summarizeClickPoints } from '../clickSummary';
+import { CLICK_BUCKETS, MIN_RATINGS_FOR_ANSWER, summarizeClickPoints, summarizeClicks } from '../clickSummary';
 
 const sec = (value: number) => ({ pos_kind: 'sec' as const, pos_value: value });
 const HOUR = 3600;
@@ -75,5 +75,65 @@ describe('summarizeClickPoints', () => {
   it('trusts the database count over the number of points it sent back', () => {
     const summary = summarizeClickPoints([sec(HOUR), sec(HOUR), sec(HOUR)], 1200);
     expect(summary.count).toBe(1200);
+  });
+});
+
+describe('summarizeClicks with 2.0 answers', () => {
+  const report = (
+    aspect: 'gameplay' | 'story' | 'both',
+    outcome: 'clicked' | 'never' | 'still_playing',
+    click_range: '1-3h' | '5-10h' | '20h+' | null = null,
+  ) => ({ aspect, outcome, click_range });
+
+  it('mixes ranges with older exact times and answers with a range only', () => {
+    const summary = summarizeClicks({
+      points: [sec(2 * HOUR)],
+      pointCount: 1,
+      reports: [report('both', 'clicked', '1-3h'), report('gameplay', 'clicked', '5-10h')],
+    });
+    expect(summary.status).toBe('answer');
+    expect(summary.count).toBe(3);
+    expect(summary.bucketId).toBe('1-3h');
+    expect(summary.halfwaySec).toBeUndefined();
+  });
+
+  it('counts never and still playing apart from the time answer', () => {
+    const summary = summarizeClicks({
+      reports: [
+        report('both', 'never'),
+        report('both', 'still_playing'),
+        report('story', 'clicked', '20h+'),
+      ],
+    });
+    expect(summary.count).toBe(3);
+    expect(summary.timedCount).toBe(1);
+    expect(summary.neverCount).toBe(1);
+    expect(summary.stillPlayingCount).toBe(1);
+    expect(summary.status).toBe('early');
+  });
+
+  it('shows story answers in the story view, with "both" counted in each', () => {
+    const reports = [
+      report('story', 'clicked', '20h+'),
+      report('story', 'clicked', '20h+'),
+      report('both', 'clicked', '5-10h'),
+      report('gameplay', 'clicked', '1-3h'),
+    ];
+    const story = summarizeClicks({ reports, view: 'story', points: [sec(60)], pointCount: 1 });
+    expect(story.count).toBe(3);
+    expect(story.bucketId).toBe('20h+');
+
+    const gameplay = summarizeClicks({ reports, view: 'gameplay' });
+    expect(gameplay.count).toBe(2);
+    expect(gameplay.status).toBe('early');
+  });
+
+  it('never turns a never-clicked answer into a time', () => {
+    const summary = summarizeClicks({
+      reports: [report('both', 'never'), report('both', 'never'), report('both', 'never')],
+    });
+    expect(summary.timedCount).toBe(0);
+    expect(summary.buckets.every(bucket => bucket.count === 0)).toBe(true);
+    expect(summary.status).toBe('early');
   });
 });

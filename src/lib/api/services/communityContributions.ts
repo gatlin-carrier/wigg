@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { formatDuration } from '@/lib/wigg/format';
 import type { Enums } from '@/integrations/supabase/types';
+import { isClickBucketId, type ClickReport } from '@/lib/wigg/clickSummary';
 
 export interface CommunityContributionIdentity {
   type: Enums<'media_type'>;
@@ -17,6 +18,31 @@ export interface CommunityContributionPoint {
 export interface CommunityContributionsResult {
   points: CommunityContributionPoint[];
   count: number;
+  /** 2.0 "when did it click" answers. Only filled when asked for with includeReports. */
+  reports?: ClickReport[];
+}
+
+/** PostgREST and Postgres codes for a table that isn't there yet. */
+const MISSING_TABLE_CODES = new Set(['PGRST205', '42P01']);
+
+async function fetchClickReports(mediaIds: string[]): Promise<ClickReport[]> {
+  const { data, error } = await supabase
+    .from('click_reports')
+    .select('aspect,outcome,click_range')
+    .in('media_id', mediaIds)
+    .limit(5000);
+
+  if (error) {
+    // Before the click_reports migration runs there are simply no 2.0 answers yet.
+    if (MISSING_TABLE_CODES.has((error as { code?: string }).code ?? '')) return [];
+    throw error;
+  }
+
+  return (data ?? []).map(row => ({
+    aspect: row.aspect,
+    outcome: row.outcome,
+    click_range: isClickBucketId(row.click_range) ? row.click_range : null,
+  }));
 }
 
 interface MediaIdentityRow {
@@ -67,9 +93,9 @@ function matchesMediaIdentity(
 
 export async function fetchCommunityContributions(
   identity: CommunityContributionIdentity,
-  options: { limit?: number } = {},
+  options: { limit?: number; includeReports?: boolean } = {},
 ): Promise<CommunityContributionsResult> {
-  const { limit = 50 } = options;
+  const { limit = 50, includeReports = false } = options;
   const { data: mediaRows, error: mediaError } = await supabase
     .from('media')
     .select('id,external_ids')
@@ -81,14 +107,17 @@ export async function fetchCommunityContributions(
   const mediaIds = ((mediaRows ?? []) as MediaIdentityRow[])
     .filter(row => matchesMediaIdentity(row, identity))
     .map(row => row.id);
-  if (mediaIds.length === 0) return { points: [], count: 0 };
+  if (mediaIds.length === 0) return { points: [], count: 0, ...(includeReports ? { reports: [] } : {}) };
 
-  const { data, error, count } = await supabase
-    .from('wigg_points')
-    .select('id,pos_kind,pos_value', { count: 'exact' })
-    .in('media_id', mediaIds)
-    .order('pos_value', { ascending: true })
-    .limit(limit);
+  const [{ data, error, count }, reports] = await Promise.all([
+    supabase
+      .from('wigg_points')
+      .select('id,pos_kind,pos_value', { count: 'exact' })
+      .in('media_id', mediaIds)
+      .order('pos_value', { ascending: true })
+      .limit(limit),
+    includeReports ? fetchClickReports(mediaIds) : Promise.resolve(undefined),
+  ]);
 
   if (error) throw error;
 
@@ -100,7 +129,7 @@ export async function fetchCommunityContributions(
     }))
     .sort((a, b) => a.pos_value - b.pos_value);
 
-  return { points, count: count ?? points.length };
+  return { points, count: count ?? points.length, ...(reports ? { reports } : {}) };
 }
 
 export function formatContributionPosition(point: CommunityContributionPoint): string {

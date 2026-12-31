@@ -39,16 +39,38 @@ export interface ClickPoint {
   pos_value: number;
 }
 
+export type ClickAspect = 'gameplay' | 'story' | 'both';
+export type ClickOutcome = 'clicked' | 'never' | 'still_playing';
+export type ClickView = 'overall' | 'gameplay' | 'story';
+
+/** An answer from the 2.0 rating flow: a range, not a made-up exact time. */
+export interface ClickReport {
+  aspect: ClickAspect;
+  outcome: ClickOutcome;
+  click_range: ClickBucketId | null;
+}
+
+export function isClickBucketId(value: unknown): value is ClickBucketId {
+  return CLICK_BUCKETS.some(bucket => bucket.id === value);
+}
+
 export interface ClickSummary {
   /** 'none': nobody rated. 'early': too few timed ratings to answer. 'answer': enough to answer. */
   status: 'none' | 'early' | 'answer';
-  /** Every rating for the title, as the database counts them. */
+  /** Every rating and answer for the title in this view. */
   count: number;
-  /** Ratings with a play time, the only ones a time answer can use. */
+  /** Ratings and answers that say when it clicked, the only ones a time answer can use. */
   timedCount: number;
-  /** Half of the timed ratings say it clicked by this many seconds. Only with an answer. */
+  /** Answers saying it never clicked. */
+  neverCount: number;
+  /** Answers from people still playing. */
+  stillPlayingCount: number;
+  /**
+   * Half of the timed ratings say it clicked by this many seconds. Only with an answer,
+   * and only when every timed rating has an exact time (2.0 answers are ranges).
+   */
   halfwaySec?: number;
-  /** The range holding halfwaySec. Only with an answer. */
+  /** The range by which half of the timed ratings say it clicked. Only with an answer. */
   bucketId?: ClickBucketId;
   buckets: Array<{ id: ClickBucketId; label: string; count: number }>;
 }
@@ -61,42 +83,77 @@ export function clickHeadline(bucketId: ClickBucketId): string {
   return CLICK_BUCKETS.find(bucket => bucket.id === bucketId)?.headline ?? '';
 }
 
+function reportFitsView(report: ClickReport, view: ClickView): boolean {
+  if (view === 'overall') return true;
+  return report.aspect === view || report.aspect === 'both';
+}
+
+export interface SummarizeClicksInput {
+  /** Older WIGG points. They have no aspect, so they count only in the overall view. */
+  points?: readonly ClickPoint[];
+  /** The database's count of those points, which can be more than were read. */
+  pointCount?: number;
+  reports?: readonly ClickReport[];
+  view?: ClickView;
+}
+
 /**
- * Turns a game's ratings into "when does it get good": only real play times count,
- * and with too few of them there is no answer rather than a guess.
+ * Turns a game's ratings into "when does it get good": only real play times and
+ * ranges count, and with too few of them there is no answer rather than a guess.
  */
-export function summarizeClickPoints(points: readonly ClickPoint[], totalCount: number): ClickSummary {
-  const times = points
-    .filter(point => point.pos_kind === 'sec' && Number.isFinite(point.pos_value) && point.pos_value >= 0)
-    .map(point => point.pos_value)
-    .sort((a, b) => a - b);
+export function summarizeClicks({
+  points = [],
+  pointCount = 0,
+  reports = [],
+  view = 'overall',
+}: SummarizeClicksInput): ClickSummary {
+  const usePoints = view === 'overall';
+  const times = usePoints
+    ? points
+        .filter(point => point.pos_kind === 'sec' && Number.isFinite(point.pos_value) && point.pos_value >= 0)
+        .map(point => point.pos_value)
+        .sort((a, b) => a - b)
+    : [];
+  const viewReports = reports.filter(report => reportFitsView(report, view));
+  const rangedReports = viewReports.filter(
+    report => report.outcome === 'clicked' && isClickBucketId(report.click_range),
+  );
+
+  const order = CLICK_BUCKETS.map(bucket => bucket.id);
+  const ordinals: number[] = [
+    ...times.map(seconds => order.indexOf(bucketFor(seconds).id)),
+    ...rangedReports.map(report => order.indexOf(report.click_range as ClickBucketId)),
+  ].sort((a, b) => a - b);
 
   const counts = new Map<ClickBucketId, number>();
-  for (const seconds of times) {
-    const id = bucketFor(seconds).id;
+  for (const ordinal of ordinals) {
+    const id = order[ordinal];
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
-
-  const count = Math.max(totalCount, points.length);
   const buckets = CLICK_BUCKETS.map(bucket => ({
     id: bucket.id,
     label: bucket.label,
     count: counts.get(bucket.id) ?? 0,
   }));
 
-  if (count === 0) return { status: 'none', count: 0, timedCount: 0, buckets };
-  if (times.length < MIN_RATINGS_FOR_ANSWER) {
-    return { status: 'early', count, timedCount: times.length, buckets };
-  }
+  const neverCount = viewReports.filter(report => report.outcome === 'never').length;
+  const stillPlayingCount = viewReports.filter(report => report.outcome === 'still_playing').length;
+  const pointTotal = usePoints ? Math.max(pointCount, points.length) : 0;
+  const count = pointTotal + viewReports.length;
+  const timedCount = ordinals.length;
+  const base = { count, timedCount, neverCount, stillPlayingCount, buckets };
 
-  // The smallest time that at least half of the ratings are at or below.
-  const halfwaySec = times[Math.ceil(times.length / 2) - 1];
-  return {
-    status: 'answer',
-    count,
-    timedCount: times.length,
-    halfwaySec,
-    bucketId: bucketFor(halfwaySec).id,
-    buckets,
-  };
+  if (count === 0) return { status: 'none', ...base };
+  if (timedCount < MIN_RATINGS_FOR_ANSWER) return { status: 'early', ...base };
+
+  // The smallest range (or time) that at least half of the timed ratings are at or below.
+  const halfwayIndex = Math.ceil(timedCount / 2) - 1;
+  const bucketId = order[ordinals[halfwayIndex]];
+  const halfwaySec = rangedReports.length === 0 ? times[halfwayIndex] : undefined;
+  return { status: 'answer', ...base, halfwaySec, bucketId };
+}
+
+/** Older WIGG points only. */
+export function summarizeClickPoints(points: readonly ClickPoint[], totalCount: number): ClickSummary {
+  return summarizeClicks({ points, pointCount: totalCount });
 }
