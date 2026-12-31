@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Enums } from '@/integrations/supabase/types';
-import type { AnyClickBucketId, ClickAspect, ClickOutcome } from '@/lib/wigg/clickSummary';
+import type { AnyClickBucketId, ClickAspect, ClickOutcome } from '@shared/wigg/clickSummary';
 
 export interface SaveClickReportParams {
   userId: string;

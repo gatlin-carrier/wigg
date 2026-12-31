@@ -1,6 +1,6 @@
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { isFeatureFlagEnabled } from '@/lib/featureFlags';
-import { clickScaleFor } from '@/lib/wigg/clickSummary';
+import { clickScaleFor } from '@shared/wigg/clickSummary';
 import AddWigg from '../AddWigg';
 import RatingFlowV2, { type RatingFlowState } from './RatingFlowV2';
 

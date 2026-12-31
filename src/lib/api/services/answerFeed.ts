@@ -7,7 +7,7 @@ import {
   clickScaleFor,
   isAnyClickBucketId,
   type ClickOutcome,
-} from '@/lib/wigg/clickSummary';
+} from '@shared/wigg/clickSummary';
 
 export type FeedMediaType = 'movie' | 'tv' | 'game' | 'book' | 'manga' | 'podcast';
 

@@ -12,6 +12,16 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.navy } }}>
       <Stack.Protected guard={status === 'signedIn'}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="title/[kind]/[id]"
+          options={{
+            headerShown: true,
+            headerBackTitle: 'Back',
+            headerTintColor: colors.yellow,
+            headerStyle: { backgroundColor: colors.navy },
+            headerShadowVisible: false,
+          }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="sign-in" />

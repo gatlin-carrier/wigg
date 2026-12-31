@@ -1,4 +1,4 @@
-import type { Enums } from '@/integrations/supabase/types';
+import type { Enums } from '../supabase/database.types';
 import { formatDuration } from './format';
 
 /** Fewer timed ratings than this and the game page says it's too early to call. */

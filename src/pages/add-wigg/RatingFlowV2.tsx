@@ -16,7 +16,7 @@ import {
   type ClickAspect,
   type ClickOutcome,
   type ClickScaleId,
-} from '@/lib/wigg/clickSummary';
+} from '@shared/wigg/clickSummary';
 import { cn } from '@/lib/utils';
 import { ClickSlider } from '@/components/wigg2/ClickSlider';
 import { SegmentedControl } from '@/components/wigg2/SegmentedControl';

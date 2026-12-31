@@ -13,9 +13,9 @@ import { getImageUrl, getMovieDetails, getTvDetails } from '@/integrations/tmdb/
 import { fetchWorkDetails } from '@/integrations/openlibrary/client';
 import { getManga, getPodcast, mangaCoverUrl } from '@/integrations/catalog/client';
 import { fetchCommunityContributions } from '@/lib/api/services/communityContributions';
-import { formatRating10, normalizeRatingTo10 } from '@/lib/ratings';
-import { summarizeClicks } from '@/lib/wigg/clickSummary';
-import { formatRuntime } from '@/lib/wigg/format';
+import { formatRating10, normalizeRatingTo10 } from '@shared/ratings/ratings';
+import { summarizeClicks } from '@shared/wigg/clickSummary';
+import { formatRuntime } from '@shared/wigg/format';
 import { ClickAnswer } from './ClickAnswer';
 import type { MediaDetailsV2Source } from './mediaDetailsV2Sources';
 

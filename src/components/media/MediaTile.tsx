@@ -11,7 +11,7 @@ import { useUserWiggs } from '@/hooks/useUserWiggs';
 import { useUserWiggsDataLayer } from '@/data/hooks/useUserWiggsDataLayer';
 import { useFeatureFlag } from '@/lib/featureFlags';
 import { useAuth } from '@/hooks/useAuth';
-import { formatT2G } from '@/lib/wigg/format';
+import { formatT2G } from '@shared/wigg/format';
 import { classifyPeakFromSegments, resampleSegments } from '@/lib/wigg/analysis';
 import QuickWiggModal, { type QuickWiggVariant, type QuickWiggMedia, type QuickWiggUnits, type QuickWiggResult } from '@/components/wigg/QuickWiggModal';
 import { supabase } from '@/integrations/supabase/client';

@@ -68,3 +68,16 @@ describe('SearchScreen', () => {
     expect(search).toHaveBeenCalledWith('elden ring', 'all');
   });
 });
+
+describe('SearchScreen results', () => {
+  it('opens the title a result is for', async () => {
+    const onOpen = jest.fn();
+    await render(
+      <SearchScreen search={jest.fn(async () => ({ items: [eldenRing, nightreign], failedCount: 0 }))} onOpen={onOpen} initialQuery="elden ring" />
+    );
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Best match: Elden Ring, Game, 2022' }));
+
+    expect(onOpen).toHaveBeenCalledWith(eldenRing);
+  });
+});

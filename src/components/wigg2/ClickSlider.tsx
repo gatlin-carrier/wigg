@@ -1,4 +1,4 @@
-import { CLICK_BUCKETS } from '@/lib/wigg/clickSummary';
+import { CLICK_BUCKETS } from '@shared/wigg/clickSummary';
 
 type SliderBucket = { id: string; short: string };
 import { cn } from '@/lib/utils';
