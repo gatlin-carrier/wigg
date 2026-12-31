@@ -15,6 +15,7 @@ export const supabase = createWiggClient({
   anonKey: supabaseConfig.anonKey,
   storage: AsyncStorage,
   detectSessionInUrl: false,
+  flowType: 'pkce',
 });
 
 // Refresh the sign-in only while the app is on screen, as Supabase advises for phones.

@@ -1,9 +1,24 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { WiggClient } from '@shared/supabase/createWiggClient';
+import {
+  signInWithApple,
+  signInWithBrowser,
+  type AppleSignInDeps,
+  type BrowserSignInDeps,
+  type SignInResult,
+} from './socialSignIn';
 
 /** The part of the Supabase client sign-in needs, so tests can pass a stand-in. */
 export type AuthClient = Pick<WiggClient, 'auth'>;
+
+export type SocialProvider = 'apple' | 'google' | 'github';
+
+/** How the phone opens Apple's sheet and the browser sheet. The app passes the real ones; tests pass stand-ins. */
+export interface SocialSignInDeps {
+  apple: AppleSignInDeps;
+  browser: BrowserSignInDeps;
+}
 
 type AuthStatus = 'loading' | 'signedIn' | 'signedOut';
 
@@ -11,12 +26,21 @@ interface AuthValue {
   status: AuthStatus;
   session: Session | null;
   signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>;
+  signInWith: (provider: SocialProvider) => Promise<SignInResult>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
 
-export function AuthProvider({ client, children }: { client: AuthClient; children: ReactNode }) {
+export function AuthProvider({
+  client,
+  social,
+  children,
+}: {
+  client: AuthClient;
+  social?: SocialSignInDeps;
+  children: ReactNode;
+}) {
   const [session, setSession] = useState<Session | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -45,11 +69,17 @@ export function AuthProvider({ client, children }: { client: AuthClient; childre
         const { error } = await client.auth.signInWithPassword({ email, password });
         return { error: error?.message ?? null };
       },
+      signInWith: async (provider) => {
+        if (!social) return { error: 'This sign-in is not set up in this build.' };
+        return provider === 'apple'
+          ? signInWithApple(client, social.apple)
+          : signInWithBrowser(client, provider, social.browser);
+      },
       signOut: async () => {
         await client.auth.signOut();
       },
     }),
-    [client, loaded, session]
+    [client, social, loaded, session]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

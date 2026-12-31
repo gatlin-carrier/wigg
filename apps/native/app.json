@@ -8,10 +8,16 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#141631",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "usesAppleSignIn": true
     },
     "android": {},
-    "plugins": ["expo-router", "expo-status-bar", "expo-web-browser"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-apple-authentication"
+    ],
     "experiments": {
       "typedRoutes": true,
       "tsconfigPaths": true
