@@ -29,6 +29,7 @@ const reports = [
   { id: 'r2', aspect: 'both', outcome: 'clicked', click_range: 'min-20-30', note: 'The Silver Surfer shows up.', spoiler: '1', created_at: minutesAgo(30), media: fantastic4, profiles: { id: 'u2', username: 'sam' } },
 ];
 const points = [
+  { id: 'p0', pos_kind: 'sec', pos_value: 3600, unit_kind: null, unit_number: null, reason_short: 'Gets good at 1h 0m - Rating: 0', spoiler: '0', created_at: minutesAgo(600), media: { ...fireEmblem, title: 'Hollow Knight: Silksong' }, profiles: { id: 'u1', username: 'gat' } },
   { id: 'p1', pos_kind: 'percent', pos_value: 25, unit_kind: 'episode', unit_number: 2, reason_short: 'Hogwarts at last', spoiler: '0', created_at: minutesAgo(120), media: potter, profiles: { id: 'u1', username: 'gat' } },
 ];
 
@@ -73,7 +74,7 @@ describe('2.0 feed (/feed behind wigg-2-0)', () => {
     expect(screen.getByRole('heading', { level: 1, name: "What's clicking" })).toBeInTheDocument();
     const list = await screen.findByRole('list', { name: 'Latest answers' });
     const items = within(list).getAllByRole('listitem');
-    expect(items).toHaveLength(3);
+    expect(items).toHaveLength(4);
 
     expect(items[0]).toHaveTextContent("Fire Emblem: Fortune's Weave");
     expect(items[0]).toHaveTextContent('Still playing');
@@ -87,6 +88,10 @@ describe('2.0 feed (/feed behind wigg-2-0)', () => {
 
     expect(items[2]).toHaveTextContent('By episode 2');
     expect(items[2]).toHaveTextContent('Hogwarts at last');
+
+    // Older ratings' made-up notes ("Gets good at 1h 0m - Rating: 0") only repeat the answer.
+    expect(items[3]).toHaveTextContent('1–3 hours in');
+    expect(items[3]).not.toHaveTextContent('Gets good at');
   });
 
   it('hides a note marked as a spoiler until asked', async () => {

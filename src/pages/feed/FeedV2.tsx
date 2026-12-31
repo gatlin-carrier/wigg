@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { formatDistanceToNowStrict } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Highlight } from '@/components/wigg2/Highlight';
 import { SegmentedControl } from '@/components/wigg2/SegmentedControl';
 import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAnswerFeed, type FeedAnswer, type FeedMediaType } from '@/lib/api/services/answerFeed';
+import { fetchAnswerFeed, type FeedMediaType } from '@/lib/api/services/answerFeed';
+import { AnswerCard } from './AnswerCard';
 
 type Filter = 'all' | FeedMediaType;
 
@@ -19,58 +17,6 @@ const FILTERS: Array<{ value: Filter; label: string }> = [
   { value: 'game', label: 'Games' },
   { value: 'book', label: 'Books' },
 ];
-
-const TYPE_LABEL: Record<string, string> = {
-  movie: 'Movie',
-  tv: 'TV',
-  game: 'Game',
-  book: 'Book',
-  anime: 'Anime',
-  podcast: 'Podcast',
-};
-
-function AnswerCard({ item }: { item: FeedAnswer }) {
-  const [showNote, setShowNote] = useState(false);
-  const ago = Number.isNaN(Date.parse(item.createdAt))
-    ? undefined
-    : `${formatDistanceToNowStrict(new Date(item.createdAt))} ago`;
-  const meta = [TYPE_LABEL[item.type] ?? item.type, item.username ? `@${item.username}` : undefined, ago]
-    .filter(Boolean)
-    .join(' · ');
-
-  return (
-    <li className="rounded-2xl border-2 border-wz-ink/15 bg-card p-4">
-      <p className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">{meta}</p>
-      <h2 className="mt-1 font-display text-xl leading-tight text-foreground">
-        {item.href ? (
-          <Link
-            to={item.href}
-            className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {item.title}
-          </Link>
-        ) : (
-          item.title
-        )}
-      </h2>
-      <p className="mt-2 text-base font-medium text-foreground">
-        {item.clicked ? <Highlight>{item.answer}</Highlight> : item.answer}
-      </p>
-      {item.note &&
-        (item.spoiler && !showNote ? (
-          <button
-            type="button"
-            onClick={() => setShowNote(true)}
-            className="mt-2 inline-flex min-h-11 items-center rounded-lg px-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Show note (spoilers)
-          </button>
-        ) : (
-          <p className="mt-2 text-sm text-muted-foreground">{`“${item.note}”`}</p>
-        ))}
-    </li>
-  );
-}
 
 /** The 2.0 feed: the newest answers on WIGG, each in words on its title's own scale. */
 export default function FeedV2({ embedded = false }: { embedded?: boolean }) {
@@ -83,7 +29,7 @@ export default function FeedV2({ embedded = false }: { embedded?: boolean }) {
 
   const feedQuery = useQuery({
     queryKey: ['feed-v2', filter],
-    queryFn: () => fetchAnswerFeed(filter === 'all' ? undefined : filter),
+    queryFn: () => fetchAnswerFeed({ type: filter === 'all' ? undefined : filter }),
     staleTime: 1000 * 60,
   });
   const { refetch } = feedQuery;

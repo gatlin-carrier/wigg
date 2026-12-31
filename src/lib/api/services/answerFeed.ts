@@ -66,6 +66,14 @@ export function titlePagePathFor(type: string, externalIds: unknown): string | u
   return undefined;
 }
 
+/** Older ratings saved a made-up note like "Gets good at 1h 0m - Rating: 0"; it repeats the answer. */
+const GENERATED_NOTE = /^Gets good at .+ - Rating: \d+$/;
+
+function realNote(note: string | null | undefined): string | undefined {
+  const trimmed = note?.trim();
+  return trimmed && !GENERATED_NOTE.test(trimmed) ? trimmed : undefined;
+}
+
 function reportAnswer(type: string, outcome: ClickOutcome, range: unknown): { answer: string; clicked: boolean } {
   if (outcome === 'never') return { answer: 'Never clicked', clicked: false };
   if (outcome === 'still_playing') return { answer: STILL[type] ?? 'Still going', clicked: false };
@@ -84,8 +92,14 @@ function pointAnswer(
   return `Clicked at ${formatContributionPosition({ id: '', pos_kind: point.pos_kind, pos_value: point.pos_value })}`;
 }
 
-/** The newest answers on WIGG, 2.0 answers and older ratings together, newest first. */
-export async function fetchAnswerFeed(type?: FeedMediaType): Promise<FeedAnswer[]> {
+/**
+ * The newest answers on WIGG, 2.0 answers and older ratings together, newest first.
+ * With a user id, only that person's answers.
+ */
+export async function fetchAnswerFeed(
+  options: { type?: FeedMediaType; userId?: string } = {},
+): Promise<FeedAnswer[]> {
+  const { type, userId } = options;
   let reportsQuery = supabase
     .from('click_reports')
     .select('id,outcome,click_range,note,spoiler,created_at,media!inner(title,type,external_ids),profiles!inner(username)')
@@ -99,6 +113,10 @@ export async function fetchAnswerFeed(type?: FeedMediaType): Promise<FeedAnswer[
   if (type) {
     reportsQuery = reportsQuery.eq('media.type', type);
     pointsQuery = pointsQuery.eq('media.type', type);
+  }
+  if (userId) {
+    reportsQuery = reportsQuery.eq('user_id', userId);
+    pointsQuery = pointsQuery.eq('user_id', userId);
   }
 
   const [reports, points] = await Promise.all([reportsQuery, pointsQuery]);
@@ -138,7 +156,7 @@ export async function fetchAnswerFeed(type?: FeedMediaType): Promise<FeedAnswer[
         unit_number: row.unit_number,
       }),
       clicked: true,
-      note: row.reason_short ?? undefined,
+      note: realNote(row.reason_short),
       spoiler: row.spoiler !== '0',
     };
   });
