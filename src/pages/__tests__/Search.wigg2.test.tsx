@@ -507,7 +507,9 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('still shows working provider results when only one provider is down', async () => {
+  it('shows available results and promotes the recovered game after retry', async () => {
+    const user = userEvent.setup();
+    let offline = true;
     mockProviders({
       tmdbResults: [
         { id: 88001, media_type: 'movie', title: 'Elden Ring', release_date: '2024-01-01', vote_average: 6 },
@@ -515,7 +517,9 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     });
     server.use(
       http.post(`${FUNCTIONS}/search-games`, () =>
-        HttpResponse.json({ error: 'games down' }, { status: 500 }),
+        offline
+          ? HttpResponse.json({ error: 'games down' }, { status: 500 })
+          : HttpResponse.json({ games: [{ id: 1942, name: 'Elden Ring', rating: 96, releaseDate: 2022 }] }),
       ),
     );
     renderSearch('/search?q=Elden%20Ring&ff=wigg-2-0');
@@ -524,6 +528,14 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(
       screen.getByRole('link', { name: /Elden Ring/ }).getAttribute('href'),
     ).toBe('/media/tmdb/88001');
+    expect(screen.getByRole('status')).toHaveTextContent('Games unavailable');
+    offline = false;
+    await user.click(screen.getByRole('button', { name: 'Retry missing results' }));
+    await waitFor(() => {
+      const best = screen.getByRole('region', { name: 'Best match' });
+      expect(within(best).getByRole('link')).toHaveAttribute('href', '/media/game/1942');
+    });
+    expect(screen.queryByText(/Games unavailable/)).not.toBeInTheDocument();
   });
 
   it('drops items missing destination ids and never calls smart-search for echoed suggestions', async () => {
