@@ -42,7 +42,7 @@ function renderAt(url: string) {
 }
 
 it('opens the tab named in the address', () => {
-  renderAt('/dashboard?tab=feed');
+  renderAt('/dashboard?tab=feed&ff=-wigg-2-0');
   expect(screen.getByRole('tab', { name: 'Feed' }).getAttribute('aria-selected')).toBe('true');
   expect(screen.getByText('feed list inside dashboard')).toBeTruthy();
 });

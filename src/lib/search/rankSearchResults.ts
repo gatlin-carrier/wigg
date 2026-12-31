@@ -56,6 +56,12 @@ function editDistanceAtMost(a: string, b: string, maxDistance: number): number |
   return prev[cols - 1] <= maxDistance ? prev[cols - 1] : null;
 }
 
+export function isCloseGameTitle(query: string, title: string): boolean {
+  const normalized = normalizeTitle(query);
+  return normalized.length >= 6 && normalized.length <= 100 &&
+    editDistanceAtMost(normalized, normalizeTitle(title), 2) !== null;
+}
+
 export function scoreTitleMatch(query: string, title: string): number {
   const nq = normalizeTitle(query);
   const nt = normalizeTitle(title);

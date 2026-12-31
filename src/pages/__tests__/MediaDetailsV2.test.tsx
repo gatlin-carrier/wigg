@@ -280,7 +280,7 @@ describe('2.0 movie, TV and book pages (behind wigg-2-0)', () => {
 
   it('keeps the current page when 2.0 is off', async () => {
     mockCatalog([]);
-    renderAt('/media/tmdb/617126');
+    renderAt('/media/tmdb/617126?ff=-wigg-2-0');
 
     expect(await screen.findByRole('heading', { name: 'Community WIGG Curve' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'When does it get good?' })).not.toBeInTheDocument();

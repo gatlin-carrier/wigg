@@ -135,7 +135,7 @@ describe('2.0 feed (/feed behind wigg-2-0)', () => {
 
   it('keeps the current feed when 2.0 is off', async () => {
     mockFeed({ empty: true });
-    renderFeed('/feed');
+    renderFeed('/feed?ff=-wigg-2-0');
 
     expect(await screen.findByText('No wigg points found with current filters.')).toBeInTheDocument();
   });
