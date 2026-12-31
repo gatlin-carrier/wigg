@@ -36,8 +36,9 @@ it click for you?", saved to the same tables as wigg.app's 2.0 rating) and Profi
 with sign-out and credits.
 
 Still to come: account deletion and the TMDB logo on the credits.
-The app ID (bundle identifier) isn't set yet, because it can't be changed after the
-first store upload.
+The app ID (bundle identifier) is `app.wigg` (the reverse of wigg.app, like Tomestead's
+`app.tomestead`), confirmed by Gat on Dec 31, 2026. It can't be changed after the first
+TestFlight upload.
 
 ## Sign-in setup
 
@@ -58,3 +59,33 @@ Sign in with Apple (Apple requires it on iPhone because Google and GitHub are of
    For testing in Expo Go, also add `host.exp.Exponent`.
 
 The app hides Apple's button where Apple doesn't offer it, such as Android.
+
+## TestFlight
+
+`.github/workflows/testflight.yml` ("Phone app to TestFlight") builds on Expo's
+servers and submits to TestFlight, like Tomestead's TestFlight Deploy. Before it
+builds, it stops unless `eas account:usage` shows the Free plan, iOS builds left
+this month (15, shared with Tomestead) and a $0 bill (`scripts/expoFreePlan.mjs`).
+It runs on GitHub's Linux runner, free for a public repo. It doesn't use a
+self-hosted Mac: WIGG's repo is public, so anyone's pull request could run code on it.
+
+GitHub shows the Actions tab's Run workflow button only once this file is on `main`.
+Then start it on `main`, or on `claude/phone-test` to try changes
+before they merge (Tomestead's phone test branch works the same way), or push a
+tag like `testflight-2027-01-02` on one of those branches.
+
+One-time setup before the first build:
+
+1. In this folder, run `npx eas-cli@28.5.0 init` signed in as `gcarrier`. It makes the
+   Expo project and writes `extra.eas.projectId` into `app.json`: commit that.
+2. In App Store Connect, make the app (New App, bundle ID `app.wigg`, name WIGG).
+   Register the bundle ID with Sign in with Apple turned on, under
+   Certificates, Identifiers & Profiles, if App Store Connect doesn't offer it yet.
+3. Run `npx eas-cli@28.5.0 credentials` here once: iOS, production, let Expo make the
+   signing files, then add the App Store Connect API key Tomestead already uses
+   (or a new one with the App Manager role).
+4. In the repo's Settings > Secrets and variables > Actions, add `EXPO_TOKEN`
+   (an access token from expo.dev/settings/access-tokens; Tomestead's works).
+
+The first build may need to run by hand (`npx eas-cli@28.5.0 build --platform ios
+--profile production` here) so Expo can set up the Sign in with Apple capability.

@@ -51,7 +51,7 @@ jobs:
         run: npm run typecheck
 
       - name: Run tests
-        run: npm test -- --ci
+        run: npm test -- --ci && npm run test:scripts
 
       # Builds the JavaScript for iPhone and Android with Metro. No Expo account,
       # no Apple or Google account, and no paid build service is used.
