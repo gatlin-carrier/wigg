@@ -152,4 +152,42 @@ describe('2.0 rating flow for movies, TV and books', () => {
     await user.click(screen.getByRole('button', { name: 'Back to The Lord of the Rings' }));
     expect(await screen.findByTestId('title-page')).toHaveTextContent('/media/openlibrary/OL27448W');
   });
+
+  it('asks about a manga by chapter, saves a chapter range and goes back to its MangaDex page', async () => {
+    const { saved, upserts } = mockSaves();
+    const user = userEvent.setup();
+    const mangaId = 'a1c7c817-4e59-43b7-9365-09675a149a6f';
+    renderFlow({
+      id: `mangadex:${mangaId}`,
+      title: 'One Piece',
+      type: 'manga',
+      year: 1997,
+      externalIds: { mangadex_id: mangaId },
+    });
+
+    expect(tickLabels()).toEqual(['ch 1', '2–5', '6–10', '11–25', '26–50', '51–100', '101+']);
+    expect(screen.getByRole('button', { name: "I'm still reading" })).toBeInTheDocument();
+    slideTo(2);
+    expect(screen.getByText('Chapters 6–10', { selector: '[aria-live]' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await screen.findByRole('heading', { name: /saved/i });
+    expect(saved[0]).toMatchObject({ aspect: 'both', outcome: 'clicked', click_range: 'ch-6-10' });
+    expect(upserts[0]).toMatchObject({ p_type: 'manga', p_external_ids: { mangadex_id: mangaId } });
+    await user.click(screen.getByRole('button', { name: 'Back to One Piece' }));
+    expect(await screen.findByTestId('title-page')).toHaveTextContent(`/media/mangadex/${mangaId}`);
+  });
+
+  it('asks about a podcast by episode and says still listening', async () => {
+    const { saved } = mockSaves();
+    const user = userEvent.setup();
+    renderFlow({ id: 'podcast:1200361736', title: 'The Daily', type: 'podcast', externalIds: { itunes_id: 1200361736 } });
+
+    expect(tickLabels()).toEqual(['ep 1', '2', '3–4', '5–6', '7–10', '11–20', '21+']);
+    await user.click(screen.getByRole('button', { name: "I'm still listening" }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await screen.findByRole('heading', { name: /saved/i });
+    expect(saved[0]).toMatchObject({ outcome: 'still_playing', click_range: null });
+  });
 });

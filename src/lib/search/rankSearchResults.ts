@@ -1,10 +1,12 @@
-export type SearchResultType = 'game' | 'tv' | 'movie' | 'book';
+export type SearchResultType = 'game' | 'tv' | 'movie' | 'book' | 'manga' | 'podcast';
 
 export const TYPE_LABELS: Record<SearchResultType, string> = {
   game: 'Game',
   tv: 'TV',
   movie: 'Movie',
   book: 'Book',
+  manga: 'Manga',
+  podcast: 'Podcast',
 };
 
 export interface SearchResultItem {

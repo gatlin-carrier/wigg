@@ -37,8 +37,11 @@ export const CLICK_BUCKETS: readonly ClickBucketDefinition[] = [
   { id: '20h+', short: '20+', label: '20+ hours', headline: 'After 20+ hours', below: Number.POSITIVE_INFINITY },
 ];
 
-/** The scales a title can be rated on: games in hours, movies in minutes, TV by episode, books by percent. */
-export type ClickScaleId = 'game' | 'movie' | 'tv' | 'book';
+/**
+ * The scales a title can be rated on: games in hours, movies in minutes, TV and podcasts by
+ * episode, books by percent, manga by chapter.
+ */
+export type ClickScaleId = 'game' | 'movie' | 'tv' | 'book' | 'podcast' | 'manga';
 
 export type MovieClickBucketId =
   | 'min-0-10'
@@ -57,8 +60,14 @@ export type BookClickBucketId =
   | 'pct-40-60'
   | 'pct-60-80'
   | 'pct-80+';
-/** A range on any scale. */
-export type AnyClickBucketId = ClickBucketId | MovieClickBucketId | TvClickBucketId | BookClickBucketId;
+export type MangaClickBucketId = 'ch-1' | 'ch-2-5' | 'ch-6-10' | 'ch-11-25' | 'ch-26-50' | 'ch-51-100' | 'ch-101+';
+/** A range on any scale. Podcasts share TV's episode ranges. */
+export type AnyClickBucketId =
+  | ClickBucketId
+  | MovieClickBucketId
+  | TvClickBucketId
+  | BookClickBucketId
+  | MangaClickBucketId;
 
 export interface ClickPoint {
   pos_kind: Enums<'pos_type'>;
@@ -123,17 +132,40 @@ const BOOK_BUCKETS: readonly ScaleBucket[] = [
   { id: 'pct-80+', short: '80+', label: 'In the last fifth', headline: 'In the last fifth', below: Number.POSITIVE_INFINITY },
 ];
 
+const MANGA_BUCKETS: readonly ScaleBucket[] = [
+  { id: 'ch-1', short: 'ch 1', label: 'The first chapter', headline: 'In the first chapter', below: 2 },
+  { id: 'ch-2-5', short: '2–5', label: 'Chapters 2–5', headline: 'By chapters 2–5', below: 6 },
+  { id: 'ch-6-10', short: '6–10', label: 'Chapters 6–10', headline: 'By chapters 6–10', below: 11 },
+  { id: 'ch-11-25', short: '11–25', label: 'Chapters 11–25', headline: 'By chapters 11–25', below: 26 },
+  { id: 'ch-26-50', short: '26–50', label: 'Chapters 26–50', headline: 'By chapters 26–50', below: 51 },
+  { id: 'ch-51-100', short: '51–100', label: 'Chapters 51–100', headline: 'By chapters 51–100', below: 101 },
+  { id: 'ch-101+', short: '101+', label: 'After chapter 100', headline: 'After chapter 100', below: Number.POSITIVE_INFINITY },
+];
+
+const episodeOf = (point: ClickPoint) =>
+  point.unit_kind === 'episode' && typeof point.unit_number === 'number' && point.unit_number >= 1
+    ? point.unit_number
+    : undefined;
+
 const SCALES: Record<ClickScaleId, ClickScale> = {
   game: { id: 'game', buckets: CLICK_BUCKETS, valueOf: secondsOf, formatValue: formatDuration, isSeconds: true },
   movie: { id: 'movie', buckets: MOVIE_BUCKETS, valueOf: secondsOf, formatValue: formatDuration, isSeconds: true },
-  tv: {
-    id: 'tv',
+  tv: { id: 'tv', buckets: TV_BUCKETS, valueOf: episodeOf, formatValue: value => `episode ${value}`, isSeconds: false },
+  podcast: {
+    id: 'podcast',
     buckets: TV_BUCKETS,
+    valueOf: episodeOf,
+    formatValue: value => `episode ${value}`,
+    isSeconds: false,
+  },
+  manga: {
+    id: 'manga',
+    buckets: MANGA_BUCKETS,
     valueOf: point =>
-      point.unit_kind === 'episode' && typeof point.unit_number === 'number' && point.unit_number >= 1
+      point.unit_kind === 'chapter' && typeof point.unit_number === 'number' && point.unit_number >= 1
         ? point.unit_number
         : undefined,
-    formatValue: value => `episode ${value}`,
+    formatValue: value => `chapter ${value}`,
     isSeconds: false,
   },
   book: {
@@ -154,7 +186,9 @@ export function clickScale(id: ClickScaleId = 'game'): ClickScale {
 
 /** Which scale a media type is rated on, or undefined for types 2.0 doesn't cover yet. */
 export function clickScaleFor(type: string | undefined): ClickScaleId | undefined {
-  return type === 'game' || type === 'movie' || type === 'tv' || type === 'book' ? type : undefined;
+  return type === 'game' || type === 'movie' || type === 'tv' || type === 'book' || type === 'podcast' || type === 'manga'
+    ? type
+    : undefined;
 }
 
 export type ClickAspect = 'gameplay' | 'story' | 'both';

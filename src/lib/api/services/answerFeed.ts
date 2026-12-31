@@ -9,7 +9,7 @@ import {
   type ClickOutcome,
 } from '@/lib/wigg/clickSummary';
 
-export type FeedMediaType = 'movie' | 'tv' | 'game' | 'book';
+export type FeedMediaType = 'movie' | 'tv' | 'game' | 'book' | 'manga' | 'podcast';
 
 /** One answer in the feed, from the 2.0 flow or an older rating, in words. */
 export interface FeedAnswer {
@@ -43,6 +43,8 @@ const STILL: Record<string, string> = {
   movie: 'Still watching',
   tv: 'Still watching',
   book: 'Still reading',
+  manga: 'Still reading',
+  podcast: 'Still listening',
 };
 
 /** Rows to read from each table; the feed shows the newest of both. */
@@ -63,6 +65,8 @@ export function titlePagePathFor(type: string, externalIds: unknown): string | u
   if (type === 'tv' && id('tmdb_id')) return `/media/tmdb-tv/${id('tmdb_id')}`;
   if (type === 'book' && id('openlibrary_id')) return `/media/openlibrary/${id('openlibrary_id')}`;
   if (type === 'game' && id('igdb_id')) return `/media/game/${id('igdb_id')}`;
+  if (type === 'manga' && id('mangadex_id')) return `/media/mangadex/${id('mangadex_id')}`;
+  if (type === 'podcast' && id('itunes_id')) return `/media/podcast/${id('itunes_id')}`;
   return undefined;
 }
 

@@ -151,7 +151,7 @@ describe('WIGG Persistence Service', () => {
     });
   });
 
-  it.each(['manga', 'webtoon'])('says so when a %s cannot be stored, without asking the database', async (type) => {
+  it.each(['webtoon'])('says so when a %s cannot be stored, without asking the database', async (type) => {
     const result = await wiggPersistenceService.saveMediaToDatabase({ type, title: 'Berserk' });
 
     expect(result).toEqual({

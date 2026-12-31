@@ -52,6 +52,10 @@ export interface MediaSearchResult {
     podcast_guid?: string;
     openlibrary_id?: string;
     mangadx_id?: string;
+    /** MangaDex's id for a manga (the old field above has a typo and is kept for older saves). */
+    mangadex_id?: string;
+    /** Apple Podcasts' id for a show. */
+    itunes_id?: number;
     search_title?: string;
   };
 }
