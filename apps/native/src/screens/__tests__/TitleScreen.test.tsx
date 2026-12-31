@@ -56,3 +56,28 @@ describe('TitleScreen', () => {
     expect(await screen.findByRole('header', { name: 'Elden Ring' })).toBeTruthy();
   });
 });
+
+describe('TitleScreen rating', () => {
+  it('opens the rating question for the loaded title', async () => {
+    const onRate = jest.fn();
+    await render(
+      <TitleScreen loadDetails={jest.fn(async () => eldenRing)} loadSummary={jest.fn(async () => answered)} onRate={onRate} />
+    );
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'When did it click for you?' }));
+
+    expect(onRate).toHaveBeenCalledWith(eldenRing);
+  });
+
+  it('reads the answer again when it comes back into view', async () => {
+    const loadDetails = jest.fn(async () => eldenRing);
+    const loadSummary = jest.fn(async () => answered);
+    const view = await render(<TitleScreen loadDetails={loadDetails} loadSummary={loadSummary} refreshKey={0} />);
+    await screen.findByText('1–3 hours in');
+
+    await view.rerender(<TitleScreen loadDetails={loadDetails} loadSummary={loadSummary} refreshKey={1} />);
+
+    await screen.findByText('1–3 hours in');
+    expect(loadSummary).toHaveBeenCalledTimes(2);
+  });
+});
