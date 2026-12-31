@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { computeBins, pickPrimaryIndex, defaultFormat, clamp } from '@/lib/wigg/curve';
-import type { WiggMapProps } from '@/lib/wigg/types';
+import { computeBins, pickPrimaryIndex, defaultFormat, clamp } from '@shared/wigg/curve';
+import type { WiggMapProps } from '@shared/wigg/types';
 
 type Props = WiggMapProps;
 

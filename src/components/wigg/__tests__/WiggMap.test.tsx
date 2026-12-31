@@ -2,10 +2,10 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { WiggMap } from '../WiggMap';
-import type { WiggMapProps } from '@/lib/wigg/types';
+import type { WiggMapProps } from '@shared/wigg/types';
 
 // Mock the wigg curve computation functions
-vi.mock('@/lib/wigg/curve', () => ({
+vi.mock('@shared/wigg/curve', () => ({
   computeBins: vi.fn((points, duration, width) => ({
     centers: [100, 300, 500, 700, 900],
     values: [0.2, 0.6, 0.8, 0.4, 0.3],
