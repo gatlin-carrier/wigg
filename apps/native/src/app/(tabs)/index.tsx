@@ -1,5 +1,11 @@
-import { Placeholder } from '@/components/Placeholder';
+import { useRouter } from 'expo-router';
+import { HomeScreen } from '@/screens/HomeScreen';
 
 export default function HomeTab() {
-  return <Placeholder title="Home" comingNext="Trending titles and your recent WIGGs come here next." />;
+  const router = useRouter();
+  return (
+    <HomeScreen
+      onSearch={({ query, filter }) => router.navigate({ pathname: '/search', params: { q: query, type: filter } })}
+    />
+  );
 }

@@ -1,4 +1,4 @@
-import { getImageUrl } from '@/integrations/tmdb/client';
+import { getImageUrl } from '../tmdb/images';
 import type { SearchResultItem } from './rankSearchResults';
 
 function isRecord(value: unknown): value is Record<string, unknown> {

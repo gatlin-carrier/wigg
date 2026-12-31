@@ -9,8 +9,8 @@ import { usePageHeader } from '@/contexts/HeaderContext';
 import { supabase } from '@/integrations/supabase/client';
 import { searchMulti } from '@/integrations/tmdb/client';
 import { searchBooks } from '@/integrations/openlibrary/client';
-import { rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@/lib/search/rankSearchResults';
-import { mapBookResults, mapGameResults, mapTmdbResults } from '@/lib/search/mapProviderResults';
+import { rankSearchResults, TYPE_LABELS, type SearchResultItem } from '@shared/search/rankSearchResults';
+import { mapBookResults, mapGameResults, mapTmdbResults } from '@shared/search/mapProviderResults';
 
 type FilterType = 'all' | 'games' | 'tv' | 'movies' | 'books';
 

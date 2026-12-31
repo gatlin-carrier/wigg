@@ -4,15 +4,15 @@ import { resolveSupabaseConfig } from '@shared/supabase/config';
 import { createWiggClient } from '@shared/supabase/createWiggClient';
 import { readSupabaseEnv } from './supabaseEnv';
 
-const config = resolveSupabaseConfig(readSupabaseEnv(), {
+export const supabaseConfig = resolveSupabaseConfig(readSupabaseEnv(), {
   warn: (message) => console.warn(message),
 });
 
 // Same project and typed client as wigg.app. The session lives in AsyncStorage,
 // and Google or GitHub sign-in returns through the app's own link, not the address bar.
 export const supabase = createWiggClient({
-  url: config.url,
-  anonKey: config.anonKey,
+  url: supabaseConfig.url,
+  anonKey: supabaseConfig.anonKey,
   storage: AsyncStorage,
   detectSessionInUrl: false,
 });

@@ -1,34 +1,13 @@
 import type { TmdbSearchResponse, TmdbMovie, TmdbMovieDetails } from './types';
 import { supabaseConfig } from '@/integrations/supabase/config';
+import { fetchTmdb } from '@shared/tmdb/fetchTmdb';
 
+// TMDB calls go through the tmdb Supabase function; the shared code builds the request.
 async function tmdbGet<T>(path: string, params: Record<string, any> = {}): Promise<T> {
-  const { url: supabaseUrl, anonKey: supabaseAnon } = supabaseConfig;
-
-  const u = new URLSearchParams();
-  // No api_key needed - Edge Function handles authentication server-side
-  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') u.set(k, String(v));
-  const qs = u.toString();
-
-  const headers: HeadersInit = supabaseAnon
-    ? { apikey: supabaseAnon, Authorization: `Bearer ${supabaseAnon}` }
-    : {};
-
-  const baseUrl = supabaseUrl.replace(/\/$/, '');
-  const querySuffix = qs.length > 0 ? `?${qs}` : '';
-  const url = `${baseUrl}/functions/v1/tmdb${path}${querySuffix}`;
-
-  const res = await fetch(url, { headers });
-  if (!res.ok) {
-    const errorBody = await res.text();
-    throw new Error(`TMDB ${res.status}: ${errorBody}`);
-  }
-  return res.json() as Promise<T>;
+  return fetchTmdb<T>(supabaseConfig, path, params);
 }
 
-export function getImageUrl(path?: string | null, size: 'w92'|'w154'|'w185'|'w342'|'w500'|'w780'|'original' = 'w342') {
-  if (!path) return undefined;
-  return `https://image.tmdb.org/t/p/${size}${path}`;
-}
+export { getImageUrl } from '@shared/tmdb/images';
 
 export async function searchMovies(query: string, page = 1) {
   return tmdbGet<TmdbSearchResponse<TmdbMovie>>('/search/movie', { query, page, include_adult: false, language: 'en-US' });
