@@ -628,5 +628,4 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(probeUrl.searchParams.get('q')).toBe('Elden Ring');
     expect(probeUrl.searchParams.get('ff')).toBe('wigg-2-0');
   });
-
 });
