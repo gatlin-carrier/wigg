@@ -13,6 +13,7 @@ export const WIGG2_FILES = [
   "src/pages/feed/FeedV2.tsx",
   "src/pages/feed/AnswerCard.tsx",
   "src/pages/profile/ProfileV2.tsx",
+  "src/pages/auth/AuthV2.tsx",
 ];
 
 const PALETTE =

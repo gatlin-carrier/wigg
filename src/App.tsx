@@ -13,7 +13,7 @@ import ReturnAfterSignIn from "@/components/layout/ReturnAfterSignIn";
 import Wigg2ThemeSync from "@/components/layout/Wigg2ThemeSync";
 import Index from "./pages/Index";
 import DashboardRoute from "./pages/dashboard/DashboardRoute";
-import Auth from "./pages/Auth";
+import AuthRoute from "./pages/auth/AuthRoute";
 import NotFound from "./pages/NotFound";
 import TmdbDemo from "./pages/TmdbDemo";
 import WiggDemo from "./pages/WiggDemo";
@@ -47,7 +47,7 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/dashboard" element={<DashboardRoute />} />
-                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/auth" element={<AuthRoute />} />
                   <Route path="/wigg-demo" element={<WiggDemo />} />
                   <Route path="/add-wigg" element={<AddWiggRoute />} />
                   <Route path="/add-wigg/:mode" element={<AddWigg />} />
