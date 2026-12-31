@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CLICK_BUCKETS, MIN_RATINGS_FOR_ANSWER, summarizeClickPoints, summarizeClicks } from '../clickSummary';
+import {
+  CLICK_BUCKETS,
+  MIN_RATINGS_FOR_ANSWER,
+  clickHeadline,
+  clickScale,
+  isAnyClickBucketId,
+  summarizeClickPoints,
+  summarizeClicks,
+} from '../clickSummary';
 
 const sec = (value: number) => ({ pos_kind: 'sec' as const, pos_value: value });
 const HOUR = 3600;
@@ -135,5 +143,77 @@ describe('summarizeClicks with 2.0 answers', () => {
     expect(summary.timedCount).toBe(0);
     expect(summary.buckets.every(bucket => bucket.count === 0)).toBe(true);
     expect(summary.status).toBe('early');
+  });
+});
+
+describe('click scales for movies, TV and books', () => {
+  it('reads a movie in minutes, so the answer fits a two-hour film', () => {
+    const summary = summarizeClicks({
+      scale: 'movie',
+      points: [sec(12 * 60), sec(20 * 60), sec(20 * 60), sec(60 * 60)],
+      pointCount: 4,
+    });
+    expect(summary.status).toBe('answer');
+    expect(summary.bucketId).toBe('min-20-30');
+    expect(clickHeadline(summary.bucketId!, 'movie')).toBe('20–30 minutes in');
+    expect(summary.halfwayText).toBe('20m');
+    expect(summary.buckets.map(bucket => bucket.short)).toEqual([
+      'now', '10–20', '20–30', '30–45', '45–60', '60–90', '90+',
+    ]);
+  });
+
+  it('reads TV by episode number, using the episode an older rating was logged on', () => {
+    const episode = (unit: number) => ({ pos_kind: 'percent' as const, pos_value: 50, unit_kind: 'episode', unit_number: unit });
+    const summary = summarizeClicks({
+      scale: 'tv',
+      points: [episode(1), episode(3), episode(3), episode(8)],
+      pointCount: 4,
+    });
+    expect(summary.status).toBe('answer');
+    expect(summary.bucketId).toBe('ep-3-4');
+    expect(clickHeadline(summary.bucketId!, 'tv')).toBe('By episodes 3–4');
+    expect(summary.halfwayText).toBe('episode 3');
+  });
+
+  it('leaves TV ratings without an episode out of the time answer instead of guessing', () => {
+    const summary = summarizeClicks({
+      scale: 'tv',
+      points: [{ pos_kind: 'percent', pos_value: 40 }, { pos_kind: 'sec', pos_value: 600 }],
+      pointCount: 2,
+    });
+    expect(summary.count).toBe(2);
+    expect(summary.timedCount).toBe(0);
+  });
+
+  it('reads a book by how far through it the reader was', () => {
+    const percent = (value: number) => ({ pos_kind: 'percent' as const, pos_value: value });
+    const summary = summarizeClicks({
+      scale: 'book',
+      points: [percent(3), percent(15), percent(20), percent(70)],
+      pointCount: 4,
+    });
+    expect(summary.bucketId).toBe('pct-10-25');
+    expect(clickHeadline(summary.bucketId!, 'book')).toBe('10–25% of the way in');
+    expect(summary.halfwayText).toBe('the 15% mark');
+  });
+
+  it('counts 2.0 answers only on the scale they were given for', () => {
+    const summary = summarizeClicks({
+      scale: 'movie',
+      reports: [
+        { aspect: 'both', outcome: 'clicked', click_range: 'min-0-10' },
+        { aspect: 'both', outcome: 'clicked', click_range: '1-3h' },
+        { aspect: 'both', outcome: 'never', click_range: null },
+      ],
+    });
+    expect(summary.count).toBe(3);
+    expect(summary.timedCount).toBe(1);
+    expect(summary.neverCount).toBe(1);
+  });
+
+  it('keeps games on the hour ranges by default', () => {
+    expect(clickScale('game').buckets.map(bucket => bucket.id)).toEqual(CLICK_BUCKETS.map(bucket => bucket.id));
+    expect(isAnyClickBucketId('ep-21+')).toBe(true);
+    expect(isAnyClickBucketId('nope')).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { formatDuration } from '@/lib/wigg/format';
 import type { Enums } from '@/integrations/supabase/types';
-import { isClickBucketId, type ClickReport } from '@/lib/wigg/clickSummary';
+import { isAnyClickBucketId, type ClickReport } from '@/lib/wigg/clickSummary';
 
 export interface CommunityContributionIdentity {
   type: Enums<'media_type'>;
@@ -13,6 +13,9 @@ export interface CommunityContributionPoint {
   id: string;
   pos_kind: Enums<'pos_type'>;
   pos_value: number;
+  /** Older TV ratings name the episode they were logged on. */
+  unit_kind?: string | null;
+  unit_number?: number | null;
 }
 
 export interface CommunityContributionsResult {
@@ -41,7 +44,7 @@ async function fetchClickReports(mediaIds: string[]): Promise<ClickReport[]> {
   return (data ?? []).map(row => ({
     aspect: row.aspect,
     outcome: row.outcome,
-    click_range: isClickBucketId(row.click_range) ? row.click_range : null,
+    click_range: isAnyClickBucketId(row.click_range) ? row.click_range : null,
   }));
 }
 
@@ -112,7 +115,7 @@ export async function fetchCommunityContributions(
   const [{ data, error, count }, reports] = await Promise.all([
     supabase
       .from('wigg_points')
-      .select('id,pos_kind,pos_value', { count: 'exact' })
+      .select('id,pos_kind,pos_value,unit_kind,unit_number', { count: 'exact' })
       .in('media_id', mediaIds)
       .order('pos_value', { ascending: true })
       .limit(limit),
@@ -126,6 +129,8 @@ export async function fetchCommunityContributions(
       id: point.id,
       pos_kind: point.pos_kind,
       pos_value: Number(point.pos_value),
+      unit_kind: point.unit_kind ?? null,
+      unit_number: point.unit_number ?? null,
     }))
     .sort((a, b) => a.pos_value - b.pos_value);
 

@@ -1,4 +1,5 @@
 import type { Enums } from '@/integrations/supabase/types';
+import { formatDuration } from './format';
 
 /** Fewer timed ratings than this and the game page says it's too early to call. */
 export const MIN_RATINGS_FOR_ANSWER = 3;
@@ -36,9 +37,124 @@ export const CLICK_BUCKETS: readonly ClickBucketDefinition[] = [
   { id: '20h+', short: '20+', label: '20+ hours', headline: 'After 20+ hours', below: Number.POSITIVE_INFINITY },
 ];
 
+/** The scales a title can be rated on: games in hours, movies in minutes, TV by episode, books by percent. */
+export type ClickScaleId = 'game' | 'movie' | 'tv' | 'book';
+
+export type MovieClickBucketId =
+  | 'min-0-10'
+  | 'min-10-20'
+  | 'min-20-30'
+  | 'min-30-45'
+  | 'min-45-60'
+  | 'min-60-90'
+  | 'min-90+';
+export type TvClickBucketId = 'ep-1' | 'ep-2' | 'ep-3-4' | 'ep-5-6' | 'ep-7-10' | 'ep-11-20' | 'ep-21+';
+export type BookClickBucketId =
+  | 'pct-0-5'
+  | 'pct-5-10'
+  | 'pct-10-25'
+  | 'pct-25-40'
+  | 'pct-40-60'
+  | 'pct-60-80'
+  | 'pct-80+';
+/** A range on any scale. */
+export type AnyClickBucketId = ClickBucketId | MovieClickBucketId | TvClickBucketId | BookClickBucketId;
+
 export interface ClickPoint {
   pos_kind: Enums<'pos_type'>;
   pos_value: number;
+  /** Older TV ratings name the episode they were logged on. */
+  unit_kind?: string | null;
+  unit_number?: number | null;
+}
+
+interface ScaleBucket {
+  id: AnyClickBucketId;
+  label: string;
+  headline: string;
+  short: string;
+  /** Upper bound in the scale's own unit, exclusive. */
+  below: number;
+}
+
+export interface ClickScale {
+  id: ClickScaleId;
+  buckets: readonly ScaleBucket[];
+  /** The position of an older rating on this scale, or undefined when it can't be placed. */
+  valueOf: (point: ClickPoint) => number | undefined;
+  /** "Half of the ratings say it clicked by …" */
+  formatValue: (value: number) => string;
+  /** Whether the value is a play time in seconds. */
+  isSeconds: boolean;
+}
+
+const MINUTE = 60;
+
+const secondsOf = (point: ClickPoint) =>
+  point.pos_kind === 'sec' && Number.isFinite(point.pos_value) && point.pos_value >= 0 ? point.pos_value : undefined;
+
+const MOVIE_BUCKETS: readonly ScaleBucket[] = [
+  { id: 'min-0-10', short: 'now', label: 'Immediately', headline: 'Right away', below: 10 * MINUTE },
+  { id: 'min-10-20', short: '10–20', label: '10–20 minutes', headline: '10–20 minutes in', below: 20 * MINUTE },
+  { id: 'min-20-30', short: '20–30', label: '20–30 minutes', headline: '20–30 minutes in', below: 30 * MINUTE },
+  { id: 'min-30-45', short: '30–45', label: '30–45 minutes', headline: '30–45 minutes in', below: 45 * MINUTE },
+  { id: 'min-45-60', short: '45–60', label: '45–60 minutes', headline: '45–60 minutes in', below: 60 * MINUTE },
+  { id: 'min-60-90', short: '60–90', label: '1 hour to 90 minutes', headline: 'An hour or more in', below: 90 * MINUTE },
+  { id: 'min-90+', short: '90+', label: 'After 90 minutes', headline: 'After 90 minutes', below: Number.POSITIVE_INFINITY },
+];
+
+const TV_BUCKETS: readonly ScaleBucket[] = [
+  { id: 'ep-1', short: 'ep 1', label: 'The first episode', headline: 'In the first episode', below: 2 },
+  { id: 'ep-2', short: '2', label: 'Episode 2', headline: 'By episode 2', below: 3 },
+  { id: 'ep-3-4', short: '3–4', label: 'Episodes 3–4', headline: 'By episodes 3–4', below: 5 },
+  { id: 'ep-5-6', short: '5–6', label: 'Episodes 5–6', headline: 'By episodes 5–6', below: 7 },
+  { id: 'ep-7-10', short: '7–10', label: 'Episodes 7–10', headline: 'By episodes 7–10', below: 11 },
+  { id: 'ep-11-20', short: '11–20', label: 'Episodes 11–20', headline: 'By episodes 11–20', below: 21 },
+  { id: 'ep-21+', short: '21+', label: 'After episode 20', headline: 'After episode 20', below: Number.POSITIVE_INFINITY },
+];
+
+const BOOK_BUCKETS: readonly ScaleBucket[] = [
+  { id: 'pct-0-5', short: '<5%', label: 'In the first pages', headline: 'From the first pages', below: 5 },
+  { id: 'pct-5-10', short: '5–10', label: '5–10% in', headline: '5–10% of the way in', below: 10 },
+  { id: 'pct-10-25', short: '10–25', label: '10–25% in', headline: '10–25% of the way in', below: 25 },
+  { id: 'pct-25-40', short: '25–40', label: '25–40% in', headline: '25–40% of the way in', below: 40 },
+  { id: 'pct-40-60', short: '40–60', label: 'Around halfway', headline: 'Around halfway', below: 60 },
+  { id: 'pct-60-80', short: '60–80', label: '60–80% in', headline: '60–80% of the way in', below: 80 },
+  { id: 'pct-80+', short: '80+', label: 'In the last fifth', headline: 'In the last fifth', below: Number.POSITIVE_INFINITY },
+];
+
+const SCALES: Record<ClickScaleId, ClickScale> = {
+  game: { id: 'game', buckets: CLICK_BUCKETS, valueOf: secondsOf, formatValue: formatDuration, isSeconds: true },
+  movie: { id: 'movie', buckets: MOVIE_BUCKETS, valueOf: secondsOf, formatValue: formatDuration, isSeconds: true },
+  tv: {
+    id: 'tv',
+    buckets: TV_BUCKETS,
+    valueOf: point =>
+      point.unit_kind === 'episode' && typeof point.unit_number === 'number' && point.unit_number >= 1
+        ? point.unit_number
+        : undefined,
+    formatValue: value => `episode ${value}`,
+    isSeconds: false,
+  },
+  book: {
+    id: 'book',
+    buckets: BOOK_BUCKETS,
+    valueOf: point =>
+      point.pos_kind === 'percent' && Number.isFinite(point.pos_value) && point.pos_value >= 0 && point.pos_value <= 100
+        ? point.pos_value
+        : undefined,
+    formatValue: value => `the ${Math.round(value)}% mark`,
+    isSeconds: false,
+  },
+};
+
+export function clickScale(id: ClickScaleId = 'game'): ClickScale {
+  return SCALES[id];
+}
+
+/** Which scale a media type is rated on, or undefined for types 2.0 doesn't cover yet. */
+export function clickScaleFor(type: string | undefined): ClickScaleId | undefined {
+  return type === 'game' || type === 'movie' || type === 'tv' || type === 'book' ? type : undefined;
 }
 
 export type ClickAspect = 'gameplay' | 'story' | 'both';
@@ -49,40 +165,44 @@ export type ClickView = 'overall' | 'gameplay' | 'story';
 export interface ClickReport {
   aspect: ClickAspect;
   outcome: ClickOutcome;
-  click_range: ClickBucketId | null;
+  click_range: AnyClickBucketId | null;
 }
 
 export function isClickBucketId(value: unknown): value is ClickBucketId {
   return CLICK_BUCKETS.some(bucket => bucket.id === value);
 }
 
+export function isAnyClickBucketId(value: unknown): value is AnyClickBucketId {
+  return Object.values(SCALES).some(scale => scale.buckets.some(bucket => bucket.id === value));
+}
+
 export interface ClickSummary {
   /** 'none': nobody rated. 'early': too few timed ratings to answer. 'answer': enough to answer. */
   status: 'none' | 'early' | 'answer';
+  /** The scale the ranges are on. */
+  scale: ClickScaleId;
   /** Every rating and answer for the title in this view. */
   count: number;
   /** Ratings and answers that say when it clicked, the only ones a time answer can use. */
   timedCount: number;
   /** Answers saying it never clicked. */
   neverCount: number;
-  /** Answers from people still playing. */
+  /** Answers from people still playing, watching or reading. */
   stillPlayingCount: number;
   /**
-   * Half of the timed ratings say it clicked by this many seconds. Only with an answer,
-   * and only when every timed rating has an exact time (2.0 answers are ranges).
+   * Half of the timed ratings say it clicked by this many seconds. Only with an answer on a
+   * scale of play time, and only when every timed rating has an exact time (2.0 answers are ranges).
    */
   halfwaySec?: number;
+  /** The same halfway point in words ("36m", "episode 3", "the 15% mark"), on any scale. */
+  halfwayText?: string;
   /** The range by which half of the timed ratings say it clicked. Only with an answer. */
-  bucketId?: ClickBucketId;
-  buckets: Array<{ id: ClickBucketId; label: string; short: string; count: number }>;
+  bucketId?: AnyClickBucketId;
+  buckets: Array<{ id: AnyClickBucketId; label: string; short: string; count: number }>;
 }
 
-function bucketFor(seconds: number): ClickBucketDefinition {
-  return CLICK_BUCKETS.find(bucket => seconds < bucket.below) ?? CLICK_BUCKETS[CLICK_BUCKETS.length - 1];
-}
-
-export function clickHeadline(bucketId: ClickBucketId): string {
-  return CLICK_BUCKETS.find(bucket => bucket.id === bucketId)?.headline ?? '';
+export function clickHeadline(bucketId: AnyClickBucketId, scale: ClickScaleId = 'game'): string {
+  return SCALES[scale].buckets.find(bucket => bucket.id === bucketId)?.headline ?? '';
 }
 
 function reportFitsView(report: ClickReport, view: ClickView): boolean {
@@ -91,6 +211,8 @@ function reportFitsView(report: ClickReport, view: ClickView): boolean {
 }
 
 export interface SummarizeClicksInput {
+  /** Which scale to read the ratings on. Games by default. */
+  scale?: ClickScaleId;
   /** Older WIGG points. They have no aspect, so they count only in the overall view. */
   points?: readonly ClickPoint[];
   /** The database's count of those points, which can be more than were read. */
@@ -100,39 +222,46 @@ export interface SummarizeClicksInput {
 }
 
 /**
- * Turns a game's ratings into "when does it get good": only real play times and
- * ranges count, and with too few of them there is no answer rather than a guess.
+ * Turns a title's ratings into "when does it get good": only real positions and ranges
+ * count, and with too few of them there is no answer rather than a guess.
  */
 export function summarizeClicks({
+  scale: scaleId = 'game',
   points = [],
   pointCount = 0,
   reports = [],
   view = 'overall',
 }: SummarizeClicksInput): ClickSummary {
+  const scale = SCALES[scaleId];
+  const order = scale.buckets.map(bucket => bucket.id);
+  const bucketIndexFor = (value: number) => {
+    const index = scale.buckets.findIndex(bucket => value < bucket.below);
+    return index === -1 ? scale.buckets.length - 1 : index;
+  };
+
   const usePoints = view === 'overall';
-  const times = usePoints
+  const values = usePoints
     ? points
-        .filter(point => point.pos_kind === 'sec' && Number.isFinite(point.pos_value) && point.pos_value >= 0)
-        .map(point => point.pos_value)
+        .map(point => scale.valueOf(point))
+        .filter((value): value is number => value !== undefined)
         .sort((a, b) => a - b)
     : [];
   const viewReports = reports.filter(report => reportFitsView(report, view));
   const rangedReports = viewReports.filter(
-    report => report.outcome === 'clicked' && isClickBucketId(report.click_range),
+    report => report.outcome === 'clicked' && report.click_range !== null && order.includes(report.click_range),
   );
 
-  const order = CLICK_BUCKETS.map(bucket => bucket.id);
   const ordinals: number[] = [
-    ...times.map(seconds => order.indexOf(bucketFor(seconds).id)),
-    ...rangedReports.map(report => order.indexOf(report.click_range as ClickBucketId)),
+    ...values.map(bucketIndexFor),
+    ...rangedReports.map(report => order.indexOf(report.click_range as AnyClickBucketId)),
   ].sort((a, b) => a - b);
 
-  const counts = new Map<ClickBucketId, number>();
+  const counts = new Map<AnyClickBucketId, number>();
   for (const ordinal of ordinals) {
     const id = order[ordinal];
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
-  const buckets = CLICK_BUCKETS.map(bucket => ({
+  const buckets = scale.buckets.map(bucket => ({
     id: bucket.id,
     label: bucket.label,
     short: bucket.short,
@@ -144,16 +273,22 @@ export function summarizeClicks({
   const pointTotal = usePoints ? Math.max(pointCount, points.length) : 0;
   const count = pointTotal + viewReports.length;
   const timedCount = ordinals.length;
-  const base = { count, timedCount, neverCount, stillPlayingCount, buckets };
+  const base = { scale: scaleId, count, timedCount, neverCount, stillPlayingCount, buckets };
 
   if (count === 0) return { status: 'none', ...base };
   if (timedCount < MIN_RATINGS_FOR_ANSWER) return { status: 'early', ...base };
 
-  // The smallest range (or time) that at least half of the timed ratings are at or below.
+  // The smallest range (or position) that at least half of the timed ratings are at or below.
   const halfwayIndex = Math.ceil(timedCount / 2) - 1;
   const bucketId = order[ordinals[halfwayIndex]];
-  const halfwaySec = rangedReports.length === 0 ? times[halfwayIndex] : undefined;
-  return { status: 'answer', ...base, halfwaySec, bucketId };
+  const halfwayValue = rangedReports.length === 0 ? values[halfwayIndex] : undefined;
+  return {
+    status: 'answer',
+    ...base,
+    halfwaySec: scale.isSeconds ? halfwayValue : undefined,
+    halfwayText: halfwayValue !== undefined ? scale.formatValue(halfwayValue) : undefined,
+    bucketId,
+  };
 }
 
 /** Older WIGG points only. */
