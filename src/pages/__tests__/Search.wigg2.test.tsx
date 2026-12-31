@@ -594,4 +594,38 @@ describe('2.0 search results (/search behind wigg-2-0 flag)', () => {
     expect(probeUrl.searchParams.get('q')).toBe('Elden Ring');
     expect(probeUrl.searchParams.get('ff')).toBe('wigg-2-0');
   });
+
+  it('turns a category shortcut into a ready search for that category', async () => {
+    const counts = mockProviders();
+    renderSearch('/search?type=games&ff=wigg-2-0');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Search games' })).toBeInTheDocument();
+    const input = screen.getByRole('searchbox', { name: 'Search for a title' });
+    expect(input).toHaveAttribute('placeholder', 'Search games…');
+    expect(input).toHaveFocus();
+    expect(screen.getByText("Type a game's title to see when players say it gets good.")).toBeInTheDocument();
+    expect(counts.games + counts.tmdb + counts.books).toBe(0);
+  });
+
+  it('keeps the category when you search from it', async () => {
+    mockProviders();
+    const user = userEvent.setup();
+    renderSearch('/search?type=books&ff=wigg-2-0');
+
+    const input = await screen.findByRole('searchbox', { name: 'Search for a title' });
+    expect(input).toHaveAttribute('placeholder', 'Search books…');
+    await user.type(input, 'Dune{enter}');
+
+    await screen.findByRole('heading', { level: 1, name: 'Results for "Dune"' });
+    const probeUrl = new URL(screen.getByTestId('location-probe').textContent!, 'http://localhost');
+    expect(probeUrl.searchParams.get('type')).toBe('books');
+  });
+
+  it('does not grab focus away when results are already showing', async () => {
+    mockProviders();
+    renderSearch('/search?q=Elden%20Ring&ff=wigg-2-0');
+
+    await screen.findByRole('heading', { level: 1, name: 'Results for "Elden Ring"' });
+    expect(screen.getByRole('searchbox', { name: 'Search for a title' })).not.toHaveFocus();
+  });
 });

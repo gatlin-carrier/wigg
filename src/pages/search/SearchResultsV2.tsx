@@ -11,6 +11,29 @@ import { mapBookResults, mapGameResults, mapTmdbResults } from '@/lib/search/map
 
 type FilterType = 'all' | 'games' | 'tv' | 'movies' | 'books';
 
+const CATEGORY_COPY: Record<Exclude<FilterType, 'all'>, { heading: string; placeholder: string; prompt: string }> = {
+  games: {
+    heading: 'Search games',
+    placeholder: 'Search games…',
+    prompt: "Type a game's title to see when players say it gets good.",
+  },
+  tv: {
+    heading: 'Search TV shows',
+    placeholder: 'Search TV shows…',
+    prompt: "Type a show's title to see when viewers say it gets good.",
+  },
+  movies: {
+    heading: 'Search movies',
+    placeholder: 'Search movies…',
+    prompt: "Type a movie's title to see when viewers say it gets good.",
+  },
+  books: {
+    heading: 'Search books',
+    placeholder: 'Search books…',
+    prompt: "Type a book's title to see when readers say it gets good.",
+  },
+};
+
 const FILTER_OPTIONS: Array<{ value: FilterType; label: string }> = [
   { value: 'all', label: 'All' },
   { value: 'games', label: 'Games' },
@@ -71,6 +94,8 @@ export default function SearchResultsV2() {
     rawType === 'games' || rawType === 'tv' || rawType === 'movies' || rawType === 'books'
       ? rawType
       : 'all';
+
+  const category = activeType === 'all' ? undefined : CATEGORY_COPY[activeType];
 
   const isGamesEnabled = hasQuery && (activeType === 'all' || activeType === 'games');
   const isTmdbEnabled = hasQuery && (activeType === 'all' || activeType === 'tv' || activeType === 'movies');
@@ -181,7 +206,7 @@ export default function SearchResultsV2() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-6 font-sans">
       <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
-        {trimmedQuery ? `Results for "${q}"` : 'Search WIGG'}
+        {trimmedQuery ? `Results for "${q}"` : (category?.heading ?? 'Search WIGG')}
       </h1>
       <form
         role="search"
@@ -197,7 +222,9 @@ export default function SearchResultsV2() {
           type="search"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Search titles…"
+          placeholder={category?.placeholder ?? 'Search titles…'}
+          // Arriving from a category shortcut with nothing typed: open the keyboard right away.
+          autoFocus={!hasQuery}
           className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
         />
         <Button
@@ -230,7 +257,7 @@ export default function SearchResultsV2() {
       {!hasQuery && (
         <section aria-label="Start a search" className="mt-6 rounded-2xl border border-border bg-card p-5">
           <p className="text-base text-foreground">
-            Type a game, show, movie, or book title to see when players say it gets good.
+            {category?.prompt ?? 'Type a game, show, movie, or book title to see when players say it gets good.'}
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             Enter a specific title above, or pick a category filter to narrow what you browse.
