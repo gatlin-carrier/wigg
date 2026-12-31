@@ -32,6 +32,7 @@ set for 2.0 in the same block, so prefer them for anything that isn't an accent.
 | `Chip` | A small outlined pill, or a link with `asChild` |
 | `PillLink` | A router link that reads as a pill; `active` marks the current one |
 | `SearchBox` | The title search on home and results |
+| `TextField` | A labeled text field, such as email and password on sign-in |
 | `Wordmark` | WIGG in mono capitals |
 
 A new 2.0 screen goes in `WIGG2_FILES` in `eslint/wigg2-design-tokens.js`.
