@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { platformSignIn } from '@/auth/platformSignIn';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme';
 
@@ -26,13 +27,14 @@ function RootStack() {
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
+      <Stack.Screen name="auth-callback" />
     </Stack>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider client={supabase}>
+    <AuthProvider client={supabase} social={platformSignIn}>
       <StatusBar style="light" />
       <RootStack />
     </AuthProvider>

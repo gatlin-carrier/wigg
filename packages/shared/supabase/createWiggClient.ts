@@ -20,6 +20,11 @@ export interface WiggClientOptions {
    * True on the web; the phone app handles its own return link, so false there.
    */
   detectSessionInUrl?: boolean;
+  /**
+   * How Google or GitHub hand the sign-in back. The website keeps Supabase's default;
+   * the phone app uses 'pkce', which returns a one-time code it trades for a session.
+   */
+  flowType?: 'implicit' | 'pkce';
 }
 
 export type WiggClient = SupabaseClient<Database>;
@@ -29,6 +34,7 @@ export function createWiggClient({
   anonKey,
   storage,
   detectSessionInUrl = true,
+  flowType,
 }: WiggClientOptions): WiggClient {
   return createClient<Database>(url, anonKey, {
     auth: {
@@ -36,6 +42,7 @@ export function createWiggClient({
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl,
+      ...(flowType ? { flowType } : {}),
     },
   });
 }

@@ -28,4 +28,25 @@ describe('createWiggClient', () => {
     expect(data.session).toBeNull();
     expect(storage.getItem).toHaveBeenCalled();
   });
+
+  it("asks Google or GitHub for a one-time code when the phone app picks 'pkce'", async () => {
+    const storage = memoryStorage();
+    const client = createWiggClient({
+      url: 'https://test.supabase.co',
+      anonKey: 'sb_test_anon_key',
+      storage,
+      detectSessionInUrl: false,
+      flowType: 'pkce',
+    });
+
+    const { data } = await client.auth.signInWithOAuth({
+      provider: 'github',
+      options: { redirectTo: 'wigg://auth-callback', skipBrowserRedirect: true },
+    });
+
+    const url = new URL(data.url ?? '');
+    expect(url.searchParams.get('code_challenge_method')).toBe('s256');
+    expect(url.searchParams.get('redirect_to')).toBe('wigg://auth-callback');
+    expect(storage.setItem).toHaveBeenCalledWith(expect.stringContaining('code-verifier'), expect.any(String));
+  });
 });
