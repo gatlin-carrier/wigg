@@ -2,11 +2,14 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/auth/AuthProvider';
+import { AccountAccess } from '@/auth/AccountAccess';
 import { colors, space } from '@/theme';
 
 export default function ProfileTab() {
   const { session, signOut } = useAuth();
   const router = useRouter();
+
+  if (!session) return <AccountAccess />;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>

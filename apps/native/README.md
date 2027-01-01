@@ -28,19 +28,25 @@ CI runs all three in the "Phone app types, tests and bundle" job.
 - Anything in `packages/shared` must work on both platforms; its boundary test fails
   on imports from `src/` or browser-only globals.
 
-Built so far: sign-in (Apple on iPhone, Google, GitHub, and email), the 2.0 Home (question, search box, category shortcuts),
-Search (games, TV, movies and books, ranked together by the same shared code as
-wigg.app's 2.0 search), title pages (when it gets good first, with the seven ranges,
-then what it is; the same answer as the title's page on wigg.app), rating ("When did
-it click for you?", saved to the same tables as wigg.app's 2.0 rating) and Profile
-with sign-out and credits.
+Guests can browse Home, search games, TV, movies and books, and view title pages
+and community answers. Profile offers sign-in and email registration. Opening Rate
+keeps the selected title in the navigation stack while the user signs in. Only a
+signed-in user can submit a rating or open account deletion.
 
-Still to come: account deletion and the TMDB logo on the credits.
 The app ID (bundle identifier) is `app.wigg` (the reverse of wigg.app, like Tomestead's
 `app.tomestead`), confirmed by Gat on Dec 31, 2026. It can't be changed after the first
 TestFlight upload.
 
 ## Sign-in setup
+
+Email signup uses the project's default confirmation destination. When confirmation
+is required, open the emailed link and then return to the phone app to sign in.
+Test both a fresh install and a saved session. Check that cancelling sign-in from
+a title goes back to the same title and that signing out hides account actions.
+
+The app reads the project's public auth settings when the sign-in form opens.
+If the request fails, email remains available. Social buttons require an enabled
+provider and Apple also requires a compatible device.
 
 Google and GitHub use the same Supabase providers as wigg.app. Supabase sends the
 person back to the app's own link, so that link has to be on Supabase's list:
@@ -52,8 +58,7 @@ person back to the app's own link, so that link has to be on Supabase's list:
 Sign in with Apple (Apple requires it on iPhone because Google and GitHub are offered):
 
 1. Apple Developer (needs the paid Apple Developer Program): on the app's App ID, turn
-   on the Sign in with Apple capability. The App ID is the bundle identifier, which
-   isn't set in `app.json` yet.
+   on the Sign in with Apple capability. The App ID uses `app.wigg`.
 2. Supabase dashboard → Authentication → Sign In / Providers → Apple: turn it on and put
    the bundle identifier in Client IDs. Signing in from the app itself needs no secret key.
    For testing in Expo Go, also add `host.exp.Exponent`.
