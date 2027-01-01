@@ -1,9 +1,9 @@
-import './nativeCrypto';
+import '@/lib/nativeCrypto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, type AppStateStatus } from 'react-native';
 import { resolveSupabaseConfig } from '@shared/supabase/config';
 import { createWiggClient } from '@shared/supabase/createWiggClient';
-import { readSupabaseEnv } from './supabaseEnv';
+import { readSupabaseEnv } from '@/lib/supabaseEnv';
 
 export const supabaseConfig = resolveSupabaseConfig(readSupabaseEnv(), {
   warn: (message) => console.warn(message),

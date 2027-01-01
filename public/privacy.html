@@ -29,28 +29,29 @@
   <main>
     <div class="wordmark">WIGG</div>
     <h1>Privacy Policy</h1>
-    <p class="meta">Effective date: January 1, 2027 · Applies to the WIGG iPhone app and wigg.app (When It Gets Good).</p>
+    <p class="meta">Effective January 1, 2027 · WIGG for iPhone and wigg.app</p>
     <p>WIGG helps you see when a game, TV show, movie, or book starts to click for other people, and lets you record your own turning point. You can browse and search WIGG without an account. We do not sell personal data, we do not show third-party ads, and we do not track you across other companies' apps or websites.</p>
 
     <h2>What we collect</h2>
     <ul>
-      <li><strong>Email address (account sign-in).</strong> If you choose to create an account or sign in, we collect your email address to sign you in and send authentication emails (a one-time sign-in or confirmation link, or password sign-in). WIGG uses email accounts only and does not require a social media account.</li>
+      <li><strong>Account.</strong> We use your email address to sign you in and send confirmation and sign-in links. Supabase manages your password if you choose one and assigns your account a user ID. WIGG stores a session on your device to keep you signed in. If you request a link while rating, the app also remembers the title on your device so you can return to it.</li>
       <li><strong>Ratings and turning points.</strong> When you rate a title, we save your chosen timing range, outcome (such as "Never clicked" or "Still playing"), and aspect (such as gameplay, story, or both). These answers are linked to your account so they can sync between the iPhone app and wigg.app. On the iPhone app, rating uses preset choices only and never requires free-text comments.</li>
-      <li><strong>Search queries.</strong> When you search for a title, the text you type is sent to WIGG's servers only to look it up using our catalog and provider data. Search requests are not used to build advertising profiles.</li>
-      <li><strong>Basic technical logs.</strong> Our hosting and backend providers process standard technical information such as IP address, request time, and app version to deliver the service securely and prevent abuse.</li>
+      <li><strong>Searches.</strong> We send search text to IGDB for games and TMDB for movies and TV through our Supabase functions. When you search All or Books, your device also sends the query directly to Open Library. WIGG does not use searches for advertising.</li>
+      <li><strong>Title pages and artwork.</strong> When you view a title, providers receive the title identifier. Your device requests cover images directly from catalog providers and their image hosts, which receive your IP address.</li>
+      <li><strong>Technical information.</strong> Our providers keep request logs for security and troubleshooting. These can include an IP address, request time, browser or app details, search terms in a URL, and the title requested. Signed-in requests can be linked to your account ID.</li>
     </ul>
 
     <h2>How ratings and community answers are shown</h2>
-    <p>Your saved timing answers contribute to the community timing summary shown on each title's page (for example, how many people said a game clicked in a particular range). Aggregate summaries are visible to everyone, including people who are not signed in. Your public profile name is a username for your account, not your raw email address.</p>
+    <p>Anyone can see the timing summary for a title. Your individual answer can also appear in the public feed on wigg.app with the title, when you answered, your username if you set one, and any note you wrote on the website. WIGG does not use your sign-in email as your public name.</p>
 
-    <h2>Service providers</h2>
-    <p>We use a small number of service providers to run WIGG:</p>
+    <p>On the website you can also choose a username, write notes and comments, and use features such as lists, follows and likes. We store these choices with your account to show your contributions and deliver notifications. Leave private information out of public posts.</p>
+
+    <h2>Who processes your information</h2>
     <ul>
-      <li><strong>Supabase</strong> — account authentication and database hosting for WIGG accounts and ratings.</li>
-      <li><strong>Resend</strong> — delivery of transactional authentication and sign-in emails.</li>
-      <li><strong>Vercel</strong> — hosting and delivery of the WIGG website.</li>
-      <li><strong>Expo (EAS)</strong> — building and distribution of the WIGG app on iOS.</li>
-      <li><strong>Catalog data providers</strong> — game, TV, movie, and book metadata and cover artwork come from IGDB, TMDB, and Open Library.</li>
+      <li>Supabase hosts the database, handles sign-in and runs catalog lookups. Resend receives your address and the contents of sign-in emails to deliver them.</li>
+      <li>When you contact support or privacy, ImprovMX forwards your email to our Gmail inbox. We use your address and the message to respond and, when necessary, verify ownership of your account. Never send a password or sign-in link.</li>
+      <li>Vercel hosts the website and measures page visits and performance. When enabled on the website, Sentry receives errors and diagnostic logs, which can include browser details, IP addresses and page URLs. The iPhone app does not include these website analytics tools.</li>
+      <li>Expo builds the iPhone app. Apple distributes it through TestFlight and the App Store.</li>
     </ul>
     <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Game data from IGDB. Book data from Open Library.</p>
 
@@ -59,16 +60,13 @@
       <p><strong>In the iPhone app:</strong> Open <strong>Profile</strong> (sign in first if needed), tap <strong>Delete account</strong>, and confirm. This permanently deletes your WIGG account and its saved ratings from both the iPhone app and wigg.app. Cancelling the confirmation leaves your account unchanged.</p>
       <p style="margin-bottom:0"><strong>By email:</strong> If you cannot sign in or prefer to request deletion by email, email <a href="mailto:privacy@wigg.app">privacy@wigg.app</a> from the email address on your WIGG account and include "Delete my WIGG account" in your message. We will verify the request and delete your account and associated ratings.</p>
     </div>
-    <p>Account deletion is permanent and cannot be undone. For other privacy requests, such as asking what data is associated with your account, email <a href="mailto:privacy@wigg.app">privacy@wigg.app</a>.</p>
+    <p>To ask for a copy of your data, correct it or withdraw consent where applicable, email <a href="mailto:privacy@wigg.app">privacy@wigg.app</a>. You can keep browsing without an account.</p>
 
     <h2>Data retention and security</h2>
-    <p>We keep your account email and saved ratings only while your account is active. When you delete your account, your account record and associated ratings are removed from our active database. Connections to WIGG and our sign-in service use HTTPS encryption in transit.</p>
+    <p>We keep your account and answers while the account is active. Deleting it removes your profile, ratings, lists, follows, likes, comments and notifications from the active database. Separate backups, delivery and security logs, and support correspondence may remain under the relevant provider’s retention settings. Contact us about removing support messages. WIGG and our sign-in service use HTTPS to protect data in transit.</p>
 
     <h2>Children</h2>
     <p>WIGG is a general-audience service and is not directed to children under 13. We do not knowingly collect personal information from children under 13. If you believe a child under 13 has provided personal information, contact <a href="mailto:privacy@wigg.app">privacy@wigg.app</a> and we will delete it.</p>
-
-    <h2>Third-party data sources</h2>
-    <p>Title information and artwork come from IGDB, TMDB, and Open Library.</p>
 
     <h2>Changes and contact</h2>
     <p>If we make material changes to how WIGG handles personal information, we will update this page and revise the effective date above. For privacy questions or requests, email <a href="mailto:privacy@wigg.app">privacy@wigg.app</a>.</p>

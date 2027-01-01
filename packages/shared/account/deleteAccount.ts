@@ -9,10 +9,16 @@ export type DeleteAccountClient = Pick<WiggClient, 'rpc' | 'auth'>;
  * on this device. The account is already gone on the server, so the sign-out only
  * needs to be local.
  */
-export async function deleteMyAccount(client: DeleteAccountClient): Promise<{ error: string | null }> {
+export async function deleteMyAccount(client: DeleteAccountClient): Promise<{ error: string | null; signOutFailed?: boolean }> {
   const { error } = await client.rpc('delete_my_account');
   if (error) return { error: error.message || 'Your account could not be deleted. Try again.' };
 
-  await client.auth.signOut({ scope: 'local' });
+  // The deletion already succeeded. A failed logout must never prompt a second deletion.
+  try {
+    const result = await client.auth.signOut({ scope: 'local' });
+    if (result.error) return { error: null, signOutFailed: true };
+  } catch {
+    return { error: null, signOutFailed: true };
+  }
   return { error: null };
 }

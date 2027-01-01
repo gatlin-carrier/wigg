@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { TitleDetails } from '@shared/titles/titleDetails';
-import { RateScreen } from '../RateScreen';
+import { RateScreen } from '@/screens/RateScreen';
 
 const eldenRing: TitleDetails = {
   kind: 'game',
@@ -18,6 +18,12 @@ const renderRate = async (details: TitleDetails, save = jest.fn(async () => unde
 };
 
 describe('RateScreen', () => {
+  it('explains the public audience before saving a rating', async () => {
+    const { save } = await renderRate(inception);
+    expect(screen.getByText(/public.*wigg\.app.*username/i)).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('shows the units for each range before the user makes a selection', async () => {
     await renderRate(inception);
     expect(screen.getByText('10–20 minutes')).toBeTruthy();

@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { AuthError, Session } from '@supabase/supabase-js';
 import type { WiggClient } from '@shared/supabase/createWiggClient';
-import { emailRedirectTo } from './emailLink';
+import { clearPendingRating, emailRedirectTo } from '@/auth/emailLink';
 import {
   signInWithApple,
   signInWithBrowser,
   type AppleSignInDeps,
   type BrowserSignInDeps,
   type SignInResult,
-} from './socialSignIn';
+} from '@/auth/socialSignIn';
 
 /** The part of the Supabase client sign-in needs, so tests can pass a stand-in. */
 export type AuthClient = Pick<WiggClient, 'auth'>;
@@ -35,6 +35,16 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null);
 
+function emailError(error: AuthError | null) {
+  if (!error) return null;
+  if (error.name === 'AuthRetryableFetchError') return 'Could not connect. Check your connection and try again.';
+  if (error.status === 429) return 'Too many requests. Wait a few minutes and try again.';
+  if (error.code === 'invalid_credentials') return 'Incorrect email or password. Try again or use an email link.';
+  if (error.code === 'email_not_confirmed') return 'Confirm your email using the newest link or request a new one.';
+  if (error.code === 'weak_password') return 'Choose a stronger password. Try a longer one with letters, numbers and symbols.';
+  return 'Couldn’t complete your request. Check your details and try again.';
+}
+
 export function AuthProvider({
   client,
   social,
@@ -54,7 +64,8 @@ export function AuthProvider({
       setSession(data.session);
       setLoaded(true);
     });
-    const { data } = client.auth.onAuthStateChange((_event, next) => {
+    const { data } = client.auth.onAuthStateChange((event, next) => {
+      if (event === 'SIGNED_OUT') void clearPendingRating().catch(() => undefined);
       setSession(next);
       setLoaded(true);
     });
@@ -73,15 +84,15 @@ export function AuthProvider({
           email,
           options: { emailRedirectTo, shouldCreateUser: true },
         });
-        return { error: error?.message ?? null };
+        return { error: emailError(error) };
       },
       signInWithEmail: async (email, password) => {
         const { error } = await client.auth.signInWithPassword({ email, password });
-        return { error: error?.message ?? null };
+        return { error: emailError(error) };
       },
       signUpWithEmail: async (email, password) => {
         const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo } });
-        return { error: error?.message ?? null, needsConfirmation: !error && !data.session };
+        return { error: emailError(error), needsConfirmation: !error && !data.session };
       },
       signInWith: async (provider) => {
         if (!social) return { error: 'This sign-in is not set up in this build.' };

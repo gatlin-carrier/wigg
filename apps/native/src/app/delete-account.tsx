@@ -6,11 +6,12 @@ import { DeleteAccountScreen } from '@/screens/DeleteAccountScreen';
 
 export default function DeleteAccountRoute() {
   const router = useRouter();
-  const { session } = useAuth();
+  const { session, signOut } = useAuth();
   return (
     <DeleteAccountScreen
       email={session?.user.email}
       onDelete={() => deleteMyAccount(supabase)}
+      onSignOut={signOut}
       onCancel={() => router.back()}
     />
   );
