@@ -36,7 +36,7 @@ export function HomeScreen({ onSearch }: Props) {
           <Text style={styles.eyebrow}>COMMUNITY PACING INDEX</Text>
         </View>
         <Text accessibilityRole="header" accessibilityLabel="When does it get good?" style={styles.heading}>
-          When does it <Highlight>get good?</Highlight>
+          When does it{'\n'}<Highlight>get good?</Highlight>
         </Text>
         <Text style={styles.lead}>Find out when a game, show, movie, or book starts to click.</Text>
 
@@ -62,11 +62,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(247, 242, 232, 0.05)',
   },
-  body: { flexGrow: 1, justifyContent: 'center', padding: space.lg, gap: space.md },
+  body: { flexGrow: 1, justifyContent: 'center', padding: space.lg, paddingBottom: 108, gap: space.md },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.yellow },
   eyebrow: { color: colors.ink, opacity: 0.7, fontSize: 11, letterSpacing: 2.2, fontFamily: 'Courier' },
   heading: { color: colors.ink, fontSize: 44, lineHeight: 48, fontWeight: '700', textAlign: 'center', letterSpacing: -0.8 },
-  lead: { color: colors.ink, opacity: 0.75, fontSize: 16, textAlign: 'center' },
+  lead: { color: colors.ink, opacity: 0.8, fontSize: 17, lineHeight: 23, maxWidth: 310, alignSelf: 'center', textAlign: 'center' },
   categories: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
 });

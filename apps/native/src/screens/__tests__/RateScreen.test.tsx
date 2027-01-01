@@ -18,12 +18,19 @@ const renderRate = async (details: TitleDetails, save = jest.fn(async () => unde
 };
 
 describe('RateScreen', () => {
+  it('shows the units for each range before the user makes a selection', async () => {
+    await renderRate(inception);
+    expect(screen.getByText('10–20 minutes')).toBeTruthy();
+    expect(screen.getByText('After 90 minutes')).toBeTruthy();
+  });
+
   it('saves the range picked, for the aspect picked', async () => {
     const { save } = await renderRate(eldenRing);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Gameplay' }));
     await fireEvent.press(screen.getByRole('button', { name: '1–3 hours' }));
-    await fireEvent.changeText(screen.getByLabelText('Why did it click? (optional)'), 'Limgrave opens up.');
+    expect(screen.queryByLabelText('Why did it click? (optional)')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(save).toHaveBeenCalledWith({
@@ -31,8 +38,6 @@ describe('RateScreen', () => {
       details: eldenRing,
       aspect: 'gameplay',
       answer: '1-3h',
-      note: 'Limgrave opens up.',
-      spoiler: false,
     });
     expect(await screen.findByText('Saved. Thanks!')).toBeTruthy();
   });

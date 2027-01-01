@@ -1,54 +1,24 @@
-import { useEffect, useState } from 'react';
-import * as AppleAuthentication from 'expo-apple-authentication';
-import { supabaseConfig } from '@/lib/supabase';
-import { useAuth, type SocialProvider } from '@/auth/AuthProvider';
-import { isAppleSignInAvailable } from '@/auth/platformSignIn';
+import type { ReactNode } from 'react';
+import { useAuth } from '@/auth/AuthProvider';
+import { rememberRating, type PendingRating } from '@/auth/emailLink';
 import { SignInScreen } from '@/screens/SignInScreen';
 
-export function AccountAccess({ prompt }: { prompt?: string }) {
-  const { signInWithEmail, signUpWithEmail, signInWith } = useAuth();
-  const [providers, setProviders] = useState<SocialProvider[]>([]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function loadProviders() {
-      const response = await fetch(supabaseConfig.url + '/auth/v1/settings', {
-        headers: { apikey: supabaseConfig.anonKey },
-        signal: controller.signal,
-      });
-      if (!response.ok) return;
-      const { external } = await response.json();
-      const enabled: SocialProvider[] = [];
-      if (external?.google === true) enabled.push('google');
-      if (external?.github === true) enabled.push('github');
-      if (external?.apple === true && await isAppleSignInAvailable().catch(() => false)) enabled.push('apple');
-      if (!controller.signal.aborted) setProviders(enabled);
-    }
-    // Email remains available if the settings endpoint is unreachable.
-    void loadProviders().catch(() => {});
-    return () => controller.abort();
-  }, []);
-
+// The website's OAuth settings can change independently of this email-only release.
+export function AccountAccess({ prompt, footer, rating }: { prompt?: string; footer?: ReactNode; rating?: PendingRating }) {
+  const { requestEmailLink, signInWithEmail, signUpWithEmail } = useAuth();
   return (
     <SignInScreen
-      onSignIn={signInWithEmail}
-      onSignUp={signUpWithEmail}
       prompt={prompt}
-      providers={providers}
-      onProvider={providers.length ? signInWith : undefined}
-      renderAppleButton={
-        providers.includes('apple')
-          ? (onPress) => (
-              <AppleAuthentication.AppleAuthenticationButton
-                buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-                cornerRadius={8}
-                style={{ flex: 1 }}
-                onPress={onPress}
-              />
-            )
-          : undefined
-      }
+      footer={footer}
+      onEmailLink={async email => {
+        await rememberRating(rating);
+        return requestEmailLink(email);
+      }}
+      onSignIn={signInWithEmail}
+      onSignUp={async (email, password) => {
+        await rememberRating(rating);
+        return signUpWithEmail(email, password);
+      }}
     />
   );
 }

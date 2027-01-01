@@ -23,9 +23,14 @@ export default function RateRoute() {
     <>
       <Stack.Screen options={{ title: '' }} />
       {session ? (
-        <RateScreen loadDetails={load} userId={session.user.id} save={save} onDone={() => router.back()} />
+        <RateScreen
+          loadDetails={load}
+          userId={session.user.id}
+          save={save}
+          onDone={() => router.dismissTo({ pathname: '/title/[kind]/[id]', params: { kind: titleKind, id } })}
+        />
       ) : (
-        <AccountAccess prompt="Sign in or create an account to rate this title." />
+        <AccountAccess prompt="Sign in or create an account to rate this title." rating={{ kind: titleKind, id }} />
       )}
     </>
   );

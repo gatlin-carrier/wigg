@@ -135,7 +135,7 @@ export function SearchScreen({ search, onOpen, initialQuery = '', initialFilter 
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.navy },
-  content: { padding: space.md, paddingBottom: space.xl },
+  content: { padding: space.md, paddingBottom: 120 },
   header: { gap: space.md, marginBottom: space.sm },
   heading: { color: colors.ink, fontSize: 28, fontWeight: '700' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

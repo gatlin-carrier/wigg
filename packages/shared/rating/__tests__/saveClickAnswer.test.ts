@@ -77,6 +77,13 @@ describe('saveClickAnswer', () => {
     expect(upsert.mock.calls[0][0]).toMatchObject({ outcome: 'never', click_range: null, note: null, spoiler: '1' });
   });
 
+  it('preserves an existing web note and spoiler flag when a phone only rates the title', async () => {
+    const { client, upsert } = fakeClient();
+    await saveClickAnswer(client as never, { userId: 'u', details: movie, aspect: 'both', answer: 'min-20-30' });
+    expect(upsert.mock.calls[0][0]).not.toHaveProperty('note');
+    expect(upsert.mock.calls[0][0]).not.toHaveProperty('spoiler');
+  });
+
   it('stops when the title cannot be saved', async () => {
     const { client, upsert } = fakeClient();
     client.rpc.mockResolvedValueOnce({ data: null, error: { message: 'permission denied' } } as never);

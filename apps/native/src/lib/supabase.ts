@@ -1,3 +1,4 @@
+import './nativeCrypto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, type AppStateStatus } from 'react-native';
 import { resolveSupabaseConfig } from '@shared/supabase/config';
@@ -8,8 +9,7 @@ export const supabaseConfig = resolveSupabaseConfig(readSupabaseEnv(), {
   warn: (message) => console.warn(message),
 });
 
-// Same project and typed client as wigg.app. The session lives in AsyncStorage,
-// and Google or GitHub sign-in returns through the app's own link, not the address bar.
+// The native callback exchanges an email code using the verifier saved on this device.
 export const supabase = createWiggClient({
   url: supabaseConfig.url,
   anonKey: supabaseConfig.anonKey,
