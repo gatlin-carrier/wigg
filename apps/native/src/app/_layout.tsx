@@ -5,6 +5,9 @@ import { platformSignIn } from '@/auth/platformSignIn';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme';
 
+// Give email links and other cold starts a way back to browsing.
+export const unstable_settings = { anchor: '(tabs)' };
+
 const pageHeader = {
   headerShown: true,
   headerBackTitle: 'Back',
@@ -26,7 +29,7 @@ function RootStack() {
         <Stack.Screen name="delete-account" options={{ ...pageHeader, title: 'Delete account' }} />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'}>
-        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-in" options={{ ...pageHeader, title: 'Sign in' }} />
       </Stack.Protected>
       <Stack.Screen name="auth-callback" />
     </Stack>

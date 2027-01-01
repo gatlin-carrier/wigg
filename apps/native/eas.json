@@ -5,6 +5,11 @@
     "promptToConfigurePushNotifications": false
   },
   "build": {
+    "simulator": {
+      "extends": "production",
+      "autoIncrement": false,
+      "ios": { "simulator": true }
+    },
     "production": {
       "autoIncrement": true,
       "env": {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { outcomeOf, type ClickAnswerChoice, type SaveClickAnswerParams } from '@shared/rating/saveClickAnswer';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { type ClickAnswerChoice, type SaveClickAnswerParams } from '@shared/rating/saveClickAnswer';
 import type { TitleDetails } from '@shared/titles/titleDetails';
 import { clickScale, type ClickAspect } from '@shared/wigg/clickSummary';
 import { Chip } from '@/components/wigg2/Chip';
@@ -9,7 +10,7 @@ import { colors, popShadow, space } from '@/theme';
 interface Props {
   loadDetails: () => Promise<TitleDetails>;
   userId: string;
-  save: (params: SaveClickAnswerParams) => Promise<void>;
+  save: (params: Omit<SaveClickAnswerParams, 'note' | 'spoiler'>) => Promise<void>;
   /** Back to the title's page once the answer is saved. */
   onDone: () => void;
 }
@@ -33,8 +34,6 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [aspectChoice, setAspect] = useState<ClickAspect>('both');
   const [answer, setAnswer] = useState<ClickAnswerChoice | undefined>();
-  const [note, setNote] = useState('');
-  const [spoiler, setSpoiler] = useState(false);
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   useEffect(() => {
@@ -71,14 +70,6 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
   const aspect: ClickAspect = isGame ? aspectChoice : 'both';
   const picked = buckets.find((b) => b.id === answer);
   const readout = picked ? picked.label : answer === 'never' ? 'Never did' : answer ? words.stillShort : 'Pick a range';
-  const outcome = answer ? outcomeOf(answer) : undefined;
-  const noteLabel =
-    outcome === 'never'
-      ? 'Why not? (optional)'
-      : outcome === 'still_playing'
-        ? 'How is it going? (optional)'
-        : 'Why did it click? (optional)';
-
   const pick = (next: ClickAnswerChoice | undefined) => {
     setAnswer(next);
     if (status === 'error') setStatus('idle');
@@ -88,7 +79,7 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
     if (!answer || status === 'saving') return;
     setStatus('saving');
     try {
-      await save({ userId, details, aspect, answer, note, spoiler });
+      await save({ userId, details, aspect, answer });
       setStatus('saved');
     } catch {
       setStatus('error');
@@ -115,7 +106,7 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
   }
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView style={styles.screen} edges={['bottom']}>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text accessibilityRole="header" style={styles.title}>
           {`When did ${details.title} click for you?`}
@@ -138,7 +129,7 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
             {readout}
           </Text>
           <View style={styles.stops}>
-            {buckets.map((bucket) => {
+            {buckets.map((bucket, index) => {
               const selected = answer === bucket.id;
               return (
                 <Pressable
@@ -147,9 +138,9 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
                   accessibilityLabel={bucket.label}
                   accessibilityState={{ selected }}
                   onPress={() => pick(selected ? undefined : bucket.id)}
-                  style={[styles.stop, selected && styles.stopSelected]}
+                  style={[styles.stop, index === 0 && styles.firstStop, selected && styles.stopSelected]}
                 >
-                  <Text style={[styles.stopText, selected && styles.stopTextSelected]}>{bucket.short}</Text>
+                  <Text style={[styles.stopText, selected && styles.stopTextSelected]}>{bucket.label}</Text>
                 </Pressable>
               );
             })}
@@ -165,30 +156,6 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
             ))}
           </View>
         </View>
-
-        {answer && (
-          <View style={styles.group}>
-            <Text style={styles.label}>{noteLabel}</Text>
-            <TextInput
-              accessibilityLabel={noteLabel}
-              maxLength={280}
-              multiline
-              placeholderTextColor="rgba(247, 242, 232, 0.5)"
-              style={styles.note}
-              value={note}
-              onChangeText={setNote}
-            />
-            <View style={styles.spoilerRow}>
-              <Text style={styles.muted}>Contains spoilers</Text>
-              <Switch
-                accessibilityLabel="Contains spoilers"
-                value={spoiler}
-                onValueChange={setSpoiler}
-                trackColor={{ true: colors.pink, false: 'rgba(247, 242, 232, 0.25)' }}
-              />
-            </View>
-          </View>
-        )}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -208,7 +175,7 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
           <Text style={styles.ctaText}>{status === 'saving' ? 'Saving…' : 'Save'}</Text>
         </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -220,12 +187,16 @@ const styles = StyleSheet.create({
   group: { gap: space.sm + 4 },
   label: { color: colors.ink, opacity: 0.7, fontSize: 12, letterSpacing: 1.4, fontFamily: 'Courier' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  readout: { color: colors.ink, fontSize: 40, fontWeight: '700' },
+  readout: { color: colors.ink, fontSize: 32, fontWeight: '700' },
   readoutEmpty: { opacity: 0.5 },
-  stops: { flexDirection: 'row', gap: 6 },
+  stops: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  firstStop: { flexBasis: '100%' },
   stop: {
-    flex: 1,
-    minHeight: 48,
+    flexBasis: '46%',
+    flexGrow: 1,
+    padding: space.sm,
+    backgroundColor: colors.field,
+    minHeight: 54,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: 'rgba(247, 242, 232, 0.25)',
@@ -233,20 +204,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   stopSelected: { backgroundColor: colors.pink, borderColor: colors.pink },
-  stopText: { color: colors.ink, fontSize: 12, fontFamily: 'Courier' },
+  stopText: { color: colors.ink, fontSize: 16, fontWeight: '500', textAlign: 'center' },
   stopTextSelected: { color: colors.navy, fontWeight: '700' },
-  note: {
-    backgroundColor: colors.field,
-    color: colors.ink,
-    borderColor: 'rgba(247, 242, 232, 0.15)',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: space.md,
-    minHeight: 72,
-    fontSize: 15,
-    textAlignVertical: 'top',
-  },
-  spoilerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   muted: { color: colors.ink, opacity: 0.8, fontSize: 15 },
   footer: { padding: space.md, gap: space.sm, borderTopWidth: 1, borderTopColor: 'rgba(247, 242, 232, 0.08)' },
   error: { color: colors.pink, fontSize: 14 },
