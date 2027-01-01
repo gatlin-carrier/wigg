@@ -12,7 +12,8 @@ export interface SaveClickAnswerParams {
   aspect: ClickAspect;
   answer: ClickAnswerChoice;
   note?: string;
-  spoiler: boolean;
+  /** Omit both fields when the client does not edit notes. */
+  spoiler?: boolean;
 }
 
 export function outcomeOf(answer: ClickAnswerChoice): ClickOutcome {
@@ -69,8 +70,10 @@ export async function saveClickAnswer(client: WiggClient, params: SaveClickAnswe
       aspect: params.aspect,
       outcome,
       click_range: outcome === 'clicked' ? (params.answer as AnyClickBucketId) : null,
-      note: note ? note.slice(0, 280) : null,
-      spoiler: params.spoiler ? '1' : '0',
+      // PostgREST only updates sent columns on conflict. Keep notes authored on the website.
+      ...(params.note === undefined && params.spoiler === undefined
+        ? {}
+        : { note: note ? note.slice(0, 280) : null, spoiler: params.spoiler ? '1' as const : '0' as const }),
     },
     { onConflict: 'user_id,media_id,aspect' }
   );

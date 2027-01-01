@@ -5,6 +5,11 @@
     "promptToConfigurePushNotifications": false
   },
   "build": {
+    "simulator": {
+      "extends": "production",
+      "autoIncrement": false,
+      "ios": { "simulator": true }
+    },
     "production": {
       "autoIncrement": true,
       "env": {
@@ -14,6 +19,10 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6854869488"
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { WiggClient } from '@shared/supabase/createWiggClient';
+import { emailRedirectTo } from './emailLink';
 import {
   signInWithApple,
   signInWithBrowser,
@@ -25,9 +26,11 @@ type AuthStatus = 'loading' | 'signedIn' | 'signedOut';
 interface AuthValue {
   status: AuthStatus;
   session: Session | null;
+  requestEmailLink: (email: string) => Promise<{ error: string | null }>;
   signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUpWithEmail: (email: string, password: string) => Promise<{ error: string | null; needsConfirmation: boolean }>;
   signInWith: (provider: SocialProvider) => Promise<SignInResult>;
-  signOut: () => Promise<void>;
+  signOut: () => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -65,9 +68,20 @@ export function AuthProvider({
     () => ({
       status: !loaded ? 'loading' : session ? 'signedIn' : 'signedOut',
       session,
+      requestEmailLink: async (email) => {
+        const { error } = await client.auth.signInWithOtp({
+          email,
+          options: { emailRedirectTo, shouldCreateUser: true },
+        });
+        return { error: error?.message ?? null };
+      },
       signInWithEmail: async (email, password) => {
         const { error } = await client.auth.signInWithPassword({ email, password });
         return { error: error?.message ?? null };
+      },
+      signUpWithEmail: async (email, password) => {
+        const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo } });
+        return { error: error?.message ?? null, needsConfirmation: !error && !data.session };
       },
       signInWith: async (provider) => {
         if (!social) return { error: 'This sign-in is not set up in this build.' };
@@ -75,9 +89,7 @@ export function AuthProvider({
           ? signInWithApple(client, social.apple)
           : signInWithBrowser(client, provider, social.browser);
       },
-      signOut: async () => {
-        await client.auth.signOut();
-      },
+      signOut: () => client.auth.signOut({ scope: 'local' }).then(({ error }) => !error).catch(() => false),
     }),
     [client, social, loaded, session]
   );

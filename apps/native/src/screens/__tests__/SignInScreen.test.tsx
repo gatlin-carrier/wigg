@@ -71,3 +71,29 @@ describe('SignInScreen', () => {
     expect(await screen.findByText('Provider is not enabled')).toBeTruthy();
   });
 });
+
+it('guides a new user through confirmation and back to sign-in', async () => {
+  const signup = jest.fn(async () => ({ error: null, needsConfirmation: true }));
+  const login = jest.fn(async () => ({ error: null }));
+  await render(<SignInScreen onSignIn={login} onSignUp={signup} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
+  await fireEvent.changeText(screen.getByLabelText('Email'), ' new@example.com ');
+  await fireEvent.changeText(screen.getByLabelText('Password'), ' secret phrase ');
+  await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
+  expect(signup).toHaveBeenCalledWith('new@example.com', ' secret phrase ');
+  expect(await screen.findByText(/check your email/i)).toBeTruthy();
+  expect(login).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('Password').props.value).toBe('');
+  expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+});
+
+it('allows retry after a failed network request', async () => {
+  const login = jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ error: null });
+  await render(<SignInScreen onSignIn={login} />);
+  await fireEvent.changeText(screen.getByLabelText('Email'), 'new@example.com');
+  await fireEvent.changeText(screen.getByLabelText('Password'), 'test-password');
+  await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+  expect(await screen.findByRole('alert')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+  expect(login).toHaveBeenCalledTimes(2);
+});

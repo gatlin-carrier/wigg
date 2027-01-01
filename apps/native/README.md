@@ -28,37 +28,44 @@ CI runs all three in the "Phone app types, tests and bundle" job.
 - Anything in `packages/shared` must work on both platforms; its boundary test fails
   on imports from `src/` or browser-only globals.
 
-Built so far: sign-in (Apple on iPhone, Google, GitHub, and email), the 2.0 Home (question, search box, category shortcuts),
-Search (games, TV, movies and books, ranked together by the same shared code as
-wigg.app's 2.0 search), title pages (when it gets good first, with the seven ranges,
-then what it is; the same answer as the title's page on wigg.app), rating ("When did
-it click for you?", saved to the same tables as wigg.app's 2.0 rating) and Profile
-with sign-out and credits.
+Guests can browse Home, search games, TV, movies and books, and view title pages
+and community answers. Profile offers sign-in and email registration. Opening Rate
+keeps the selected title in the navigation stack while the user signs in. Only a
+signed-in user can submit a rating or open account deletion.
 
-Still to come: account deletion and the TMDB logo on the credits.
 The app ID (bundle identifier) is `app.wigg` (the reverse of wigg.app, like Tomestead's
 `app.tomestead`), confirmed by Gat on Dec 31, 2026. It can't be changed after the first
 TestFlight upload.
 
 ## Sign-in setup
 
-Google and GitHub use the same Supabase providers as wigg.app. Supabase sends the
-person back to the app's own link, so that link has to be on Supabase's list:
+The 1.0 release offers email accounts only; social buttons stay off until
+provider callbacks are separately verified (#115). Profile and Rate both offer
+an email link and password sign-in, plus email registration.
 
-1. Supabase dashboard → Authentication → URL Configuration → Redirect URLs: add
-   `wigg://auth-callback`. While testing in Expo Go, also add `exp://**` (Expo Go's
-   links start with `exp://`).
+- **Email link**: calls `supabase.auth.signInWithOtp` with `emailRedirectTo`
+  `wigg://auth-callback` for both new and returning users. Supabase uses PKCE
+  (`flowType: 'pkce'` in `src/lib/supabase.ts`), sends `code` to
+  `/auth-callback`, and `exchangeCodeForSession` signs the user in there. The
+  pending rating is saved in AsyncStorage before sending and restored after
+  sign-in, even across a fresh launch.
+- **Password signup**: `signUp` also passes `emailRedirectTo`
+  `wigg://auth-callback`, so the confirmation link opens the app and signs in.
+- **Native crypto**: `src/lib/nativeCrypto.ts` supplies `expo-crypto` SHA-256
+  digest and random bytes for Supabase PKCE on Hermes.
 
-Sign in with Apple (Apple requires it on iPhone because Google and GitHub are offered):
+Supabase dashboard settings the app relies on:
 
-1. Apple Developer (needs the paid Apple Developer Program): on the app's App ID, turn
-   on the Sign in with Apple capability. The App ID is the bundle identifier, which
-   isn't set in `app.json` yet.
-2. Supabase dashboard → Authentication → Sign In / Providers → Apple: turn it on and put
-   the bundle identifier in Client IDs. Signing in from the app itself needs no secret key.
-   For testing in Expo Go, also add `host.exp.Exponent`.
+- Authentication → URL Configuration → Redirect URLs: `wigg://auth-callback`
+  is on the allowlist (the app always passes `emailRedirectTo`, so Site URL
+  does not affect phone links).
+- Authentication → Emails → SMTP Settings: custom SMTP through Resend for
+  `wigg.app` (`smtp.resend.com`, port `465`, sender `no-reply@wigg.app`).
+  Custom SMTP lifts Supabase's built-in two-per-hour test email cap.
 
-The app hides Apple's button where Apple doesn't offer it, such as Android.
+Check both a fresh install and a saved session. Verify that cancelling sign-in
+returns to the title, that an expired link offers a retry, and that signing out
+returns to guest access.
 
 ## TestFlight
 

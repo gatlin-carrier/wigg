@@ -4,7 +4,7 @@
     "slug": "wigg",
     "owner": "gcarrier",
     "scheme": "wigg",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -29,6 +29,16 @@
     "experiments": {
       "typedRoutes": true,
       "tsconfigPaths": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4dd11a84-fe5a-4484-b5a1-5a0e31dcc8ef"
+      }
     }
   }
 }
