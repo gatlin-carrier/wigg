@@ -4,7 +4,8 @@ import { colors, space } from '@/theme';
 
 interface Props {
   email?: string | null;
-  onDelete: () => Promise<{ error: string | null }>;
+  onDelete: () => Promise<{ error: string | null; signOutFailed?: boolean }>;
+  onSignOut: () => Promise<boolean>;
   onCancel: () => void;
 }
 
@@ -12,19 +13,44 @@ const removed = ['Your profile', 'Your ratings and when-it-clicked answers', 'Yo
 
 // Apple and Google Play ask that people can delete their account from inside the app.
 // Two presses: one to ask, one to confirm, so nobody loses their account by a slip.
-export function DeleteAccountScreen({ email, onDelete, onCancel }: Props) {
+export function DeleteAccountScreen({ email, onDelete, onCancel, onSignOut }: Props) {
   const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<'idle' | 'deleting' | 'failed' | 'deleted' | 'signingOut'>('idle');
+  const busy = status === 'deleting';
 
   const remove = async () => {
-    setBusy(true);
-    setError(null);
-    const result = await onDelete();
-    setBusy(false);
-    // On success the app signs out, so this screen goes away by itself.
-    if (result.error) setError(result.error);
+    if (busy) return;
+    setStatus('deleting');
+    try {
+      const result = await onDelete();
+      if (result.signOutFailed) return setStatus('deleted');
+      // On success, signing out closes this screen.
+      if (result.error) setStatus('failed');
+    } catch {
+      setStatus('failed');
+    }
   };
+
+  if (status === 'deleted' || status === 'signingOut') {
+    return (
+      <View style={[styles.screen, styles.body]}>
+        <Text accessibilityRole="alert" style={styles.text}>
+          Your account was deleted. Check your connection and sign out to clear this device.
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          disabled={status === 'signingOut'}
+          onPress={async () => {
+            setStatus('signingOut');
+            if (!(await onSignOut())) setStatus('deleted');
+          }}
+          style={styles.secondary}
+        >
+          <Text style={styles.secondaryText}>{status === 'signingOut' ? 'Signing out…' : 'Sign out'}</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.body}>
@@ -43,9 +69,9 @@ export function DeleteAccountScreen({ email, onDelete, onCancel }: Props) {
         ))}
       </View>
 
-      {error ? (
+      {status === 'failed' ? (
         <Text accessibilityRole="alert" style={styles.error}>
-          {error}
+          Couldn’t confirm deletion. Check your connection and try again.
         </Text>
       ) : null}
 

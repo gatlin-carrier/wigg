@@ -159,6 +159,7 @@ export function RateScreen({ loadDetails, userId, save, onDone }: Props) {
       </ScrollView>
 
       <View style={styles.footer}>
+        <Text style={styles.muted}>Your answer is public on wigg.app and can appear with your username if you’ve set one.</Text>
         {status === 'error' && (
           <Text accessibilityRole="alert" style={styles.error}>
             We couldn't save your answer. Check your connection and try again.

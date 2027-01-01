@@ -31,6 +31,7 @@ export function SignInScreen({ prompt, footer, providers, onEmailLink, onSignIn,
   const [notice, setNotice] = useState('');
   const action = register ? 'Create account' : 'Sign in';
   const alternate = register ? 'Sign in' : 'Create account';
+  const showEmailLink = onEmailLink && !register;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +58,8 @@ export function SignInScreen({ prompt, footer, providers, onEmailLink, onSignIn,
     if (!result.error && result.needsConfirmation) {
       setPassword('');
       setRegister(false);
-      setNotice('Check your email. Open the newest link on this device to confirm your account and sign in.');
+      const alternative = onEmailLink ? 'Sign in or request an email link.' : 'Sign in with your password.';
+      setNotice(`Check your email. Open the newest link on this device to confirm your account. Already have an account? ${alternative}`);
     }
     return result;
   });
@@ -108,7 +110,8 @@ export function SignInScreen({ prompt, footer, providers, onEmailLink, onSignIn,
             value={email}
             onChangeText={setEmail}
           />
-          {onEmailLink && !register ? (
+          {notice ? <Text accessibilityRole="alert" style={styles.providerText}>{notice}</Text> : null}
+          {showEmailLink ? (
             <>
               <Pressable
                 accessibilityRole="button"
@@ -137,7 +140,6 @@ export function SignInScreen({ prompt, footer, providers, onEmailLink, onSignIn,
             onChangeText={setPassword}
           />
 
-          {notice ? <Text accessibilityRole="alert" style={styles.providerText}>{notice}</Text> : null}
           {error ? (
             <Text accessibilityRole="alert" style={styles.error}>
               {error}
@@ -149,12 +151,12 @@ export function SignInScreen({ prompt, footer, providers, onEmailLink, onSignIn,
             accessibilityLabel={action}
             disabled={busy !== null || !email.trim() || !password}
             onPress={submit}
-            style={({ pressed }) => [onEmailLink && !register ? styles.providerButton : styles.button, pressed && styles.pressed]}
+            style={({ pressed }) => [showEmailLink ? styles.providerButton : styles.button, pressed && styles.pressed]}
           >
             {busy === 'email' ? (
-              <ActivityIndicator color={onEmailLink && !register ? colors.ink : colors.navy} />
+              <ActivityIndicator color={showEmailLink ? colors.ink : colors.navy} />
             ) : (
-              <Text style={onEmailLink && !register ? styles.providerText : styles.buttonText}>{action}</Text>
+              <Text style={showEmailLink ? styles.providerText : styles.buttonText}>{action}</Text>
             )}
           </Pressable>
           {onSignUp ? (
