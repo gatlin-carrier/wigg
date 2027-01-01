@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { saveClickAnswer, type SaveClickAnswerParams } from '@shared/rating/saveClickAnswer';
 import type { TitleKind } from '@shared/titles/titleDetails';
+import { AccountAccess } from '@/auth/AccountAccess';
 import { useAuth } from '@/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { loadTitle } from '@/lib/titles';
@@ -21,7 +22,11 @@ export default function RateRoute() {
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
-      <RateScreen loadDetails={load} userId={session?.user.id ?? ''} save={save} onDone={() => router.back()} />
+      {session ? (
+        <RateScreen loadDetails={load} userId={session.user.id} save={save} onDone={() => router.back()} />
+      ) : (
+        <AccountAccess prompt="Sign in or create an account to rate this title." />
+      )}
     </>
   );
 }

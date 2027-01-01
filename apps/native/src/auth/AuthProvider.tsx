@@ -26,6 +26,7 @@ interface AuthValue {
   status: AuthStatus;
   session: Session | null;
   signInWithEmail: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUpWithEmail: (email: string, password: string) => Promise<{ error: string | null; needsConfirmation: boolean }>;
   signInWith: (provider: SocialProvider) => Promise<SignInResult>;
   signOut: () => Promise<void>;
 }
@@ -68,6 +69,10 @@ export function AuthProvider({
       signInWithEmail: async (email, password) => {
         const { error } = await client.auth.signInWithPassword({ email, password });
         return { error: error?.message ?? null };
+      },
+      signUpWithEmail: async (email, password) => {
+        const { data, error } = await client.auth.signUp({ email, password });
+        return { error: error?.message ?? null, needsConfirmation: !error && !data.session };
       },
       signInWith: async (provider) => {
         if (!social) return { error: 'This sign-in is not set up in this build.' };

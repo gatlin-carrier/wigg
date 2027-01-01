@@ -19,10 +19,10 @@ function RootStack() {
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.navy } }}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="title/[kind]/[id]" options={pageHeader} />
+      <Stack.Screen name="rate/[kind]/[id]" options={{ ...pageHeader, headerBackTitle: 'Cancel' }} />
       <Stack.Protected guard={status === 'signedIn'}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="title/[kind]/[id]" options={pageHeader} />
-        <Stack.Screen name="rate/[kind]/[id]" options={{ ...pageHeader, headerBackTitle: 'Cancel' }} />
         <Stack.Screen name="delete-account" options={{ ...pageHeader, title: 'Delete account' }} />
       </Stack.Protected>
       <Stack.Protected guard={status === 'signedOut'}>
